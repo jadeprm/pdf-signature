@@ -44,6 +44,30 @@ export function buildLocalizedMetadata(options: {
   };
 }
 
+export function organizationJsonLd(locale: Locale) {
+  const base = SITE_CONFIG.siteUrl.replace(/\/$/, "");
+  const meta = getLocaleMeta(locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_CONFIG.brandName,
+    url: `${base}/${locale}`,
+    inLanguage: meta.bcp47,
+  };
+}
+
+export function webSiteJsonLd(locale: Locale) {
+  const base = SITE_CONFIG.siteUrl.replace(/\/$/, "");
+  const meta = getLocaleMeta(locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_CONFIG.brandName,
+    url: `${base}/${locale}`,
+    inLanguage: meta.bcp47,
+  };
+}
+
 export function softwareApplicationJsonLd(options: {
   name: string;
   description: string;

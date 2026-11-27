@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
+import { CookieSettingsButton } from "@/components/ads/CookieSettingsButton";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
@@ -63,6 +64,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <Link href={`/${locale}/cookies`} className="hover:text-teal-700">
               {dict.footer.cookies}
             </Link>
+            <CookieSettingsButton
+              label={locale === "th" ? "ตั้งค่าคุกกี้" : "Cookie settings"}
+            />
           </div>
         </div>
 

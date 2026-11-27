@@ -14,61 +14,104 @@ export function isNoAdRoute(pathname: string): boolean {
   );
 }
 
+export function isEditorRoute(pathname: string): boolean {
+  return pathname === "/editor" || pathname.startsWith("/editor/");
+}
+
+export function generateCspNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
 /**
- * Builds route-aware security headers:
- * - Tighter CSP on private/app/no-ad routes (zero AdSense/Google ad origins).
- * - Narrowly allowlisted AdSense/CMP CSP only on marketing content routes.
- * - HSTS, frame-ancestors 'none', nosniff, strict Referrer-Policy everywhere.
+ * Builds route-aware security headers with nonce-based CSP (`'strict-dynamic'`):
+ * - No `'unsafe-inline'` in `script-src` in production.
+ * - `/editor`: zero ad domains and `connect-src 'self' blob:` only (backing the
+ *   zero-network self-sign privacy guarantee).
+ * - `/s/*`, `/dashboard`, `/admin`, `/login`: zero ad domains; `connect-src`
+ *   allows only `'self' blob:`, R2 presigned uploads, and Cloudflare Turnstile.
+ * - Marketing content pages: allow only required AdSense/Google CMP hosts.
+ * - Global HSTS, frame-ancestors 'none', nosniff, strict Referrer-Policy.
  */
-export function buildSecurityHeaders(pathname: string): Record<string, string> {
+export function buildSecurityHeaders(
+  pathname: string,
+  options: { nonce?: string; isDev?: boolean } = {}
+): Record<string, string> {
   const noAd = isNoAdRoute(pathname);
-  const isDev = process.env.NODE_ENV !== "production";
+  const editorOnly = isEditorRoute(pathname);
+  const isDev = options.isDev ?? process.env.NODE_ENV !== "production";
+  const nonce = options.nonce || generateCspNonce();
 
-  const scriptSrc = noAd
+  // In production, use strict nonce + 'strict-dynamic' (zero 'unsafe-inline' in script-src).
+  // In local dev, Next.js Fast Refresh / dev overlay requires 'unsafe-eval' and 'unsafe-inline'.
+  const scriptSrc = isDev
     ? [
         "'self'",
         "'unsafe-inline'",
-        ...(isDev ? ["'unsafe-eval'"] : []),
-        "https://challenges.cloudflare.com",
+        "'unsafe-eval'",
+        ...(noAd
+          ? ["https://challenges.cloudflare.com"]
+          : [
+              "https://challenges.cloudflare.com",
+              "https://pagead2.googlesyndication.com",
+              "https://fundingchoicesmessages.google.com",
+              "https://ep1.adtrafficquality.google",
+              "https://ep2.adtrafficquality.google",
+            ]),
       ]
     : [
         "'self'",
-        "'unsafe-inline'",
-        ...(isDev ? ["'unsafe-eval'"] : []),
-        "https://challenges.cloudflare.com",
-        "https://pagead2.googlesyndication.com",
-        "https://fundingchoicesmessages.google.com",
-        "https://ep1.adtrafficquality.google",
-        "https://ep2.adtrafficquality.google",
+        `'nonce-${nonce}'`,
+        "'strict-dynamic'",
+        ...(editorOnly
+          ? []
+          : noAd
+            ? ["https://challenges.cloudflare.com"]
+            : [
+                "https://challenges.cloudflare.com",
+                "https://pagead2.googlesyndication.com",
+                "https://fundingchoicesmessages.google.com",
+                "https://ep1.adtrafficquality.google",
+                "https://ep2.adtrafficquality.google",
+              ]),
       ];
 
-  const frameSrc = noAd
-    ? ["'self'", "https://challenges.cloudflare.com"]
-    : [
-        "'self'",
-        "https://challenges.cloudflare.com",
-        "https://googleads.g.doubleclick.net",
-        "https://tpc.googlesyndication.com",
-        "https://fundingchoicesmessages.google.com",
-      ];
+  const frameSrc = editorOnly
+    ? ["'self'"]
+    : noAd
+      ? ["'self'", "https://challenges.cloudflare.com"]
+      : [
+          "'self'",
+          "https://challenges.cloudflare.com",
+          "https://googleads.g.doubleclick.net",
+          "https://tpc.googlesyndication.com",
+          "https://fundingchoicesmessages.google.com",
+        ];
 
-  const connectSrc = noAd
-    ? [
-        "'self'",
-        "blob:",
-        "https://*.r2.cloudflarestorage.com",
-        "https://challenges.cloudflare.com",
-      ]
-    : [
-        "'self'",
-        "blob:",
-        "https://challenges.cloudflare.com",
-        "https://pagead2.googlesyndication.com",
-        "https://googleads.g.doubleclick.net",
-        "https://fundingchoicesmessages.google.com",
-        "https://ep1.adtrafficquality.google",
-        "https://ep2.adtrafficquality.google",
-      ];
+  const connectSrc = editorOnly
+    ? ["'self'", "blob:"]
+    : noAd
+      ? [
+          "'self'",
+          "blob:",
+          "https://*.r2.cloudflarestorage.com",
+          "https://challenges.cloudflare.com",
+        ]
+      : [
+          "'self'",
+          "blob:",
+          "https://challenges.cloudflare.com",
+          "https://pagead2.googlesyndication.com",
+          "https://googleads.g.doubleclick.net",
+          "https://fundingchoicesmessages.google.com",
+          "https://ep1.adtrafficquality.google",
+          "https://ep2.adtrafficquality.google",
+        ];
 
   const imgSrc = noAd
     ? ["'self'", "data:", "blob:"]

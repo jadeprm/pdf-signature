@@ -9,6 +9,7 @@
     "start": "next start",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:placeholders": "node scripts/check-placeholders.mjs",
+    "content:status": "node scripts/content-status.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run tests/unit",

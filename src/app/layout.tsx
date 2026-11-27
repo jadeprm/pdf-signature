@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Sarabun, Charm, Mali, Dancing_Script } from "next/font/google";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
@@ -32,6 +33,7 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
     default: `${SITE_CONFIG.brandName} — Free PDF Sign, Seals & Approvals`,
     template: `%s | ${SITE_CONFIG.brandName}`,
@@ -40,11 +42,19 @@ export const metadata: Metadata = {
     "Free e-signature and PDF seal tool built for real-world Asian paperwork — stamps, local calendars, complex scripts — that works for everyone.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading x-nonce lets Next.js stamp the per-request CSP nonce onto all
+  // framework hydration scripts so production CSP requires zero 'unsafe-inline'.
+  try {
+    await headers();
+  } catch {
+    // static fallback during build-only contexts
+  }
+
   return (
     <html
       lang={SITE_CONFIG.defaultLocale}

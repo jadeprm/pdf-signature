@@ -79,7 +79,7 @@ export function getGuide(locale: Locale, slug: string): GuideDoc | null {
  * Flip each entry from `true` to `false` AFTER manual owner review & review marker removal.
  */
 export const PAGE_DRAFT_FLAGS = {
-  home: false,
+  home: true,
   signPdf: true,
   requestSignatures: true,
   approveDocuments: true,
@@ -92,3 +92,22 @@ export const PAGE_DRAFT_FLAGS = {
   security: true,
   faq: true,
 } as const;
+
+/**
+ * Tracks whether each static page currently contains [[REVIEW]] / [[LEGAL REVIEW]]
+ * markers in source. In production, any page with markers is forced to draft=true.
+ */
+export const PAGE_HAS_REVIEW_MARKERS: Record<keyof typeof PAGE_DRAFT_FLAGS, boolean> = {
+  home: false,
+  signPdf: true,
+  requestSignatures: true,
+  approveDocuments: true,
+  addDateNamePdf: true,
+  about: true,
+  contact: true,
+  privacy: true,
+  terms: true,
+  cookies: true,
+  security: false,
+  faq: true,
+};

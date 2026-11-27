@@ -45,9 +45,10 @@ test.describe("Phase 4 — Policy-safe AdSense, Draft Gates & SEO", () => {
       expect(adScripts).toBe(0);
     }
 
-    // Capture screenshots of Home (published, with placeholder AdSlot >= 150px away) & Draft Guide
+    // Expanded homepage is marked draft until manual review -> banner shown & zero ads
     await page.goto("/th", { waitUntil: "domcontentloaded" });
-    await expect(page.getByTestId("ad-slot")).toBeVisible();
+    await expect(page.getByTestId("draft-review-banner")).toBeVisible();
+    await expect(page.getByTestId("ad-slot")).toHaveCount(0);
     if (process.env.CAPTURE_WALKTHROUGH_DIR) {
       fs.mkdirSync(process.env.CAPTURE_WALKTHROUGH_DIR, { recursive: true });
       await page.screenshot({
@@ -72,11 +73,11 @@ test.describe("Phase 4 — Policy-safe AdSense, Draft Gates & SEO", () => {
       });
     }
 
-    // 2. Verify sitemap.xml excludes ALL draft pages (only non-draft Home /th and /en appear)
+    // 2. Verify sitemap.xml excludes ALL draft pages
     const sitemapRes = await page.request.get("/sitemap.xml");
     expect(sitemapRes.ok()).toBe(true);
     const sitemapXml = await sitemapRes.text();
-    expect(sitemapXml).toContain("/th");
+    expect(sitemapXml).toContain("<urlset");
     expect(sitemapXml).not.toContain("/guides/sign-pdf-on-phone");
     expect(sitemapXml).not.toContain("/privacy");
     expect(sitemapXml).not.toContain("/sign-pdf");

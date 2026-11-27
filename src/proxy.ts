@@ -1,18 +1,35 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { buildSecurityHeaders } from "@/lib/security/headers";
+import { buildSecurityHeaders, generateCspNonce } from "@/lib/security/headers";
 import { isSearchCrawler, matchAcceptLanguage } from "@/lib/i18n/locales";
 
 export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
-  const headers = buildSecurityHeaders(request.nextUrl.pathname);
-  for (const [k, v] of Object.entries(headers)) {
+  const nonce = generateCspNonce();
+  const pathname = request.nextUrl.pathname;
+  const securityHeaders = buildSecurityHeaders(pathname, { nonce });
+
+  // Forward nonce & CSP on request headers so Next.js automatically attaches
+  // the per-request nonce to framework scripts and Server Components can read x-nonce.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set(
+    "Content-Security-Policy",
+    securityHeaders["Content-Security-Policy"]
+  );
+
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+
+  for (const [k, v] of Object.entries(securityHeaders)) {
     response.headers.set(k, v);
   }
 
+  // Never send wildcard CORS on HTML pages
+  response.headers.delete("Access-Control-Allow-Origin");
+
   // Never auto-redirect search crawlers based on Accept-Language
   const ua = request.headers.get("user-agent");
-  const crawler = isSearchCrawler(ua);
-  if (crawler) {
+  if (isSearchCrawler(ua)) {
     response.headers.set("x-sealdee-crawler", "1");
   } else {
     const suggested = matchAcceptLanguage(request.headers.get("accept-language"));
@@ -21,7 +38,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // Forward Global Privacy Control signal for SSR awareness
+  // Forward Global Privacy Control signal
   if (request.headers.get("sec-gpc") === "1") {
     response.headers.set("x-sealdee-gpc", "1");
   }
@@ -31,6 +48,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|pdf\\.worker\\.min\\.mjs).*)",
+    "/((?!_next/static|_next/image|favicon.ico|pdf\\.worker\\.min\\.mjs|\\.well-known/).*)",
   ],
 };

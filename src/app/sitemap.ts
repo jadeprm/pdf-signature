@@ -1,62 +1,76 @@
 import type { MetadataRoute } from "next";
 import { SITE_CONFIG } from "@/config/site";
-import { listGuides, PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
+import {
+  listGuides,
+  PAGE_DRAFT_FLAGS,
+  PAGE_HAS_REVIEW_MARKERS,
+} from "@/lib/content/mdx";
+import { effectiveIsDraft } from "@/lib/content/review-markers";
 
 /**
- * Generates bilingual sitemap.xml with hreflang alternates.
- * STRICTLY EXCLUDES every `draft: true` page so unreviewed drafts are never
- * indexed or monetized before manual owner review.
+ * Generates bilingual sitemap.xml with hreflang alternates (including x-default -> /en).
+ * Automatically includes every published page (draft: false AND zero remaining review markers).
+ * Excludes all drafts and any page still containing review markers in production.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_CONFIG.siteUrl.replace(/\/$/, "");
   const entries: MetadataRoute.Sitemap = [];
 
-  const staticRoutes: Array<{ subpath: string; isDraft: boolean; priority: number }> = [
-    { subpath: "", isDraft: PAGE_DRAFT_FLAGS.home, priority: 1.0 },
-    { subpath: "/sign-pdf", isDraft: PAGE_DRAFT_FLAGS.signPdf, priority: 0.9 },
-    { subpath: "/request-signatures", isDraft: PAGE_DRAFT_FLAGS.requestSignatures, priority: 0.85 },
-    { subpath: "/approve-documents", isDraft: PAGE_DRAFT_FLAGS.approveDocuments, priority: 0.85 },
-    { subpath: "/add-date-name-pdf", isDraft: PAGE_DRAFT_FLAGS.addDateNamePdf, priority: 0.8 },
-    { subpath: "/about", isDraft: PAGE_DRAFT_FLAGS.about, priority: 0.5 },
-    { subpath: "/contact", isDraft: PAGE_DRAFT_FLAGS.contact, priority: 0.5 },
-    { subpath: "/privacy", isDraft: PAGE_DRAFT_FLAGS.privacy, priority: 0.4 },
-    { subpath: "/terms", isDraft: PAGE_DRAFT_FLAGS.terms, priority: 0.4 },
-    { subpath: "/cookies", isDraft: PAGE_DRAFT_FLAGS.cookies, priority: 0.4 },
-    { subpath: "/security", isDraft: PAGE_DRAFT_FLAGS.security, priority: 0.7 },
-    { subpath: "/faq", isDraft: PAGE_DRAFT_FLAGS.faq, priority: 0.7 },
+  const staticRoutes: Array<{
+    key: keyof typeof PAGE_DRAFT_FLAGS;
+    subpath: string;
+    priority: number;
+  }> = [
+    { key: "home", subpath: "", priority: 1.0 },
+    { key: "signPdf", subpath: "/sign-pdf", priority: 0.9 },
+    { key: "requestSignatures", subpath: "/request-signatures", priority: 0.85 },
+    { key: "approveDocuments", subpath: "/approve-documents", priority: 0.85 },
+    { key: "addDateNamePdf", subpath: "/add-date-name-pdf", priority: 0.8 },
+    { key: "about", subpath: "/about", priority: 0.5 },
+    { key: "contact", subpath: "/contact", priority: 0.5 },
+    { key: "faq", subpath: "/faq", priority: 0.7 },
+    { key: "security", subpath: "/security", priority: 0.7 },
+    { key: "privacy", subpath: "/privacy", priority: 0.4 },
+    { key: "terms", subpath: "/terms", priority: 0.4 },
+    { key: "cookies", subpath: "/cookies", priority: 0.4 },
   ];
 
+  const buildAlternates = (subpath: string) => {
+    const languages: Record<string, string> = {};
+    for (const loc of SITE_CONFIG.locales) {
+      languages[loc] = `${base}/${loc}${subpath}`;
+    }
+    languages["x-default"] = `${base}/${SITE_CONFIG.defaultLocale}${subpath}`;
+    return { languages };
+  };
+
   for (const r of staticRoutes) {
-    if (r.isDraft) continue;
+    const isDraft = effectiveIsDraft(
+      PAGE_DRAFT_FLAGS[r.key],
+      PAGE_HAS_REVIEW_MARKERS[r.key]
+    );
+    if (isDraft) continue;
+
     for (const lang of SITE_CONFIG.locales) {
       entries.push({
         url: `${base}/${lang}${r.subpath}`,
         lastModified: new Date(),
         priority: r.priority,
-        alternates: {
-          languages: {
-            th: `${base}/th${r.subpath}`,
-            en: `${base}/en${r.subpath}`,
-          },
-        },
+        alternates: buildAlternates(r.subpath),
       });
     }
   }
 
-  // Only include published (draft: false) MDX guides
+  // Only include published (draft: false & zero markers) MDX guides
   for (const lang of SITE_CONFIG.locales) {
     const publishedGuides = listGuides(lang).filter((g) => !g.draft);
     for (const g of publishedGuides) {
+      const subpath = `/guides/${g.slug}`;
       entries.push({
-        url: `${base}/${lang}/guides/${g.slug}`,
+        url: `${base}/${lang}${subpath}`,
         lastModified: new Date(g.updatedAt),
         priority: 0.7,
-        alternates: {
-          languages: {
-            th: `${base}/th/guides/${g.slug}`,
-            en: `${base}/en/guides/${g.slug}`,
-          },
-        },
+        alternates: buildAlternates(subpath),
       });
     }
   }

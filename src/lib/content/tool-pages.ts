@@ -76,7 +76,7 @@ export function getToolLandingContent(
           badge: "100% Free • No Account Required",
           h1: "Sign PDF Online Free — Files Never Leave Your Device",
           subtitle:
-            "Place your signature, initials, full name, Thai or ISO date, text, and checkboxes onto any PDF right in your browser on phone or desktop.",
+            "Place your signature, initials, seal or stamp, full name, local calendar date (Gregorian, Buddhist, Japanese, ROC, ISO), text, and checkboxes onto any PDF right in your browser on phone or desktop.",
           privacyNote:
             "Your PDF and signature stay 100% on your device. Zero bytes of your document are uploaded in self-sign mode, and no ad scripts run inside the editor.",
           sections: [
@@ -87,16 +87,16 @@ export function getToolLandingContent(
                 "Drop any PDF up to 25 MB and 200 pages into the box above. We verify the file's %PDF- header and page structure locally, save a temporary handoff copy in your browser's IndexedDB, and open a clean, ad-free editor route.",
               ],
               bullets: [
-                "Step 1 — Inspect & auto-detect: Browse lazy-loaded page thumbnails, pinch-to-zoom on touch screens, and tap dashed ghost suggestions automatically detected near 'Signature', 'Sign here', 'ลงชื่อ', or dotted lines.",
-                "Step 2 — Create your signature 3 ways: Draw smoothly with mouse, finger, or stylus (black or blue ink), type in Thai or Latin handwriting fonts (Charm, Mali, Dancing Script), or upload a paper signature photo with automatic white-background removal and auto-trim at 3x resolution.",
-                "Step 3 — Place, adjust & download: Drag with snap guides, resize from the corner while locking signature aspect ratio, apply initials to every page with one tap, undo/redo freely, and download a brand-new flattened PDF without altering your original.",
+                "Step 1 — Inspect & auto-detect: Browse lazy-loaded page thumbnails, pinch-to-zoom on touch screens, and tap dashed ghost suggestions automatically detected near 'Signature', 'Sign here', local cues, or dotted lines.",
+                "Step 2 — Create your signature or stamp 3 ways: Draw smoothly with mouse, finger, or stylus (black or blue ink), type in handwriting fonts, or upload a signature or red/blue seal photo with automatic white-background removal and auto-trim at 3x resolution.",
+                "Step 3 — Place, adjust & download: Drag with snap guides, resize from the corner while locking aspect ratio, apply initials or seals to every page with one tap, undo/redo freely, and download a brand-new flattened PDF without altering your original.",
               ],
             },
             {
-              heading: "Exact Coordinates for Rotated Scans & Accurate Thai Rendering",
+              heading: "Exact Coordinates for Rotated Scans & Complex Scripts (Thai, CJK, Arabic)",
               paragraphs: [
-                "Many browser PDF signers misplace signatures on landscape scans (90°/180°/270° rotated pages) or cropped documents with non-zero CropBox origins, and distort Thai tone marks when using naive PDF text drawing.",
-                "Our flattening engine computes displayed CropBox geometry and counter-rotates each stamp accurately into PDF user space (unit-tested within ±2% across all four rotations), while rendering Thai and mixed-script text fields at 3x resolution so the downloaded PDF matches your screen preview cleanly.",
+                "Many browser PDF signers misplace signatures on landscape scans (90°/180°/270° rotated pages) or cropped documents with non-zero CropBox origins, and break diacritics or glyphs across non-Latin scripts like Thai, CJK, and Arabic.",
+                "Our flattening engine computes displayed CropBox geometry and counter-rotates each stamp accurately into PDF user space (unit-tested within ±2% across all four rotations), while rendering non-Latin and mixed-script text fields at 3x resolution so the downloaded PDF matches your screen preview cleanly.",
               ],
             },
             {
@@ -362,23 +362,23 @@ export function getToolLandingContent(
         subpath: "/add-date-name-pdf",
         isDraft: PAGE_DRAFT_FLAGS.addDateNamePdf,
         mode: "dropzone",
-        badge: "Free • Thai & ISO Dates + Checkboxes",
+        badge: "Free • Local Calendars, Complex Scripts & Checkboxes",
         h1: "Add Date, Name, Text & Checkboxes to PDF Free",
         subtitle:
-          "Fill out PDF forms with your name, Thai Buddhist Era or ISO date, custom text, and checkmarks completely locally in your browser.",
+          "Fill out PDF forms with your name, local calendar dates (Gregorian, Buddhist Era, Japanese Era, ROC, ISO), any script including Thai, CJK, and Arabic, and checkmarks completely locally in your browser.",
         privacyNote:
           "Your form PDF and personal details stay 100% on your device — zero files are uploaded.",
         sections: [
           {
-            heading: "Fill Thai & English PDF Forms Cleanly Without Broken Fonts",
+            heading: "Fill Multilingual PDF Forms Cleanly Without Broken Fonts",
             paragraphs: [
-              "Standard web PDF tools frequently break Thai diacritics or refuse to type onto flat scanned forms that lack interactive AcroForm fields. Our browser-based form filler lets you tap anywhere on any PDF page to drop Name, Date, Text, Checkbox, Signature, or Initials boxes.",
-              "Every Thai or mixed-script text box is rasterized at crisp 3x resolution with self-hosted Sarabun typography before flattening into your downloaded PDF, guaranteeing that what you preview on screen matches the printed page.",
+              "Standard web PDF tools frequently break diacritics in Thai, CJK, or Arabic scripts or refuse to type onto flat scanned forms that lack interactive AcroForm fields. Our browser-based form filler lets you tap anywhere on any PDF page to drop Name, Date, Text, Checkbox, Signature, Seal, or Initials boxes.",
+              "Every non-Latin or mixed-script text box is rasterized at crisp 3x resolution before flattening into your downloaded PDF, guaranteeing that what you preview on screen matches the printed page.",
             ],
             bullets: [
-              "Per-field Date format switcher: Thai Buddhist Era (27 พ.ย. 2569) or ISO (2026-11-27) in Asia/Bangkok time.",
+              "Local date formats: Gregorian, Buddhist Era, Japanese Era (Reiwa), ROC (Minguo), and ISO (YYYY-MM-DD).",
+              "Accurate rendering for Latin, Thai, CJK (Japanese, Chinese, Korean), and Arabic scripts.",
               "Snap guides align multiple form fields cleanly across columns and rows.",
-              "Duplicate, apply across all pages, undo/redo, and pinch-to-zoom on phones.",
               "Zero uploads, zero account required, and original PDF remains untouched.",
             ],
           },

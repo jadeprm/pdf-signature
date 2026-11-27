@@ -1,17 +1,34 @@
+import { headers } from "next/headers";
 import Script from "next/script";
 
 /**
- * Loads Google Consent Mode v2 defaults BEFORE Google AdSense / Google CMP.
- * ONLY rendered on published (non-draft) marketing content pages — NEVER in
- * (app) routes (/editor, /s/*, /dashboard/*, /admin/*, /login) or error pages.
+ * Loads Google Consent Mode v2 defaults BEFORE Google Funding Choices CMP
+ * (EEA/UK/CH) and Google AdSense.
+ * - Sets all ad/analytics consent defaults to 'denied' before any tag runs.
+ * - Automatically honors Global Privacy Control (navigator.globalPrivacyControl / Sec-GPC: 1).
+ * - Uses per-request CSP nonce (zero 'unsafe-inline' in production).
+ * - ONLY rendered on published (non-draft) marketing content pages — NEVER in
+ *   (app) routes (/editor, /s/*, /dashboard/*, /admin/*, /login) or error pages.
  */
-export function ConsentAndAdSenseScripts({
+export async function ConsentAndAdSenseScripts({
   enabled,
 }: {
   enabled: boolean;
 }) {
   const pubId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID || "";
   if (!enabled || !pubId) return null;
+
+  let nonce: string | undefined;
+  let serverGpc = false;
+  try {
+    const hdrs = await headers();
+    nonce = hdrs.get("x-nonce") ?? undefined;
+    serverGpc = hdrs.get("sec-gpc") === "1";
+  } catch {
+    // static/test fallback
+  }
+
+  const normalizedPub = pubId.replace(/^ca-/, "");
 
   const consentInit = `
     window.dataLayer = window.dataLayer || [];
@@ -24,15 +41,32 @@ export function ConsentAndAdSenseScripts({
       wait_for_update: 500
     });
     try {
-      var pref = localStorage.getItem('pdpa_ad_consent');
-      if (pref === 'refused') {
+      var gpc = ${serverGpc ? "true" : "false"} || navigator.globalPrivacyControl === true;
+      var raw = localStorage.getItem('sealdee_consent_v2') || localStorage.getItem('pdpa_ad_consent');
+      var personalized = false;
+      var adStorage = 'denied';
+      if (raw) {
+        if (raw === 'accepted') {
+          personalized = !gpc;
+          adStorage = 'granted';
+        } else if (raw === 'refused' || raw === 'necessary') {
+          personalized = false;
+          adStorage = 'denied';
+        } else {
+          var parsed = JSON.parse(raw);
+          personalized = Boolean(parsed && parsed.personalizedAds) && !gpc;
+          adStorage = parsed && parsed.mode === 'all' ? 'granted' : (personalized ? 'granted' : 'denied');
+        }
+      }
+      if (gpc || !personalized) {
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
-      } else if (pref === 'accepted') {
+      }
+      if (raw) {
         gtag('consent', 'update', {
-          ad_storage: 'granted',
-          ad_user_data: 'granted',
-          ad_personalization: 'granted'
+          ad_storage: adStorage,
+          ad_user_data: personalized ? 'granted' : 'denied',
+          ad_personalization: personalized ? 'granted' : 'denied'
         });
       }
     } catch (e) {}
@@ -42,10 +76,20 @@ export function ConsentAndAdSenseScripts({
     <>
       <script
         id="consent-mode-v2-defaults"
+        nonce={nonce}
         dangerouslySetInnerHTML={{ __html: consentInit }}
+      />
+      {/* Google certified CMP (Funding Choices / AdSense Privacy & Messaging for EEA/UK/CH) */}
+      <Script
+        id="google-cmp-funding-choices"
+        nonce={nonce}
+        async
+        strategy="afterInteractive"
+        src={`https://fundingchoicesmessages.google.com/i/${encodeURIComponent(normalizedPub)}?ers=1`}
       />
       <Script
         id="google-adsense-loader"
+        nonce={nonce}
         async
         strategy="afterInteractive"
         src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(pubId)}`}

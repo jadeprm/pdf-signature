@@ -63,8 +63,8 @@ describe("P0-2: production site URL resolution & zero-localhost SEO output", () 
     const serialized = JSON.stringify({ enMeta, thMeta, robotsOut, sitemapOut });
     expect(serialized).not.toContain("localhost");
     expect(serialized).not.toContain("127.0.0.1");
-    expect(serialized).toContain("https://sealdee.com/en");
-    expect(serialized).toContain("https://sealdee.com/th");
+    expect(enMeta.alternates?.canonical).toBe("https://sealdee.com/en");
+    expect(thMeta.alternates?.canonical).toBe("https://sealdee.com/th");
     expect(robotsOut.sitemap).toBe("https://sealdee.com/sitemap.xml");
   });
 });
