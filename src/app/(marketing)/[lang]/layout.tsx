@@ -1,0 +1,29 @@
+import { notFound } from "next/navigation";
+import { SITE_CONFIG, type Locale } from "@/config/site";
+import { isLocale } from "@/lib/i18n";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+
+export function generateStaticParams() {
+  return SITE_CONFIG.locales.map((lang) => ({ lang }));
+}
+
+export default async function MarketingLocaleLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const locale: Locale = lang;
+
+  return (
+    <div className="flex min-h-screen flex-col" lang={locale}>
+      <SiteHeader locale={locale} />
+      <div className="flex-1">{children}</div>
+      <SiteFooter locale={locale} />
+    </div>
+  );
+}

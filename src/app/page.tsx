@@ -1,0 +1,6 @@
+import { redirect } from "next/navigation";
+import { SITE_CONFIG } from "@/config/site";
+
+export default function RootPage() {
+  redirect(`/${SITE_CONFIG.defaultLocale}`);
+}

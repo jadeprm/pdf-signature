@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-foreground: #ffffff;
+  --danger: #dc2626;
+  --danger-foreground: #ffffff;
+  --ring: #0d9488;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --font-sans: var(--font-sarabun), "Sarabun", system-ui, sans-serif;
+  --font-charm: var(--font-charm), "Charm", cursive;
+  --font-mali: var(--font-mali), "Mali", cursive;
+  --font-dancing: var(--font-dancing), "Dancing Script", cursive;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sarabun), "Sarabun", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.font-sig-charm {
+  font-family: var(--font-charm), "Charm", cursive;
+}
+
+.font-sig-mali {
+  font-family: var(--font-mali), "Mali", cursive;
+}
+
+.font-sig-dancing {
+  font-family: var(--font-dancing), "Dancing Script", cursive;
+}

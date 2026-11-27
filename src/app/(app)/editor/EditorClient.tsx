@@ -1,0 +1,94 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import type { Locale } from "@/config/site";
+import { getDictionary, resolveLocale } from "@/lib/i18n";
+import { clearPendingPdf, loadPendingPdf } from "@/lib/storage/idb";
+import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { PlacementEditor } from "@/components/pdf/PlacementEditor";
+
+export function EditorClient({ initialLang }: { initialLang?: string }) {
+  const locale: Locale = resolveLocale(initialLang);
+  const dict = getDictionary(locale);
+
+  const [loading, setLoading] = React.useState(true);
+  const [pdfFile, setPdfFile] = React.useState<{
+    name: string;
+    bytes: Uint8Array;
+  } | null>(null);
+
+  React.useEffect(() => {
+    let alive = true;
+    void loadPendingPdf().then((record) => {
+      if (!alive) return;
+      if (record) {
+        setPdfFile(record);
+      }
+      setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const handleChangePdf = () => {
+    void clearPendingPdf();
+    setPdfFile(null);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-600">
+          <Loader2 className="h-5 w-5 animate-spin text-teal-700" />
+          <span>{dict.common.loading}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!pdfFile) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-10">
+        <Link
+          href={`/${locale}/sign-pdf`}
+          className="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>{dict.nav.signPdf}</span>
+        </Link>
+
+        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          {dict.editor.emptyTitle}
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">
+          {dict.editor.emptySubtitle}
+        </p>
+
+        <div className="mt-6">
+          <PdfDropzone
+            locale={locale}
+            mode="inline"
+            onPdfLoaded={(name, bytes) => setPdfFile({ name, bytes })}
+          />
+        </div>
+
+        <p className="mt-5 flex items-center gap-1.5 text-xs text-teal-800">
+          <ShieldCheck className="h-4 w-4 shrink-0" />
+          <span>{dict.editor.localNotice}</span>
+        </p>
+      </main>
+    );
+  }
+
+  return (
+    <PlacementEditor
+      locale={locale}
+      pdfName={pdfFile.name}
+      pdfBytes={pdfFile.bytes}
+      onChangePdf={handleChangePdf}
+    />
+  );
+}
