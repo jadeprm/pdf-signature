@@ -162,8 +162,7 @@ export async function createPresignedDownloadUrl(options: {
   });
   if (options.filename) qs.set("filename", options.filename);
   if (options.inline) qs.set("inline", "1");
-  const prefix = options.origin ? options.origin : "";
-  return { url: `${prefix}/api/dev-r2?${qs.toString()}`, expiresIn };
+  return { url: `/api/dev-r2?${qs.toString()}`, expiresIn };
 }
 
 export async function putObjectBytes(

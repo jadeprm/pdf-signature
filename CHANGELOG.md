@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] — Phase 3: Recipient Signing, Server Audit Trail, Dashboard & Retention Cron
+- Added subsetted `TH Sarabun New` font module (`src/lib/fonts/sarabun.ts`) and `pdfkit`-backed Thai-safe server flattening & `"ประวัติการลงนาม"` audit page (`src/lib/pdf/server-flatten.ts`, `src/lib/pdf/audit-page.ts`).
+- Built public recipient signing & approval flow `/s/[token]` (zero ads, `noindex`, prominent verified sender email, guided "ถัดไป", 3-tab signature pad uploading PNGs strictly to R2, optional email OTP, required consent checkbox, decline with reason, single-use token invalidation).
+- Built owner dashboard `/dashboard`, detail timeline & actions `/dashboard/[id]` (resend, edit email before act, void, original/final/audit downloads), and PDPA account deletion `/dashboard/settings`.
+- Built daily maintenance cron `/api/cron/maintenance` + `vercel.json` (reminders, expiry, token hash clearing, rate_limits/sessions/verifications/OTPs cleanup, 3-day deletion warnings, R2-first purge + 1-year compact `audit_summaries`, DB size 70% warning).
+- Added integration tests (`request-flow.test.ts`, `db-budget.test.ts` with zero `bytea` / >10 KB guard & 100-doc byte benchmark) and Phase 3 Playwright desktop/phone e2e tests.
+
 ## [0.2.0] — Phase 2: Database, Auth, R2 Storage & Request Composer
 - Added Drizzle ORM schema (`src/db/schema.ts`) and checked-in SQL migration (`drizzle/0000_nifty_xorn.sql`) enforcing Section 10 DB budget (metadata-only Postgres, zero `bytea`, R2-only binaries, `inet` IPs, 200-char user agents, 1 KB audit meta cap, CHECK-constrained text enums, minimal targeted indexes).
 - Integrated Better Auth (`Google` OAuth + `Email Magic Link`) with Resend + React Email transactional templates (Thai + English, zero ads, prominent verified sender email, verification tip, abuse report & reminder unsubscribe links).
