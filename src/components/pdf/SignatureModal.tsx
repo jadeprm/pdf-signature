@@ -418,7 +418,7 @@ export function SignatureModal({
                   type="button"
                   onClick={() => setSelectedFontId(f.id)}
                   className={cn(
-                    "flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer",
+                    "flex items-center justify-between rounded-xl border px-4 py-3 text-start transition-colors cursor-pointer",
                     selectedFontId === f.id
                       ? "border-teal-600 bg-teal-50/60 ring-1 ring-teal-600"
                       : "border-slate-200 bg-white hover:border-slate-300"
@@ -520,7 +520,7 @@ export function SignatureModal({
                     type="button"
                     aria-label={dict.common.delete}
                     onClick={() => void handleDeleteSaved(item.id)}
-                    className="ml-1 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                    className="ms-1 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

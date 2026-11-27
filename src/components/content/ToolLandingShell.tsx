@@ -4,7 +4,12 @@ import { SITE_CONFIG, type Locale } from "@/config/site";
 import { DraftBanner } from "./DraftBanner";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ConsentAndAdSenseScripts } from "@/components/ads/ConsentAndAdSenseScripts";
-import { softwareApplicationJsonLd } from "@/lib/seo/metadata";
+import { softwareApplicationJsonLd, faqPageJsonLd } from "@/lib/seo/metadata";
+import {
+  effectiveIsDraft,
+  formatCopyRespectingMarkers,
+  hasReviewMarkers,
+} from "@/lib/content/review-markers";
 import { Badge } from "@/components/ui/badge";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 
@@ -29,6 +34,27 @@ export function ToolLandingShell({
   locale: Locale;
   content: ToolLandingContent;
 }) {
+  const allCopy = [
+    ...content.sections.flatMap((s) => [...s.paragraphs, ...(s.bullets ?? [])]),
+    ...content.faqs.flatMap((f) => [f.q, f.a]),
+  ].join("\n");
+  const isDraft = effectiveIsDraft(content.isDraft, hasReviewMarkers(allCopy));
+
+  const safeSections = content.sections.map((sec) => ({
+    heading: formatCopyRespectingMarkers(sec.heading),
+    paragraphs: sec.paragraphs
+      .map((p) => formatCopyRespectingMarkers(p))
+      .filter(Boolean),
+    bullets: sec.bullets
+      ?.map((b) => formatCopyRespectingMarkers(b))
+      .filter(Boolean),
+  }));
+
+  const safeFaqs = content.faqs.map((f) => ({
+    q: formatCopyRespectingMarkers(f.q),
+    a: formatCopyRespectingMarkers(f.a),
+  }));
+
   const jsonLd = softwareApplicationJsonLd({
     name: `${SITE_CONFIG.brandName} — ${content.h1}`,
     description: content.subtitle,
@@ -36,13 +62,22 @@ export function ToolLandingShell({
     locale,
   });
 
+  const faqLd = faqPageJsonLd(
+    safeFaqs.map((f) => ({ question: f.q, answer: f.a })),
+    locale
+  );
+
   return (
     <>
-      <ConsentAndAdSenseScripts enabled={!content.isDraft} />
-      <DraftBanner isDraft={content.isDraft} />
+      <ConsentAndAdSenseScripts enabled={!isDraft} />
+      <DraftBanner isDraft={isDraft} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
@@ -94,7 +129,7 @@ export function ToolLandingShell({
 
         {/* Substantial 600+ word educational & how-to publisher content */}
         <div className="mt-12 space-y-10">
-          {content.sections.map((sec) => (
+          {safeSections.map((sec) => (
             <section
               key={sec.heading}
               className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
@@ -127,7 +162,7 @@ export function ToolLandingShell({
               </span>
             </h2>
             <div className="mt-4 divide-y divide-slate-200">
-              {content.faqs.map((item) => (
+              {safeFaqs.map((item) => (
                 <div key={item.q} className="py-4 first:pt-0 last:pb-0">
                   <h3 className="font-bold text-slate-900">{item.q}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
@@ -140,7 +175,7 @@ export function ToolLandingShell({
         </div>
 
         {/* Policy-safe ad slot (suppressed while draft === true; >= 150px margin when published) */}
-        <AdSlot slotEnvKey="tool" format="horizontal" isDraft={content.isDraft} />
+        <AdSlot slotEnvKey="tool" format="horizontal" isDraft={isDraft} />
       </main>
     </>
   );

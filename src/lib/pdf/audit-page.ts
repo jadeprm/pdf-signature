@@ -168,7 +168,7 @@ export function renderAuditTrailPdf(input: AuditPageInput): Promise<Uint8Array> 
       .fontSize(9.5)
       .fillColor("#64748b")
       .text(
-        "หมายเหตุ: เอกสารนี้ลงนามด้วยลายมือชื่ออิเล็กทรอนิกส์อย่างง่าย (Simple Electronic Signature) ไม่ใช่ลายมือชื่อดิจิทัลแบบใบรับรอง ผู้ใช้งานมีหน้าที่ตรวจสอบความเหมาะสมตามข้อกำหนดทางกฎหมาย [[LEGAL REVIEW]]",
+        "หมายเหตุ: เอกสารนี้ลงนามด้วยลายมือชื่ออิเล็กทรอนิกส์อย่างง่าย (Simple Electronic Signature) ไม่ใช่ลายมือชื่อดิจิทัลแบบใบรับรอง ผู้ใช้งานมีหน้าที่ตรวจสอบความเหมาะสมตามข้อกำหนดทางกฎหมาย",
         44,
         Math.min(765, doc.y),
         { width: 507 }

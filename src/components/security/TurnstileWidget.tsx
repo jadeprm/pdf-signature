@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ShieldCheck } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 declare global {
   interface Window {
@@ -26,11 +26,13 @@ export function TurnstileWidget({
   onToken: (token: string) => void;
 }) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
+  const isProd = process.env.NODE_ENV === "production";
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     if (!siteKey) {
-      onToken("dev-turnstile-ok");
+      // Dev bypass ONLY in non-production environments; fail closed in production
+      onToken(isProd ? "" : "dev-turnstile-ok");
       return;
     }
     let widgetId: string | null = null;
@@ -72,15 +74,26 @@ export function TurnstileWidget({
         }
       }
     };
-  }, [siteKey, onToken]);
+  }, [siteKey, isProd, onToken]);
 
+  // Never show a dev/debug badge in UI. In production without keys, fail closed visibly.
   if (!siteKey) {
-    return (
-      <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
-        <ShieldCheck className="h-3.5 w-3.5 text-teal-700" />
-        <span>Turnstile anti-bot ready (dev mode)</span>
-      </div>
-    );
+    if (isProd) {
+      return (
+        <div
+          role="alert"
+          data-testid="turnstile-unavailable"
+          className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <span>
+            Bot protection is temporarily unavailable. Protected submissions are
+            paused until verification keys are configured.
+          </span>
+        </div>
+      );
+    }
+    return null;
   }
 
   return <div ref={containerRef} className="min-h-[65px]" />;

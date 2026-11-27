@@ -650,7 +650,7 @@ export function SignTokenClient({ token }: { token: string }) {
               ไม่อนุมัติ / ปฏิเสธ
             </Button>
 
-            <Badge variant="slate" className="ml-auto">
+            <Badge variant="slate" className="ms-auto">
               ผู้รับ: {data.recipient.name} ({data.recipient.email})
             </Badge>
           </div>
@@ -658,7 +658,7 @@ export function SignTokenClient({ token }: { token: string }) {
           <p className="mt-4 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500">
             {SITE_CONFIG.brandName} ให้บริการลายมือชื่ออิเล็กทรอนิกส์อย่างง่าย
             (Simple Electronic Signature) ไม่ใช่ลายมือชื่อดิจิทัลแบบใบรับรอง
-            ผู้ใช้งานมีหน้าที่ตรวจสอบความเหมาะสมตามข้อกำหนดทางกฎหมาย [[LEGAL REVIEW]]
+            ผู้ใช้งานมีหน้าที่ตรวจสอบความเหมาะสมตามข้อกำหนดทางกฎหมาย
           </p>
         </div>
       </main>

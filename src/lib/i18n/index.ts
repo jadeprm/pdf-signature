@@ -1,12 +1,14 @@
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { th } from "./th";
 import { en } from "./en";
+import { th } from "./th";
+import { formatIcu, type IcuValues } from "./icu";
+import { isEnabledLocale, getLocaleMeta } from "./locales";
 import type { Dictionary } from "./types";
 
-const DICTIONARIES: Record<Locale, Dictionary> = { th, en };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, th };
 
 export function isLocale(value: string | undefined | null): value is Locale {
-  return value === "th" || value === "en";
+  return isEnabledLocale(value);
 }
 
 export function resolveLocale(value: string | undefined | null): Locale {
@@ -17,4 +19,14 @@ export function getDictionary(locale: Locale): Dictionary {
   return DICTIONARIES[locale] ?? DICTIONARIES[SITE_CONFIG.defaultLocale];
 }
 
-export type { Dictionary, Locale };
+export function tMessage(
+  template: string,
+  values?: IcuValues,
+  locale: Locale = SITE_CONFIG.defaultLocale
+): string {
+  return formatIcu(template, values, getLocaleMeta(locale).bcp47);
+}
+
+export { DICTIONARIES, formatIcu, getLocaleMeta };
+export * from "./locales";
+export type { Dictionary, Locale, IcuValues };

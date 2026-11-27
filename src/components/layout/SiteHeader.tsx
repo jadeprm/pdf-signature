@@ -1,22 +1,11 @@
 import Link from "next/link";
-import { FileSignature, Globe } from "lucide-react";
+import { FileSignature } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 
-export function SiteHeader({
-  locale,
-  currentPath = "",
-}: {
-  locale: Locale;
-  currentPath?: string;
-}) {
+export function SiteHeader({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
-  const otherLocale: Locale = locale === "th" ? "en" : "th";
-  const normalizedSubpath = currentPath.startsWith("/")
-    ? currentPath
-    : currentPath
-      ? `/${currentPath}`
-      : "";
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
@@ -68,16 +57,7 @@ export function SiteHeader({
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href={`/${otherLocale}${normalizedSubpath}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            aria-label={
-              locale === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย"
-            }
-          >
-            <Globe className="h-3.5 w-3.5" />
-            <span>{dict.common.switchLang}</span>
-          </Link>
+          <LocaleSwitcher locale={locale} />
           <Link
             href={`/${locale}/login`}
             className="hidden h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"

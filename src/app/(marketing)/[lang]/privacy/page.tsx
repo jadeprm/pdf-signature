@@ -4,6 +4,11 @@ import { isLocale } from "@/lib/i18n";
 import { PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
 import { buildLocalizedMetadata } from "@/lib/seo/metadata";
 import { DraftBanner } from "@/components/content/DraftBanner";
+import { ReviewMarker } from "@/components/content/ReviewMarker";
+import { effectiveIsDraft } from "@/lib/content/review-markers";
+
+const PRIVACY_HAS_MARKERS = true;
+const IS_PRIVACY_DRAFT = effectiveIsDraft(PAGE_DRAFT_FLAGS.privacy, PRIVACY_HAS_MARKERS);
 
 export function generateStaticParams() {
   return SITE_CONFIG.locales.map((lang) => ({ lang }));
@@ -21,7 +26,7 @@ export async function generateMetadata({
     subpath: "/privacy",
     title: locale === "th" ? "นโยบายความเป็นส่วนตัว" : "Privacy Policy",
     description: "PDPA and GDPR privacy policy including Google AdSense cookie disclosures.",
-    isDraft: PAGE_DRAFT_FLAGS.privacy,
+    isDraft: IS_PRIVACY_DRAFT,
   });
 }
 
@@ -36,14 +41,14 @@ export default async function PrivacyPage({
 
   return (
     <>
-      <DraftBanner isDraft={PAGE_DRAFT_FLAGS.privacy} />
+      <DraftBanner isDraft={IS_PRIVACY_DRAFT} />
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-slate-700">
         <h1 className="text-3xl font-bold text-slate-900">
           {isTh ? "นโยบายความเป็นส่วนตัว (PDPA & GDPR)" : "Privacy Policy (PDPA & GDPR)"}
         </h1>
-        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-          [[REVIEW: ระบุชื่อผู้ควบคุมข้อมูลส่วนบุคคล (Data Controller), ที่อยู่, และอีเมล DPO สำหรับ {SITE_CONFIG.brandName} ({SITE_CONFIG.domain})]]
-        </p>
+        <ReviewMarker
+          text={`[[REVIEW: ระบุชื่อผู้ควบคุมข้อมูลส่วนบุคคล (Data Controller), ที่อยู่, และอีเมล DPO สำหรับ ${SITE_CONFIG.brandName} (${SITE_CONFIG.domain})]]`}
+        />
 
         <h2 className="text-lg font-bold text-slate-900">
           1. {isTh ? "การใช้ไฟล์เอกสารของคุณ" : "How We Handle Uploaded Files"}
@@ -85,8 +90,11 @@ export default async function PrivacyPage({
           4. {isTh ? "สิทธิของเจ้าของข้อมูลส่วนบุคคล" : "Your Data Rights"}
         </h2>
         <p>
-          [[LEGAL REVIEW: ตรวจสอบรายละเอียดสิทธิ PDPA (พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล) และ GDPR (ฐานกฎหมาย, การโอนข้อมูลข้ามพรมแดนไปยัง Neon/Cloudflare R2/Resend, สิทธิขอเข้าถึง/ลบ/คัดค้าน)]]
+          {isTh
+            ? "คุณสามารถขอเข้าถึง แก้ไข หรือลบบัญชีและข้อมูลส่วนบุคคลทั้งหมดของคุณได้ทุกเมื่อผ่านหน้าการตั้งค่าบัญชี หรือติดต่อเราผ่านหน้าติดต่อเรา"
+            : "You may request access, correction, or permanent deletion of your account and associated data at any time via Account Settings or our Contact page."}
         </p>
+        <ReviewMarker text="[[LEGAL REVIEW: ตรวจสอบรายละเอียดสิทธิ PDPA (พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล) และ GDPR (ฐานกฎหมาย, การโอนข้อมูลข้ามพรมแดนไปยัง Neon/Cloudflare R2/Resend, สิทธิขอเข้าถึง/ลบ/คัดค้าน)]]" />
       </main>
     </>
   );

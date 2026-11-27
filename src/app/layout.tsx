@@ -33,11 +33,11 @@ const dancingScript = Dancing_Script({
 
 export const metadata: Metadata = {
   title: {
-    default: `${SITE_CONFIG.brandName} — เซ็นเอกสาร PDF ออนไลน์ฟรี`,
+    default: `${SITE_CONFIG.brandName} — Free PDF Sign, Seals & Approvals`,
     template: `%s | ${SITE_CONFIG.brandName}`,
   },
   description:
-    "เซ็นเอกสาร PDF ออนไลน์ฟรีบนเบราว์เซอร์ ไฟล์ไม่ออกจากเครื่อง หรือส่งขอลายเซ็นและอนุมัติเอกสารทางอีเมลพร้อมประวัติการลงนาม",
+    "Free e-signature and PDF seal tool built for real-world Asian paperwork — stamps, local calendars, complex scripts — that works for everyone.",
 };
 
 export default function RootLayout({
@@ -47,7 +47,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="th"
+      lang={SITE_CONFIG.defaultLocale}
+      dir="ltr"
       className={`${sarabun.variable} ${charm.variable} ${mali.variable} ${dancingScript.variable}`}
     >
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">

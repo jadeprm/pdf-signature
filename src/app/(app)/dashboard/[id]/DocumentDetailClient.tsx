@@ -370,7 +370,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
           <Clock className="h-4 w-4 text-teal-700" />
           <span>ประวัติเหตุการณ์ (Timeline)</span>
         </h2>
-        <ol className="mt-4 space-y-3 border-l-2 border-teal-200 pl-4">
+        <ol className="mt-4 space-y-3 border-s-2 border-teal-200 ps-4">
           {timeline.map((ev) => (
             <li key={ev.id} className="text-sm">
               <p className="font-semibold text-slate-900">

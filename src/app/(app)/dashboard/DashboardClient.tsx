@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Plus,
   Search,
@@ -75,6 +76,7 @@ function statusChip(doc: DocListItem): {
 }
 
 export function DashboardClient() {
+  const router = useRouter();
   const [loading, setLoading] = React.useState(true);
   const [unauth, setUnauth] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -101,11 +103,22 @@ export function DashboardClient() {
       .then(async (res) => {
         if (!active) return;
         if (res.status === 401) {
+          const localeCookie = document.cookie
+            .split(";")
+            .map((c) => c.trim())
+            .find((c) => c.startsWith(`${SITE_CONFIG.localeCookieName}=`))
+            ?.split("=")[1];
+          const loc = localeCookie === "th" ? "th" : SITE_CONFIG.defaultLocale;
+          router.replace(
+            `/${loc}/login?next=${encodeURIComponent("/dashboard")}`
+          );
           setUnauth(true);
           return;
         }
         if (!res.ok) {
-          setError("ไม่สามารถโหลดรายการเอกสารได้ กรุณาลองใหม่");
+          setError(
+            "Service temporarily unavailable — unable to load documents right now. Please try again."
+          );
           return;
         }
         const data = await res.json();
@@ -116,7 +129,11 @@ export function DashboardClient() {
         setUserEmail(data.user?.email || "");
       })
       .catch(() => {
-        if (active) setError("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+        if (active) {
+          setError(
+            "Service temporarily unavailable — connection failed. Please try again."
+          );
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -125,7 +142,7 @@ export function DashboardClient() {
     return () => {
       active = false;
     };
-  }, [statusFilter, query, reloadTick]);
+  }, [statusFilter, query, reloadTick, router]);
 
   if (unauth) {
     return (
@@ -206,12 +223,12 @@ export function DashboardClient() {
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-2.5 start-3 h-4 w-4 text-slate-400" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ค้นหาชื่อเอกสาร..."
-              className="pl-9"
+              className="ps-9"
             />
           </div>
         </div>
@@ -235,31 +252,37 @@ export function DashboardClient() {
           ))}
         </div>
 
-        {error && (
-          <div className="mt-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+        {loading ? (
+          <div className="mt-16 flex justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            data-testid="dashboard-error-state"
+            className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0 text-red-600" />
             <span>{error}</span>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="ml-auto"
+              className="ms-auto"
               onClick={() => {
+                setError(null);
                 setLoading(true);
                 setReloadTick((t) => t + 1);
               }}
             >
-              ลองใหม่
+              Try again
             </Button>
           </div>
-        )}
-
-        {loading ? (
-          <div className="mt-16 flex justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
-          </div>
         ) : docs.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <div
+            data-testid="dashboard-empty-state"
+            className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
+          >
             <FileText className="mx-auto h-10 w-10 text-slate-400" />
             <p className="mt-3 text-base font-bold text-slate-900">
               ยังไม่มีคำขอลายเซ็นในหมวดนี้

@@ -94,14 +94,14 @@ export function AdminStatsClient() {
       )}
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
             <tr>
               <th className="px-4 py-3">Table</th>
-              <th className="px-4 py-3 text-right">Rows</th>
-              <th className="px-4 py-3 text-right">Table Size</th>
-              <th className="px-4 py-3 text-right">Indexes</th>
-              <th className="px-4 py-3 text-right">Total (pg_total_relation_size)</th>
+              <th className="px-4 py-3 text-end">Rows</th>
+              <th className="px-4 py-3 text-end">Table Size</th>
+              <th className="px-4 py-3 text-end">Indexes</th>
+              <th className="px-4 py-3 text-end">Total (pg_total_relation_size)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
@@ -110,16 +110,16 @@ export function AdminStatsClient() {
                 <td className="px-4 py-2.5 font-mono text-xs font-semibold text-slate-900">
                   {t.tableName}
                 </td>
-                <td className="px-4 py-2.5 text-right text-slate-700">
+                <td className="px-4 py-2.5 text-end text-slate-700">
                   {t.rowCount.toLocaleString()}
                 </td>
-                <td className="px-4 py-2.5 text-right text-slate-700">
+                <td className="px-4 py-2.5 text-end text-slate-700">
                   {formatBytes(t.tableBytes)}
                 </td>
-                <td className="px-4 py-2.5 text-right text-slate-700">
+                <td className="px-4 py-2.5 text-end text-slate-700">
                   {formatBytes(t.indexBytes)}
                 </td>
-                <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
+                <td className="px-4 py-2.5 text-end font-semibold text-slate-900">
                   {formatBytes(t.totalBytes)}
                 </td>
               </tr>

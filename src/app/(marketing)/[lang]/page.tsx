@@ -9,6 +9,7 @@ import {
   Mail,
   CheckCircle2,
   Calendar,
+  Stamp,
 } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getDictionary, isLocale } from "@/lib/i18n";
@@ -48,40 +49,37 @@ export default async function HomePage({
   if (!isLocale(lang)) notFound();
   const locale: Locale = lang;
   const dict = getDictionary(locale);
-  const isTh = locale === "th";
 
   const tools = [
     {
       href: `/${locale}/sign-pdf`,
       icon: <FileSignature className="h-5 w-5" />,
-      title: isTh ? "เซ็น PDF ด้วยตัวเอง" : "Self-Sign PDF",
-      desc: isTh
-        ? "ทำงานบนเครื่อง 100% ไฟล์ไม่อัปโหลด ไม่ต้องสมัคร"
-        : "100% client-side, zero uploads, no account.",
+      title: dict.home.toolSelfSignTitle,
+      desc: dict.home.toolSelfSignDesc,
+    },
+    {
+      href: `/${locale}/sign-pdf`,
+      icon: <Stamp className="h-5 w-5" />,
+      title: dict.home.toolSealTitle,
+      desc: dict.home.toolSealDesc,
     },
     {
       href: `/${locale}/request-signatures`,
       icon: <Mail className="h-5 w-5" />,
-      title: isTh ? "ขอลายเซ็นทางอีเมล" : "Request Signatures",
-      desc: isTh
-        ? "ส่งให้ผู้ลงนามสูงสุด 10 คน พร้อมหน้าประวัติการลงนาม"
-        : "Invite up to 10 recipients with full audit trail.",
+      title: dict.home.toolRequestTitle,
+      desc: dict.home.toolRequestDesc,
     },
     {
       href: `/${locale}/approve-documents`,
       icon: <CheckCircle2 className="h-5 w-5" />,
-      title: isTh ? "อนุมัติเอกสารออนไลน์" : "Approve Documents",
-      desc: isTh
-        ? "ส่งขออนุมัติตามลำดับขั้น กดอนุมัติหรือปฏิเสธพร้อมเหตุผล"
-        : "Sequential or parallel approvals with decision reasons.",
+      title: dict.home.toolApproveTitle,
+      desc: dict.home.toolApproveDesc,
     },
     {
       href: `/${locale}/add-date-name-pdf`,
       icon: <Calendar className="h-5 w-5" />,
-      title: isTh ? "เพิ่มวันที่/ชื่อลงใน PDF" : "Add Date & Name",
-      desc: isTh
-        ? "รองรับวันที่ พ.ศ. / ISO และภาษาไทยสระไม่ลอย"
-        : "Thai Buddhist Era or ISO dates & accurate Thai text.",
+      title: dict.home.toolDateTitle,
+      desc: dict.home.toolDateDesc,
     },
   ];
 
@@ -109,7 +107,7 @@ export default async function HomePage({
             >
               <FileSignature className="h-5 w-5" />
               <span>{dict.home.ctaSelfSign}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
             <Link
               href={`/${locale}/request-signatures`}
@@ -122,10 +120,10 @@ export default async function HomePage({
         </section>
 
         {/* Tool directory */}
-        <section className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {tools.map((t) => (
+        <section className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {tools.map((t, idx) => (
             <Link
-              key={t.href}
+              key={`${t.href}-${idx}`}
               href={t.href}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-teal-500"
             >
@@ -157,10 +155,10 @@ export default async function HomePage({
               <Sparkles className="h-6 w-6" />
             </div>
             <h2 className="text-lg font-bold text-slate-900">
-              {dict.home.featureThaiTitle}
+              {dict.home.featureAsianTitle}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {dict.home.featureThaiDesc}
+              {dict.home.featureAsianDesc}
             </p>
           </div>
 

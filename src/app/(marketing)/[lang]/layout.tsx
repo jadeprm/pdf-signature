@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { isLocale } from "@/lib/i18n";
+import { getLocaleMeta, isLocale } from "@/lib/i18n";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { LocaleSuggestionBanner } from "@/components/layout/LocaleSuggestionBanner";
+import { RtlPreviewSync } from "@/components/layout/RtlPreviewSync";
 import { PdpaCookieBanner } from "@/components/ads/PdpaCookieBanner";
 
 export function generateStaticParams() {
@@ -19,9 +21,16 @@ export default async function MarketingLocaleLayout({
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const locale: Locale = lang;
+  const meta = getLocaleMeta(locale);
 
   return (
-    <div className="flex min-h-screen flex-col" lang={locale}>
+    <div
+      className="flex min-h-screen flex-col"
+      lang={locale}
+      dir={meta.dir}
+    >
+      <RtlPreviewSync locale={locale} />
+      <LocaleSuggestionBanner locale={locale} />
       <SiteHeader locale={locale} />
       <div className="flex-1">{children}</div>
       <SiteFooter locale={locale} />

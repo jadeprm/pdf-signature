@@ -2,8 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Mail, ArrowLeft, CheckCircle2, AlertCircle, Loader2, FileSignature } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import {
+  Mail,
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+  FileSignature,
+} from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
+import { sanitizeSameOriginNext } from "@/lib/env";
 import { authClient } from "@/lib/auth/client";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Button } from "@/components/ui/button";
@@ -11,11 +20,17 @@ import { Input } from "@/components/ui/input";
 
 export function LoginClient({ locale }: { locale: Locale }) {
   const isTh = locale === "th";
+  const searchParams = useSearchParams();
+  const nextPath = sanitizeSameOriginNext(searchParams.get("next"), "/dashboard");
+
   const [email, setEmail] = React.useState("");
   const [turnstileToken, setTurnstileToken] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  const isProd = process.env.NODE_ENV === "production";
+  const hasTurnstileKey = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
 
   const handleMagicLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +42,17 @@ export function LoginClient({ locale }: { locale: Locale }) {
       );
       return;
     }
-    if (!turnstileToken && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+
+    if (isProd && !hasTurnstileKey) {
+      setError(
+        isTh
+          ? "ระบบป้องกันบอทยังไม่พร้อมใช้งานชั่วคราว กรุณาลองใหม่ภายหลัง"
+          : "Bot protection is temporarily unavailable. Please try again later."
+      );
+      return;
+    }
+
+    if (!turnstileToken && (hasTurnstileKey || isProd)) {
       setError(
         isTh
           ? "กรุณายืนยันว่าคุณไม่ใช่บอทก่อนดำเนินการ"
@@ -40,19 +65,32 @@ export function LoginClient({ locale }: { locale: Locale }) {
     try {
       const res = await authClient.signIn.magicLink({
         email: trimmed,
-        callbackURL: "/dashboard",
+        callbackURL: nextPath,
+        fetchOptions: {
+          headers: {
+            "x-turnstile-token": turnstileToken,
+          },
+        },
       });
       if (res.error) {
         setError(
-          res.error.message ||
-            (isTh ? "ไม่สามารถส่งลิงก์ได้ กรุณาลองใหม่" : "Could not send link.")
+          res.error.status === 503
+            ? isTh
+              ? "ระบบเข้าสู่ระบบไม่พร้อมใช้งานชั่วคราว กรุณาลองใหม่ภายหลัง"
+              : "Service temporarily unavailable. Please try again later."
+            : res.error.message ||
+                (isTh
+                  ? "ไม่สามารถส่งลิงก์ได้ กรุณาลองใหม่"
+                  : "Could not send link.")
         );
       } else {
         setSent(true);
       }
     } catch {
       setError(
-        isTh ? "เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่" : "Connection error. Please try again."
+        isTh
+          ? "ระบบไม่พร้อมใช้งานชั่วคราว กรุณาลองใหม่อีกครั้ง"
+          : "Service temporarily unavailable. Please try again."
       );
     } finally {
       setBusy(false);
@@ -65,7 +103,7 @@ export function LoginClient({ locale }: { locale: Locale }) {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: nextPath,
       });
     } catch {
       setError(
@@ -81,9 +119,9 @@ export function LoginClient({ locale }: { locale: Locale }) {
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
       <Link
         href={`/${locale}`}
-        className="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+        className="mb-6 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
         <span>{isTh ? "กลับหน้าแรก" : "Back to home"}</span>
       </Link>
 
@@ -131,7 +169,7 @@ export function LoginClient({ locale }: { locale: Locale }) {
               type="button"
               variant="outline"
               size="lg"
-              className="w-full"
+              className="min-h-11 w-full"
               disabled={busy}
               onClick={() => void handleGoogle()}
               data-testid="google-signin-btn"
@@ -183,8 +221,8 @@ export function LoginClient({ locale }: { locale: Locale }) {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full"
-                disabled={busy}
+                className="min-h-11 w-full"
+                disabled={busy || (isProd && !hasTurnstileKey)}
                 data-testid="send-magic-link-btn"
               >
                 {busy ? (

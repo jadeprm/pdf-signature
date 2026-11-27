@@ -4,6 +4,10 @@ import { isLocale } from "@/lib/i18n";
 import { PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
 import { buildLocalizedMetadata } from "@/lib/seo/metadata";
 import { DraftBanner } from "@/components/content/DraftBanner";
+import { ReviewMarker } from "@/components/content/ReviewMarker";
+import { effectiveIsDraft } from "@/lib/content/review-markers";
+
+const IS_COOKIES_DRAFT = effectiveIsDraft(PAGE_DRAFT_FLAGS.cookies, true);
 
 export function generateStaticParams() {
   return SITE_CONFIG.locales.map((lang) => ({ lang }));
@@ -21,7 +25,7 @@ export async function generateMetadata({
     subpath: "/cookies",
     title: locale === "th" ? "นโยบายคุกกี้" : "Cookie Policy",
     description: "Essential session cookies and Google AdSense consent controls.",
-    isDraft: PAGE_DRAFT_FLAGS.cookies,
+    isDraft: IS_COOKIES_DRAFT,
   });
 }
 
@@ -36,7 +40,7 @@ export default async function CookiesPage({
 
   return (
     <>
-      <DraftBanner isDraft={PAGE_DRAFT_FLAGS.cookies} />
+      <DraftBanner isDraft={IS_COOKIES_DRAFT} />
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-slate-700">
         <h1 className="text-3xl font-bold text-slate-900">
           {isTh ? "นโยบายคุกกี้" : "Cookie Policy"}
@@ -51,9 +55,7 @@ export default async function CookiesPage({
             ? "2) คุกกี้โฆษณา (Google AdSense): โหลดเฉพาะบนหน้าเนื้อหาสาธารณะที่ผ่านการตรวจสอบแล้วเท่านั้น หากคุณปฏิเสธความยินยอม ระบบจะร้องขอโฆษณาแบบไม่เจาะจงตัวบุคคล (Non-personalized / limited ads) แทน และไม่มีคุกกี้โฆษณาใดทำงานในหน้า /editor, /s/* หรือ /dashboard"
             : "2) Advertising cookies (Google AdSense): loaded only on published content pages. Refusing consent switches requests to non-personalized / limited ads. Zero ad scripts run on /editor, /s/*, or /dashboard."}
         </p>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-          [[LEGAL REVIEW: ตรวจสอบความสอดคล้องกับ Google CMP (EEA/UK/CH) และ PDPA]] [[REVIEW]]
-        </div>
+        <ReviewMarker text="[[LEGAL REVIEW: ตรวจสอบความสอดคล้องกับ Google CMP (EEA/UK/CH) และ PDPA]] [[REVIEW]]" />
       </main>
     </>
   );

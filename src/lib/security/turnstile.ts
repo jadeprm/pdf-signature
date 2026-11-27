@@ -1,23 +1,25 @@
 /**
  * Verifies a Cloudflare Turnstile response token server-side.
- * When TURNSTILE_SECRET_KEY is not configured in local dev/test, allows the
- * explicit dev bypass token ("dev-turnstile-ok") while still rejecting empty
- * tokens in production.
+ * - Dev bypass is ONLY permitted when NODE_ENV !== "production" AND no secret key is set.
+ * - In production with no secret key, fails closed (TURNSTILE_NOT_CONFIGURED).
+ * - Never accepts dev tokens in production or when a secret key is configured.
  */
 export async function verifyTurnstileToken(
   token: string | null | undefined,
-  remoteIp?: string | null
+  remoteIp?: string | null,
+  env: NodeJS.ProcessEnv = process.env
 ): Promise<{ ok: boolean; error?: string }> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = env.TURNSTILE_SECRET_KEY?.trim();
+  const isProd = env.NODE_ENV === "production";
 
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
+    if (isProd) {
       return { ok: false, error: "TURNSTILE_NOT_CONFIGURED" };
     }
     return { ok: true };
   }
 
-  if (!token || !token.trim()) {
+  if (!token || !token.trim() || token.trim() === "dev-turnstile-ok") {
     return { ok: false, error: "TURNSTILE_REQUIRED" };
   }
 
@@ -38,7 +40,9 @@ export async function verifyTurnstileToken(
       return { ok: false, error: "TURNSTILE_VERIFY_FAILED" };
     }
     const json = (await res.json()) as { success?: boolean };
-    return json.success ? { ok: true } : { ok: false, error: "TURNSTILE_INVALID" };
+    return json.success
+      ? { ok: true }
+      : { ok: false, error: "TURNSTILE_INVALID" };
   } catch {
     return { ok: false, error: "TURNSTILE_UNREACHABLE" };
   }

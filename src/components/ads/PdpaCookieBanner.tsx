@@ -62,7 +62,7 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
       role="region"
       aria-label={isTh ? "การแจ้งเตือนคุกกี้ PDPA" : "Cookie Notice"}
       data-testid="pdpa-cookie-banner"
-      className="fixed right-4 bottom-4 left-4 z-40 mx-auto max-w-2xl rounded-2xl border border-slate-300 bg-white p-4 shadow-xl"
+      className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-2xl rounded-2xl border border-slate-300 bg-white p-4 shadow-xl"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-slate-700">

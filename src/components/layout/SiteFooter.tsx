@@ -31,13 +31,13 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               href={`/${locale}/approve-documents`}
               className="hover:text-teal-700"
             >
-              {locale === "th" ? "อนุมัติเอกสาร" : "Approve Docs"}
+              {dict.footer.approveDocs}
             </Link>
             <Link
               href={`/${locale}/add-date-name-pdf`}
               className="hover:text-teal-700"
             >
-              {locale === "th" ? "เพิ่มวันที่/ชื่อ" : "Add Date/Name"}
+              {dict.footer.addDateName}
             </Link>
             <Link href={`/${locale}/guides`} className="hover:text-teal-700">
               {dict.nav.guides}

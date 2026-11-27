@@ -3,6 +3,7 @@ import { SITE_CONFIG, type Locale } from "@/config/site";
 import { isLocale } from "@/lib/i18n";
 import { PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
 import { buildLocalizedMetadata, faqPageJsonLd } from "@/lib/seo/metadata";
+import { formatCopyRespectingMarkers } from "@/lib/content/review-markers";
 import { DraftBanner } from "@/components/content/DraftBanner";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ConsentAndAdSenseScripts } from "@/components/ads/ConsentAndAdSenseScripts";
@@ -87,7 +88,12 @@ export default async function FaqPage({
         },
       ];
 
-  const jsonLd = faqPageJsonLd(items);
+  const safeItems = items.map((item) => ({
+    question: formatCopyRespectingMarkers(item.question),
+    answer: formatCopyRespectingMarkers(item.answer),
+  }));
+
+  const jsonLd = faqPageJsonLd(safeItems, lang);
 
   return (
     <>
@@ -104,7 +110,7 @@ export default async function FaqPage({
         </h1>
 
         <div className="mt-8 space-y-4">
-          {items.map((item) => (
+          {safeItems.map((item) => (
             <section
               key={item.question}
               className="rounded-2xl border border-slate-200 bg-white p-6"

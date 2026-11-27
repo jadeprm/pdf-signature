@@ -4,6 +4,10 @@ import { isLocale } from "@/lib/i18n";
 import { PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
 import { buildLocalizedMetadata } from "@/lib/seo/metadata";
 import { DraftBanner } from "@/components/content/DraftBanner";
+import { ReviewMarker } from "@/components/content/ReviewMarker";
+import { effectiveIsDraft } from "@/lib/content/review-markers";
+
+const IS_TERMS_DRAFT = effectiveIsDraft(PAGE_DRAFT_FLAGS.terms, true);
 
 export function generateStaticParams() {
   return SITE_CONFIG.locales.map((lang) => ({ lang }));
@@ -21,7 +25,7 @@ export async function generateMetadata({
     subpath: "/terms",
     title: locale === "th" ? "เงื่อนไขการใช้งาน" : "Terms of Service",
     description: "Terms of service and acceptable use policy.",
-    isDraft: PAGE_DRAFT_FLAGS.terms,
+    isDraft: IS_TERMS_DRAFT,
   });
 }
 
@@ -36,7 +40,7 @@ export default async function TermsPage({
 
   return (
     <>
-      <DraftBanner isDraft={PAGE_DRAFT_FLAGS.terms} />
+      <DraftBanner isDraft={IS_TERMS_DRAFT} />
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-slate-700">
         <h1 className="text-3xl font-bold text-slate-900">
           {isTh ? "เงื่อนไขการใช้งาน" : "Terms of Service"}
@@ -51,9 +55,9 @@ export default async function TermsPage({
             ? "ห้ามใช้บริการนี้เพื่อส่งอีเมลหลอกลวง (Phishing), สแปม, เอกสารผิดกฎหมาย หรือปลอมแปลงตัวตน บัญชีที่ได้รับรายงานการใช้งานที่น่าสงสัยเกินกำหนดจะถูกระงับอัตโนมัติ"
             : "Phishing, spam, impersonation, and unlawful content are strictly prohibited. Accounts receiving repeated abuse reports are automatically suspended."}
         </p>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-          [[LEGAL REVIEW: ข้อจำกัดความรับผิด เขตอำนาจศาล และข้อมูลผู้ให้บริการสำหรับ {SITE_CONFIG.domain}]] [[REVIEW]]
-        </div>
+        <ReviewMarker
+          text={`[[LEGAL REVIEW: ข้อจำกัดความรับผิด เขตอำนาจศาล และข้อมูลผู้ให้บริการสำหรับ ${SITE_CONFIG.domain}]] [[REVIEW]]`}
+        />
       </main>
     </>
   );

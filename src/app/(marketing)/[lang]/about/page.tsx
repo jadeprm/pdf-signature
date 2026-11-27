@@ -4,6 +4,10 @@ import { isLocale } from "@/lib/i18n";
 import { PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
 import { buildLocalizedMetadata } from "@/lib/seo/metadata";
 import { DraftBanner } from "@/components/content/DraftBanner";
+import { ReviewMarker } from "@/components/content/ReviewMarker";
+import { effectiveIsDraft } from "@/lib/content/review-markers";
+
+const IS_ABOUT_DRAFT = effectiveIsDraft(PAGE_DRAFT_FLAGS.about, true);
 
 export function generateStaticParams() {
   return SITE_CONFIG.locales.map((lang) => ({ lang }));
@@ -21,7 +25,7 @@ export async function generateMetadata({
     subpath: "/about",
     title: locale === "th" ? "เกี่ยวกับเรา" : "About Us",
     description: `${SITE_CONFIG.brandName} — free public PDF signing and approval platform.`,
-    isDraft: PAGE_DRAFT_FLAGS.about,
+    isDraft: IS_ABOUT_DRAFT,
   });
 }
 
@@ -36,7 +40,7 @@ export default async function AboutPage({
 
   return (
     <>
-      <DraftBanner isDraft={PAGE_DRAFT_FLAGS.about} />
+      <DraftBanner isDraft={IS_ABOUT_DRAFT} />
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-slate-700 leading-relaxed">
         <h1 className="text-3xl font-bold text-slate-900">
           {isTh ? `เกี่ยวกับ ${SITE_CONFIG.brandName}` : `About ${SITE_CONFIG.brandName}`}
@@ -51,9 +55,9 @@ export default async function AboutPage({
             ? "บริการนี้ไม่มีแพ็กเกจเสียเงินในช่วงเปิดตัว โดยได้รับการสนับสนุนผ่านโฆษณา Google AdSense เฉพาะบนหน้าเนื้อหาและคู่มือเท่านั้น ไม่มีโฆษณาบนหน้าเครื่องมือเซ็นเอกสาร หน้าลงนาม หรือแดชบอร์ด"
             : "This service has no paid tier at launch and is supported by Google AdSense strictly on published content pages — never on editor, signing, or dashboard screens."}
         </p>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-          [[REVIEW: เพิ่มข้อมูลผู้ดูแลเว็บไซต์ ชื่อนิติบุคคล/ผู้พัฒนา และช่องทางติดต่อทางการที่ {SITE_CONFIG.domain}]]
-        </div>
+        <ReviewMarker
+          text={`[[REVIEW: เพิ่มข้อมูลผู้ดูแลเว็บไซต์ ชื่อนิติบุคคล/ผู้พัฒนา และช่องทางติดต่อทางการที่ ${SITE_CONFIG.domain}]]`}
+        />
       </main>
     </>
   );
