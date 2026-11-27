@@ -1009,10 +1009,12 @@ export function PlacementEditor({
             <p className="truncate text-sm font-bold text-slate-900 max-w-[160px] sm:max-w-[260px]">
               {pdfName}
             </p>
-            <p className="hidden items-center gap-1 text-[11px] font-medium text-teal-700 sm:flex">
-              <ShieldCheck className="h-3 w-3" />
-              {dict.editor.localNotice}
-            </p>
+            {!activeRecipient && (
+              <p className="hidden items-center gap-1 text-[11px] font-medium text-teal-700 sm:flex">
+                <ShieldCheck className="h-3 w-3" />
+                {dict.editor.localNotice}
+              </p>
+            )}
           </div>
         </div>
 

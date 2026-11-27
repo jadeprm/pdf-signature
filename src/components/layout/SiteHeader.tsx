@@ -41,6 +41,18 @@ export function SiteHeader({
           >
             {dict.nav.signPdf}
           </Link>
+          <Link
+            href="/dashboard/new"
+            className="hover:text-teal-700 transition-colors"
+          >
+            {dict.nav.requestSignatures}
+          </Link>
+          <Link
+            href="/dashboard"
+            className="hover:text-teal-700 transition-colors"
+          >
+            {dict.nav.dashboard}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -53,6 +65,12 @@ export function SiteHeader({
           >
             <Globe className="h-3.5 w-3.5" />
             <span>{dict.common.switchLang}</span>
+          </Link>
+          <Link
+            href={`/${locale}/login`}
+            className="hidden h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:inline-flex"
+          >
+            {dict.nav.login}
           </Link>
           <Link
             href={`/${locale}/sign-pdf`}

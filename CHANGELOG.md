@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] — Phase 2: Database, Auth, R2 Storage & Request Composer
+- Added Drizzle ORM schema (`src/db/schema.ts`) and checked-in SQL migration (`drizzle/0000_nifty_xorn.sql`) enforcing Section 10 DB budget (metadata-only Postgres, zero `bytea`, R2-only binaries, `inet` IPs, 200-char user agents, 1 KB audit meta cap, CHECK-constrained text enums, minimal targeted indexes).
+- Integrated Better Auth (`Google` OAuth + `Email Magic Link`) with Resend + React Email transactional templates (Thai + English, zero ads, prominent verified sender email, verification tip, abuse report & reminder unsubscribe links).
+- Built Cloudflare R2 S3-compatible presigned upload/download layer (`src/lib/storage/r2.ts`) so PDFs upload browser → R2 directly with server-side validation (`%PDF-`, size, page count, SHA-256).
+- Added Cloudflare Turnstile verification, Postgres-backed rate limiter, daily (5) & monthly (30) quotas, and anti-phishing plain-text message filter.
+- Built `/th/login`, `/en/login`, and multi-recipient request composer `/dashboard/new` reusing `PlacementEditor`.
+
 ## [0.1.0] — Phase 1: Client-Side Self-Sign PDF Editor
 - Scaffolded standalone Next.js App Router (TypeScript strict, Tailwind CSS, shadcn/ui, Vitest, Playwright).
 - Added Thai-first + English i18n dictionaries, self-hosted fonts (`Sarabun`, `Charm`, `Mali`, `Dancing Script`), and configurable `[BRAND]` / `[DOMAIN]` constants.

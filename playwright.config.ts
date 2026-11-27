@@ -33,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run dev -- --port ${PORT} --hostname 127.0.0.1`,
+    command: `DATABASE_URL=postgres://localhost:5432/pdf_sign_dev DB_DRIVER=pg ENABLE_DEV_AUTH=1 EMAIL_TRANSPORT=stub npm run dev -- --port ${PORT} --hostname 127.0.0.1`,
     url: `${BASE_URL}/th/sign-pdf`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
