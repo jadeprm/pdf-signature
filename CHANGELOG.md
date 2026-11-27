@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0] — Phase 5: Security Hardening, Abuse Moderation, `/admin/stats` & Deployment Docs
+- Added route-aware strict CSP & security headers (`src/proxy.ts`, `src/lib/security/headers.ts`): zero AdSense origins on no-ad routes, HSTS, `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, `nosniff`.
+- Added abuse reporting (`/api/abuse`) with configurable auto-suspension after N reports, allowlisted `/admin` moderation console (review reports, suspend/unsuspend users, block/unblock email domains), and `/admin/stats` (`pg_total_relation_size`, row counts, 70% `DB_SIZE_LIMIT_MB` warning).
+- Added ad-free `not-found.tsx` and `error.tsx` without stack trace leaks.
+- Added security header tests, brand-isolation scan test, abuse/stats integration tests, and admin/header e2e tests.
+- Finalized `README.md` with complete env var table, R2 CORS, Resend DNS (SPF/DKIM/DMARC), measured Postgres storage bytes/doc, AdSense CMP setup, Vercel Pro commercial note + alternatives, and full pre-launch review checklist.
+
 ## [0.4.0] — Phase 4: Policy-Safe AdSense, Bilingual SEO, Tool Landing Pages & MDX Guides
 - Added policy-safe `<AdSlot>` (fixed min-height CLS < 0.1, `โฆษณา / Advertisement` label, ≥150px clearance, lazy load, dev placeholder, suppressed on `draft: true`), `<ConsentAndAdSenseScripts>` (Consent Mode v2 defaults + Google CMP), `<PdpaCookieBanner>`, `/ads.txt`, `/robots.txt`, and `/sitemap.xml` (strictly excluding `draft: true`).
 - Built bilingual `hreflang`/canonical SEO metadata helpers, dynamic Open Graph image, `SoftwareApplication` & `FAQPage` JSON-LD.
