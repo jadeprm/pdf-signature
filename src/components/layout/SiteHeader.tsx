@@ -66,7 +66,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
           <Link
             href={`/${locale}/sign-pdf`}
-            className="inline-flex h-9 items-center rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 sm:text-sm"
+            data-testid="header-sign-cta"
+            className="inline-flex min-h-11 items-center rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 sm:min-h-9 sm:text-sm"
           >
             {dict.nav.signPdf}
           </Link>

@@ -25,7 +25,7 @@ test.describe("Self-sign PDF (client-side only)", () => {
     page,
   }, testInfo) => {
     const pdfBuffer = await createSamplePdfBuffer();
-    const isPhone = testInfo.project.name === "phone";
+    const isPhone = testInfo.project.name !== "desktop";
 
     const leakedRequests: string[] = [];
     page.on("request", (req) => {

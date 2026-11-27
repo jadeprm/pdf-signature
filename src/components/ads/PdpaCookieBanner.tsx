@@ -2,16 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import type { Locale } from "@/config/site";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 export const CONSENT_STORAGE_KEY = "sealdee_consent_v2";
 export const LEGACY_CONSENT_KEY = "pdpa_ad_consent";
@@ -265,91 +258,120 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-        <DialogContent closeLabel={isTh ? "ปิด" : "Close"}>
-          <DialogHeader>
-            <DialogTitle>
-              {isTh ? "ตั้งค่าคุกกี้และความเป็นส่วนตัว" : "Cookie & Privacy Settings"}
-            </DialogTitle>
-            <DialogDescription>
-              {isTh
-                ? "จัดการความยินยอมสำหรับโฆษณาบนหน้าเนื้อหา (หน้าเครื่องมือเซ็น PDF ไม่มีโฆษณาเสมอ)"
-                : "Manage advertising consent on content pages. Signing tools never load ads."}
-            </DialogDescription>
-          </DialogHeader>
+      {settingsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cookie-settings-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setSettingsOpen(false)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              aria-label={isTh ? "ปิด" : "Close"}
+              onClick={() => setSettingsOpen(false)}
+              className="absolute end-4 top-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
 
-          <div className="space-y-4 text-sm">
-            {gpcActive && (
-              <div className="flex items-start gap-2 rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs font-semibold text-teal-900">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
-                <span>
-                  {isTh
-                    ? "เบราว์เซอร์ของคุณส่งสัญญาณ Global Privacy Control (GPC) ระบบจึงปิดการปรับแต่งโฆษณาให้อัตโนมัติ"
-                    : "Your browser sent a Global Privacy Control (GPC) signal. Ad personalization is automatically disabled."}
+            <div className="mb-4 flex flex-col gap-1 pe-8">
+              <h2
+                id="cookie-settings-title"
+                className="text-lg font-bold text-slate-900"
+              >
+                {isTh
+                  ? "ตั้งค่าคุกกี้และความเป็นส่วนตัว"
+                  : "Cookie & Privacy Settings"}
+              </h2>
+              <p className="text-sm text-slate-600">
+                {isTh
+                  ? "จัดการความยินยอมสำหรับโฆษณาบนหน้าเนื้อหา (หน้าเครื่องมือเซ็น PDF ไม่มีโฆษณาเสมอ)"
+                  : "Manage advertising consent on content pages. Signing tools never load ads."}
+              </p>
+            </div>
+
+            <div className="space-y-4 text-sm">
+              {gpcActive && (
+                <div className="flex items-start gap-2 rounded-xl border border-teal-200 bg-teal-50 p-3 text-xs font-semibold text-teal-900">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                  <span>
+                    {isTh
+                      ? "เบราว์เซอร์ของคุณส่งสัญญาณ Global Privacy Control (GPC) ระบบจึงปิดการปรับแต่งโฆษณาให้อัตโนมัติ"
+                      : "Your browser sent a Global Privacy Control (GPC) signal. Ad personalization is automatically disabled."}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div>
+                  <p className="font-bold text-slate-900">
+                    {isTh
+                      ? "คุกกี้ที่จำเป็น (Essential)"
+                      : "Strictly necessary cookies"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {isTh
+                      ? "ใช้สำหรับความปลอดภัย เซสชันผู้ใช้ และการจำค่าภาษา/คุกกี้ เปิดใช้งานเสมอ"
+                      : "Required for security, sign-in sessions, language choice, and saving this preference."}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-bold text-teal-800">
+                  {isTh ? "เปิดตลอด" : "Always on"}
                 </span>
               </div>
-            )}
 
-            <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <div>
-                <p className="font-bold text-slate-900">
-                  {isTh ? "คุกกี้ที่จำเป็น (Essential)" : "Strictly necessary cookies"}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-600">
-                  {isTh
-                    ? "ใช้สำหรับความปลอดภัย เซสชันผู้ใช้ และการจำค่าภาษา/คุกกี้ เปิดใช้งานเสมอ"
-                    : "Required for security, sign-in sessions, language choice, and saving this preference."}
-                </p>
+              <label className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-3.5 cursor-pointer">
+                <div>
+                  <p className="font-bold text-slate-900">
+                    {isTh
+                      ? "โฆษณาแบบปรับแต่งตามความสนใจ (Personalized Ads)"
+                      : "Ad personalization"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {isTh
+                      ? "หากปิด ระบบจะขอโฆษณาแบบไม่เจาะจงตัวบุคคล (Non-personalized) บนหน้าเนื้อหาเท่านั้น"
+                      : "When off, only non-personalized ads are requested on published content pages."}
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={gpcActive ? false : personalizedToggle}
+                  disabled={gpcActive}
+                  onChange={(e) => setPersonalizedToggle(e.target.checked)}
+                  data-testid="cookie-personalized-toggle"
+                  className="mt-1 h-5 w-5 shrink-0 accent-teal-700"
+                />
+              </label>
+
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 sm:min-h-9"
+                  onClick={() => applyAndSave("necessary", false)}
+                >
+                  {isTh ? "เฉพาะที่จำเป็น" : "Necessary only"}
+                </Button>
+                <Button
+                  type="button"
+                  className="min-h-11 sm:min-h-9"
+                  data-testid="cookie-save-settings-btn"
+                  onClick={() =>
+                    applyAndSave("custom", gpcActive ? false : personalizedToggle)
+                  }
+                >
+                  {isTh ? "บันทึกการตั้งค่า" : "Save settings"}
+                </Button>
               </div>
-              <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-bold text-teal-800">
-                {isTh ? "เปิดตลอด" : "Always on"}
-              </span>
-            </div>
-
-            <label className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-3.5 cursor-pointer">
-              <div>
-                <p className="font-bold text-slate-900">
-                  {isTh
-                    ? "โฆษณาแบบปรับแต่งตามความสนใจ (Personalized Ads)"
-                    : "Ad personalization"}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-600">
-                  {isTh
-                    ? "หากปิด ระบบจะขอโฆษณาแบบไม่เจาะจงตัวบุคคล (Non-personalized) บนหน้าเนื้อหาเท่านั้น"
-                    : "When off, only non-personalized ads are requested on published content pages."}
-                </p>
-              </div>
-              <input
-                type="checkbox"
-                checked={gpcActive ? false : personalizedToggle}
-                disabled={gpcActive}
-                onChange={(e) => setPersonalizedToggle(e.target.checked)}
-                data-testid="cookie-personalized-toggle"
-                className="mt-1 h-5 w-5 shrink-0 accent-teal-700"
-              />
-            </label>
-
-            <div className="flex flex-wrap justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => applyAndSave("necessary", false)}
-              >
-                {isTh ? "เฉพาะที่จำเป็น" : "Necessary only"}
-              </Button>
-              <Button
-                type="button"
-                data-testid="cookie-save-settings-btn"
-                onClick={() =>
-                  applyAndSave("custom", gpcActive ? false : personalizedToggle)
-                }
-              >
-                {isTh ? "บันทึกการตั้งค่า" : "Save settings"}
-              </Button>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
     </>
   );
 }

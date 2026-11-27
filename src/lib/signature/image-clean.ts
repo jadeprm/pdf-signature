@@ -5,9 +5,19 @@ export interface CleanedPixels {
   empty: boolean;
 }
 
+function computeTightPadding(
+  inkW: number,
+  inkH: number,
+  explicitPadding?: number
+): number {
+  if (typeof explicitPadding === "number") return Math.max(0, explicitPadding);
+  return Math.min(4, Math.max(1, Math.round(Math.min(inkW, inkH) * 0.015)));
+}
+
 /**
  * Removes near-white background pixels with soft anti-aliased alpha feathering
- * and trims transparent margins down to the ink bounding box (+ small padding).
+ * and tightly trims transparent margins down to the visible ink bounding box
+ * while preserving the signature's exact aspect ratio.
  */
 export function removeNearWhiteAndTrimPixels(
   src: Uint8ClampedArray,
@@ -17,7 +27,6 @@ export function removeNearWhiteAndTrimPixels(
 ): CleanedPixels {
   const threshold = options.whiteThreshold ?? 232;
   const softBand = 35;
-  const padding = options.padding ?? 8;
 
   const processed = new Uint8ClampedArray(src.length);
   let minX = width;
@@ -51,7 +60,7 @@ export function removeNearWhiteAndTrimPixels(
       processed[idx + 2] = b;
       processed[idx + 3] = outAlpha;
 
-      if (outAlpha > 12) {
+      if (outAlpha >= 20) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
@@ -69,10 +78,14 @@ export function removeNearWhiteAndTrimPixels(
     };
   }
 
+  const inkW = maxX - minX + 1;
+  const inkH = maxY - minY + 1;
+  const padding = computeTightPadding(inkW, inkH, options.padding);
+
   const cropX = Math.max(0, minX - padding);
   const cropY = Math.max(0, minY - padding);
-  const cropW = Math.min(width - cropX, maxX - minX + 1 + padding * 2);
-  const cropH = Math.min(height - cropY, maxY - minY + 1 + padding * 2);
+  const cropW = Math.min(width - cropX, inkW + padding * 2);
+  const cropH = Math.min(height - cropY, inkH + padding * 2);
 
   const trimmed = new Uint8ClampedArray(cropW * cropH * 4);
   for (let y = 0; y < cropH; y++) {
@@ -90,12 +103,12 @@ export function removeNearWhiteAndTrimPixels(
 }
 
 /**
- * Browser helper: trims transparent canvas (e.g. from signature_pad) and
- * exports a crisp 3x transparent PNG data URL.
+ * Browser helper: tightly trims transparent canvas (drawn, typed, or uploaded)
+ * so visible ink fills the signature box cleanly while preserving aspect ratio.
  */
 export function trimCanvasToPngDataUrl(
   sourceCanvas: HTMLCanvasElement,
-  options: { removeWhite?: boolean; targetScale?: number } = {}
+  options: { removeWhite?: boolean; targetScale?: number; padding?: number } = {}
 ): { dataUrl: string; width: number; height: number; empty: boolean } {
   const ctx = sourceCanvas.getContext("2d");
   if (!ctx) {
@@ -109,8 +122,15 @@ export function trimCanvasToPngDataUrl(
   );
 
   const cleaned = options.removeWhite
-    ? removeNearWhiteAndTrimPixels(imgData.data, imgData.width, imgData.height)
-    : trimTransparentPixels(imgData.data, imgData.width, imgData.height);
+    ? removeNearWhiteAndTrimPixels(imgData.data, imgData.width, imgData.height, {
+        padding: options.padding,
+      })
+    : trimTransparentPixels(
+        imgData.data,
+        imgData.width,
+        imgData.height,
+        options.padding
+      );
 
   if (cleaned.empty) {
     return { dataUrl: "", width: 0, height: 0, empty: true };
@@ -126,7 +146,7 @@ export function trimCanvasToPngDataUrl(
   copy.set(cleaned.data);
   outCtx.putImageData(new ImageData(copy, cleaned.width, cleaned.height), 0, 0);
 
-  // Upscale if needed so exported asset is high-DPI (3x)
+  // Upscale cleanly if needed so exported asset is crisp high-DPI while preserving aspect ratio
   const scale = options.targetScale ?? 1;
   if (scale > 1 && out.width * scale <= 2400 && out.height * scale <= 1200) {
     const hi = document.createElement("canvas");
@@ -158,7 +178,7 @@ export function trimTransparentPixels(
   src: Uint8ClampedArray,
   width: number,
   height: number,
-  padding = 8
+  explicitPadding?: number
 ): CleanedPixels {
   let minX = width;
   let minY = height;
@@ -168,7 +188,7 @@ export function trimTransparentPixels(
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const a = src[(y * width + x) * 4 + 3];
-      if (a > 10) {
+      if (a >= 20) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
@@ -181,10 +201,14 @@ export function trimTransparentPixels(
     return { data: new Uint8ClampedArray(4), width: 1, height: 1, empty: true };
   }
 
+  const inkW = maxX - minX + 1;
+  const inkH = maxY - minY + 1;
+  const padding = computeTightPadding(inkW, inkH, explicitPadding);
+
   const cropX = Math.max(0, minX - padding);
   const cropY = Math.max(0, minY - padding);
-  const cropW = Math.min(width - cropX, maxX - minX + 1 + padding * 2);
-  const cropH = Math.min(height - cropY, maxY - minY + 1 + padding * 2);
+  const cropW = Math.min(width - cropX, inkW + padding * 2);
+  const cropH = Math.min(height - cropY, inkH + padding * 2);
 
   const trimmed = new Uint8ClampedArray(cropW * cropH * 4);
   for (let y = 0; y < cropH; y++) {

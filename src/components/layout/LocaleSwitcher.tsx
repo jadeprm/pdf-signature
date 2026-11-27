@@ -33,7 +33,7 @@ export function LocaleSwitcher({ locale }: { locale: Locale }) {
         onClick={() => switchTo(other)}
         data-testid="locale-switcher"
         aria-label={`Switch language to ${otherMeta.englishName}`}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer sm:min-h-9"
       >
         <Globe className="h-3.5 w-3.5" />
         <span>{otherMeta.nativeName}</span>

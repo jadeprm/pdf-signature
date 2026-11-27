@@ -9,34 +9,36 @@ export type FieldKind =
 export type DateFormat = "th" | "iso";
 
 export interface BoxFraction {
-  page: number; // 1-based
-  x: number; // 0..1 from displayed top-left
-  y: number; // 0..1 from displayed top-left
-  w: number; // 0..1 width fraction
-  h: number; // 0..1 height fraction
+  /** 1-based page number */
+  page: number;
+  /** Top-left fraction of displayed page width (0..1) */
+  x: number;
+  /** Top-left fraction of displayed page height (0..1) */
+  y: number;
+  /** Width fraction of displayed page width (0..1) */
+  w: number;
+  /** Height fraction of displayed page height (0..1) */
+  h: number;
 }
 
 export interface PdfField extends BoxFraction {
   id: string;
   kind: FieldKind;
-  /** Optional recipient assignment (used in multi-recipient request mode) */
+  /** Plain text value for name/date/text, or "true"/"false" for checkbox */
+  value?: string;
+  /** Transparent PNG data URL for signature/initials (client-only self-sign) */
+  imageDataUrl?: string;
+  /** Natural image dimensions to preserve aspect ratio on resize */
+  imageWidth?: number;
+  imageHeight?: number;
+  aspectRatio?: number;
+  /** Date format per date field */
+  dateFormat?: DateFormat;
+  /** Multi-recipient fields metadata */
   recipientId?: string;
   recipientLabel?: string;
   recipientColor?: string;
   required?: boolean;
-  /** Text content for name/text/date, or "true"/"false" for checkbox */
-  value?: string;
-  /** PNG data URL for signature/initials (client-side only; server mode stores R2 key) */
-  imageDataUrl?: string;
-  imageWidth?: number;
-  imageHeight?: number;
-  dateFormat?: DateFormat;
-  fontSize?: number;
-}
-
-export interface GhostBox extends BoxFraction {
-  id: string;
-  cue: string;
 }
 
 export interface SavedSignature {
@@ -53,4 +55,24 @@ export interface PendingPdfRecord {
   name: string;
   bytes: ArrayBuffer;
   createdAt: number;
+}
+
+export interface GhostBox {
+  id: string;
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cue: string;
+  /** Suggested field type (signature, parenthesized name line, or date) */
+  kind: "signature" | "name" | "date";
+  /** Visual line orientation derived from viewport-transformed text matrix */
+  orientation: "horizontal" | "vertical";
+}
+
+export interface SnapGuide {
+  axis: "x" | "y";
+  /** Fraction 0..1 */
+  position: number;
 }

@@ -23,10 +23,20 @@ export default defineConfig({
       },
     },
     {
-      name: "phone",
+      name: "iphone-13",
       use: {
-        ...devices["Pixel 5"],
+        browserName: "chromium",
         viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 3,
+        isMobile: true,
+        hasTouch: true,
+        userAgent: devices["iPhone 13"].userAgent,
+      },
+    },
+    {
+      name: "pixel-7",
+      use: {
+        ...devices["Pixel 7"],
         hasTouch: true,
         isMobile: true,
       },
@@ -34,7 +44,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `DATABASE_URL=postgres://localhost:5432/pdf_sign_dev DB_DRIVER=pg ENABLE_DEV_AUTH=1 EMAIL_TRANSPORT=stub ADMIN_EMAILS=admin@example.com npm run dev -- --port ${PORT} --hostname 127.0.0.1`,
-    url: `${BASE_URL}/th/sign-pdf`,
+    url: `${BASE_URL}/en/sign-pdf`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

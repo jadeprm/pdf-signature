@@ -3,11 +3,56 @@
 import * as React from "react";
 import { Upload, ShieldCheck, AlertCircle, FileText, Loader2 } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { getDictionary } from "@/lib/i18n";
 import { validatePdfBytes, type PdfValidationErrorCode } from "@/lib/pdf/validate";
 import { savePendingPdf } from "@/lib/storage/idb";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+const DROPZONE_COPY: Record<
+  Locale,
+  {
+    dropTitle: string;
+    dropSubtitle: string;
+    dropButton: string;
+    dropLimits: string;
+    openingEditor: string;
+    localOnlyBadge: string;
+    errors: Record<PdfValidationErrorCode | "STORAGE", string>;
+  }
+> = {
+  en: {
+    dropTitle: "Drop your PDF here, or tap to choose a file",
+    dropSubtitle: "PDF files only",
+    dropButton: "Choose PDF file",
+    dropLimits: "Max 25 MB • Max 200 pages • Original file is never modified",
+    openingEditor: "Opening PDF editor...",
+    localOnlyBadge: "File never leaves your device",
+    errors: {
+      NOT_PDF: "This file is not a valid PDF. Please select a .pdf file.",
+      FILE_TOO_LARGE: "File exceeds the 25 MB limit. Please compress the file and try again.",
+      TOO_MANY_PAGES: "Document exceeds 200 pages. Please split it into smaller files.",
+      PDF_ENCRYPTED: "This PDF is password-protected. Please unlock it before signing.",
+      CORRUPT_PDF: "Unable to read this PDF. The file may be corrupted — try re-exporting it.",
+      STORAGE: "Browser temporary storage is restricted. Please select your PDF directly in the editor.",
+    },
+  },
+  th: {
+    dropTitle: "ลากไฟล์ PDF มาวางที่นี่ หรือแตะเพื่อเลือกไฟล์",
+    dropSubtitle: "รองรับเฉพาะไฟล์ PDF เท่านั้น",
+    dropButton: "เลือกไฟล์ PDF",
+    dropLimits: "ขนาดสูงสุด 25 MB • สูงสุด 200 หน้า • ไฟล์ต้นฉบับไม่ถูกแก้ไข",
+    openingEditor: "กำลังเปิดเครื่องมือเซ็น PDF...",
+    localOnlyBadge: "ไฟล์ไม่ออกจากเครื่องของคุณ",
+    errors: {
+      NOT_PDF: "ไฟล์นี้ไม่ใช่ไฟล์ PDF ที่ถูกต้อง กรุณาเลือกไฟล์นามสกุล .pdf",
+      FILE_TOO_LARGE: "ไฟล์มีขนาดเกิน 25 MB กรุณาลดขนาดไฟล์แล้วลองใหม่อีกครั้ง",
+      TOO_MANY_PAGES: "เอกสารมีเกิน 200 หน้า กรุณาแบ่งไฟล์ให้ไม่เกิน 200 หน้า",
+      PDF_ENCRYPTED: "ไฟล์ PDF นี้มีการป้องกันด้วยรหัสผ่าน กรุณาปลดล็อกไฟล์ก่อนนำมาเซ็น",
+      CORRUPT_PDF: "ไม่สามารถอ่านไฟล์ PDF นี้ได้ ไฟล์อาจเสียหาย กรุณาลองบันทึกไฟล์ใหม่แล้วอัปโหลดอีกครั้ง",
+      STORAGE: "เบราว์เซอร์จำกัดการจัดเก็บชั่วคราว กรุณาเลือกไฟล์ใหม่อีกครั้งในหน้าเครื่องมือ",
+    },
+  },
+};
 
 interface PdfDropzoneProps {
   locale: Locale;
@@ -17,33 +62,13 @@ interface PdfDropzoneProps {
   className?: string;
 }
 
-function errorMessageForCode(
-  code: PdfValidationErrorCode,
-  locale: Locale
-): string {
-  const dict = getDictionary(locale);
-  switch (code) {
-    case "NOT_PDF":
-      return dict.errors.notPdf;
-    case "FILE_TOO_LARGE":
-      return dict.errors.fileTooLarge;
-    case "TOO_MANY_PAGES":
-      return dict.errors.tooManyPages;
-    case "PDF_ENCRYPTED":
-      return dict.errors.encryptedPdf;
-    case "CORRUPT_PDF":
-    default:
-      return dict.errors.corruptPdf;
-  }
-}
-
 export function PdfDropzone({
   locale,
   mode,
   onPdfLoaded,
   className,
 }: PdfDropzoneProps) {
-  const dict = getDictionary(locale);
+  const copy = DROPZONE_COPY[locale] ?? DROPZONE_COPY.en;
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
@@ -56,7 +81,7 @@ export function PdfDropzone({
       setBusy(true);
       try {
         if (file.size > SITE_CONFIG.maxPdfBytes) {
-          setError(dict.errors.fileTooLarge);
+          setError(copy.errors.FILE_TOO_LARGE);
           setBusy(false);
           return;
         }
@@ -64,7 +89,7 @@ export function PdfDropzone({
         const bytes = new Uint8Array(buffer);
         const validation = await validatePdfBytes(bytes);
         if (!validation.ok) {
-          setError(errorMessageForCode(validation.error, locale));
+          setError(copy.errors[validation.error]);
           setBusy(false);
           return;
         }
@@ -77,7 +102,7 @@ export function PdfDropzone({
 
         const saved = await savePendingPdf(file.name, bytes);
         if (!saved) {
-          setError(dict.errors.storageUnavailable);
+          setError(copy.errors.STORAGE);
           setBusy(false);
           return;
         }
@@ -86,11 +111,11 @@ export function PdfDropzone({
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign(`/editor?lang=${locale}`);
       } catch {
-        setError(dict.errors.corruptPdf);
+        setError(copy.errors.CORRUPT_PDF);
         setBusy(false);
       }
     },
-    [dict.errors.corruptPdf, dict.errors.fileTooLarge, dict.errors.storageUnavailable, locale, mode, onPdfLoaded]
+    [copy.errors, locale, mode, onPdfLoaded]
   );
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -104,7 +129,7 @@ export function PdfDropzone({
     <div className={cn("w-full", className)}>
       <div
         role="region"
-        aria-label={dict.signLanding.dropTitle}
+        aria-label={copy.dropTitle}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -140,32 +165,29 @@ export function PdfDropzone({
         </div>
 
         <p className="text-lg font-bold text-slate-900">
-          {busy ? dict.signLanding.openingEditor : dict.signLanding.dropTitle}
+          {busy ? copy.openingEditor : copy.dropTitle}
         </p>
-        <p className="mt-1 text-sm text-slate-600">
-          {dict.signLanding.dropSubtitle}
-        </p>
+        <p className="mt-1 text-sm text-slate-600">{copy.dropSubtitle}</p>
 
         <div className="mt-5">
           <Button
             type="button"
             size="lg"
+            className="min-h-12"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
             data-testid="choose-pdf-btn"
           >
             <Upload className="h-4 w-4" />
-            <span>{dict.signLanding.dropButton}</span>
+            <span>{copy.dropButton}</span>
           </Button>
         </div>
 
-        <p className="mt-4 text-xs text-slate-500">
-          {dict.signLanding.dropLimits}
-        </p>
+        <p className="mt-4 text-xs text-slate-500">{copy.dropLimits}</p>
 
         <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800">
           <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>{dict.common.localOnlyBadge}</span>
+          <span>{copy.localOnlyBadge}</span>
         </div>
       </div>
 

@@ -7,6 +7,10 @@ import type {
   RenderTask,
 } from "pdfjs-dist/types/src/display/api";
 import type { GhostBox } from "./types";
+import {
+  detectGhostBoxesFromTextItems,
+  type RawPdfTextItem,
+} from "./auto-suggest";
 
 type PdfJsModule = typeof import("pdfjs-dist");
 type SafeDocumentInitParameters = DocumentInitParameters & {
@@ -149,14 +153,10 @@ export async function renderPdfPageToCanvas(
   }
 }
 
-const SIGNATURE_CUE_RE =
-  /ลงชื่อ|ลงนาม|signature|sign\s*here|\(\s*[.\u2026_…]{3,}\s*\)|[.\u2026_]{6,}/i;
-const SIGNATURE_LABEL_RE = /ลงชื่อ|ลงนาม|signature|sign\s*here/i;
-
 /**
- * Scans a PDF page's text content for common Thai & English signature cues
- * ("ลงชื่อ", "ลงนาม", "Signature", "Sign here", or dotted lines inside
- * parentheses) and returns top-left fractional ghost boxes.
+ * Scans a PDF page's text content for Thai & English signature, name, and date
+ * cues using full viewport affine transformation (handles /Rotate 0/90/180/270
+ * and CropBox offsets accurately).
  */
 export async function scanPageGhostBoxes(
   bytes: Uint8Array,
@@ -169,56 +169,22 @@ export async function scanPageGhostBoxes(
     if (!vp.width || !vp.height) return [];
 
     const textContent = await page.getTextContent();
-    const found: GhostBox[] = [];
-
+    const items: RawPdfTextItem[] = [];
     for (const item of textContent.items) {
       if (!("str" in item)) continue;
-      const str = String(item.str || "").trim();
-      if (!str || !SIGNATURE_CUE_RE.test(str)) continue;
-
-      const tr = item.transform || [1, 0, 0, 1, 0, 0];
-      const tx = Number(tr[4]) || 0;
-      const ty = Number(tr[5]) || 0;
-      const iw = Math.max(20, Number(item.width) || 80);
-      const ih = Math.max(10, Math.abs(Number(tr[3])) || Number(item.height) || 14);
-
-      const [a, b, c, d, e, f] = vp.transform;
-      const p1x = a * tx + c * ty + e;
-      const p1y = b * tx + d * ty + f;
-      const p2x = a * (tx + iw) + c * (ty + ih) + e;
-      const p2y = b * (tx + iw) + d * (ty + ih) + f;
-      const x0 = Math.min(p1x, p2x) / vp.width;
-      const x1 = Math.max(p1x, p2x) / vp.width;
-      const y0 = Math.min(p1y, p2y) / vp.height;
-
-      const w = 0.22;
-      const h = 0.065;
-      const isLabel = SIGNATURE_LABEL_RE.test(str);
-
-      const gx = isLabel
-        ? Math.max(0, Math.min(1 - w, x1 + 0.01))
-        : Math.max(0, Math.min(1 - w, (x0 + x1) / 2 - w / 2));
-      const gy = isLabel
-        ? Math.max(0, Math.min(1 - h, y0 - h * 0.45))
-        : Math.max(0, Math.min(1 - h, y0 - h * 0.85));
-
-      const dup = found.some(
-        (g) => Math.abs(g.x - gx) < 0.12 && Math.abs(g.y - gy) < 0.05
-      );
-      if (!dup) {
-        found.push({
-          id: `ghost-${pageNumber}-${found.length}`,
-          page: pageNumber,
-          x: gx,
-          y: gy,
-          w,
-          h,
-          cue: str.slice(0, 32),
-        });
-      }
+      items.push({
+        str: String(item.str || ""),
+        transform: Array.isArray(item.transform) ? item.transform : [12, 0, 0, 12, 0, 0],
+        width: Number(item.width) || 0,
+        height: Number(item.height) || 0,
+      });
     }
 
-    return found;
+    return detectGhostBoxesFromTextItems(
+      items,
+      { width: vp.width, height: vp.height, transform: vp.transform },
+      pageNumber
+    );
   } catch {
     return [];
   }

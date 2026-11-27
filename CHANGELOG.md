@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.0] — Launch-Readiness Fix Pass (P0, P1, P2)
+- **P0 (Launch Blockers):**
+  - Added Zod server env validation (`src/lib/env.ts`, `src/instrumentation.ts`), `GET /api/health` (`{ ok, db, storage, email }`), clean `401`/`503` error boundaries on `/api/auth/*` and `/api/documents`, exclusive Dashboard error vs empty state, and server-side `/dashboard*` & `/admin*` redirects to `/<locale>/login?next=...` (same-origin validated).
+  - Resolved canonical site URL from `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` (throwing in production builds if `localhost`), and added `metadataBase` in `src/app/layout.tsx`.
+  - Removed Turnstile dev-mode UI badge, restricted dev bypass strictly to `NODE_ENV !== "production"`, and enforced fail-closed server-side Turnstile verification on magic-link auth, send, and contact endpoints.
+  - Replaced `[BRAND]`/`[DOMAIN]` defaults with `BRAND_NAME="Sealdee"` / `BRAND_DOMAIN="sealdee.com"`, gated review markers behind `SHOW_REVIEW_MARKERS=true`, auto-drafted pages with remaining markers in production, cleaned footer/audit disclaimers, and added `npm run check:placeholders`.
+- **P1 (International, Consent, SEO & Security Hardening):**
+  - Switched default locale and `x-default` to `en`, updated `/` to honor cookie + `Accept-Language` for humans while serving `/en` to crawlers, localized all page titles (`/th/login`, `/en/login`), and globalized EN feature copy.
+  - Upgraded consent system: Consent Mode v2 defaults denied before tags, Google Funding Choices CMP loader for EEA/UK/CH, Global Privacy Control (`Sec-GPC` / `navigator.globalPrivacyControl`) auto-opt-out, 3-button banner (`Accept all`, `Necessary only`, `Settings` modal), and footer `Cookie settings` button.
+  - Expanded bilingual homepage (`draft: true` pending review) with 3-step guide, Self-Sign vs Request comparison table, privacy architecture, 7 FAQs, guide links, `Organization`/`WebSite`/`FAQPage` JSON-LD with `inLanguage`, dynamic sitemap, and `npm run content:status`.
+  - Added global HSTS in `next.config.ts`, stripped wildcard HTML CORS, upgraded to per-request nonce + `'strict-dynamic'` CSP (zero `'unsafe-inline'` in production `script-src`; `/editor` `connect-src 'self' blob:` only), and added `public/.well-known/security.txt`.
+- **P2 (Editor Quality, Performance & Mobile QA):**
+  - Rewrote auto-suggest (`src/lib/pdf/auto-suggest.ts`) using full viewport affine transforms for `/Rotate 0/90/180/270` + `CropBox`, anchoring signature/date ghosts to trailing underlines (never covering labels), detecting `(........)` parenthesized name lines, and adding Thai cues (`ลงชื่อ`, `ลงนาม`, `ผู้อนุมัติ`, `ผู้ขออนุญาต`).
+  - Tightened transparent margin trimming (`src/lib/signature/image-clean.ts`) across drawn, typed, and uploaded signatures while preserving aspect ratio.
+  - Lazy-loaded `pdf-lib`, `PlacementEditor`, `SignatureModal`, `signature_pad`, and scoped handwriting fonts to `(app)` routes, removing Radix Dialog from the marketing consent banner (landing JS reduced from ~1,045 KB raw → ~560 KB raw / <150 KB Brotli; `/editor` empty-state JS reduced by ~69% with zero `pdf.worker` load until a file is chosen).
+  - Added iPhone 13 & Pixel 7 Playwright profiles and `tests/e2e/mobile-qa.spec.ts` verifying zero horizontal overflow, ≥44px tap targets, touch signature drawing, pinch-zoom, and `/Rotate 90` regression.
+
 ## [1.0.0] — Phase 5: Security Hardening, Abuse Moderation, `/admin/stats` & Deployment Docs
 - Added route-aware strict CSP & security headers (`src/proxy.ts`, `src/lib/security/headers.ts`): zero AdSense origins on no-ad routes, HSTS, `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`, `nosniff`.
 - Added abuse reporting (`/api/abuse`) with configurable auto-suspension after N reports, allowlisted `/admin` moderation console (review reports, suspend/unsuspend users, block/unblock email domains), and `/admin/stats` (`pg_total_relation_size`, row counts, 70% `DB_SIZE_LIMIT_MB` warning).

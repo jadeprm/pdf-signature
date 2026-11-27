@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import {
   PenTool,
   Type,
@@ -47,12 +48,15 @@ import {
   renderPdfPageToCanvas,
   scanPageGhostBoxes,
 } from "@/lib/pdf/pdfjs";
-import { flattenPdfClient } from "@/lib/pdf/flatten";
 import { listSavedSignatures } from "@/lib/storage/idb";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SignatureModal } from "./SignatureModal";
 import { cn } from "@/lib/utils";
+
+const SignatureModal = dynamic(
+  () => import("./SignatureModal").then((m) => m.SignatureModal),
+  { ssr: false }
+);
 
 interface PlacementEditorProps {
   locale: Locale;
@@ -451,8 +455,14 @@ export function PlacementEditor({
   };
 
   const handleAcceptGhost = (ghost: GhostBox) => {
+    const targetKind: FieldKind =
+      ghost.kind === "name"
+        ? "name"
+        : ghost.kind === "date"
+          ? "date"
+          : "signature";
     createFieldAt(
-      activeKind,
+      targetKind,
       ghost.x + ghost.w / 2,
       ghost.y + ghost.h / 2,
       ghost.page,
@@ -466,6 +476,7 @@ export function PlacementEditor({
   };
 
   const handleSignatureCreated = (asset: SigAsset) => {
+    setMobileSheetOpen(false);
     if (sigModalKind === "signature") {
       setSignatureAsset(asset);
     } else {
@@ -694,6 +705,7 @@ export function PlacementEditor({
     setDownloadErr(null);
     setDownloadMsg(null);
     try {
+      const { flattenPdfClient } = await import("@/lib/pdf/flatten");
       const signedBytes = await flattenPdfClient(pdfBytes, fields);
       const copy = new Uint8Array(signedBytes.byteLength);
       copy.set(signedBytes);
@@ -1390,7 +1402,7 @@ export function PlacementEditor({
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="min-h-11 flex-1"
           onClick={() => setMobileSheetOpen(true)}
           data-testid="mobile-open-sheet-btn"
         >
@@ -1402,6 +1414,7 @@ export function PlacementEditor({
         {!hideDownload && (
           <Button
             type="button"
+            className="min-h-11"
             disabled={downloading}
             onClick={() => void handleDownload()}
             data-testid="mobile-bar-download-btn"

@@ -1,13 +1,19 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import type { Locale } from "@/config/site";
 import { getDictionary, resolveLocale } from "@/lib/i18n";
 import { clearPendingPdf, loadPendingPdf } from "@/lib/storage/idb";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
-import { PlacementEditor } from "@/components/pdf/PlacementEditor";
+
+const PlacementEditor = dynamic(
+  () =>
+    import("@/components/pdf/PlacementEditor").then((m) => m.PlacementEditor),
+  { ssr: false }
+);
 
 export function EditorClient({ initialLang }: { initialLang?: string }) {
   const locale: Locale = resolveLocale(initialLang);

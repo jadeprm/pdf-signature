@@ -4,12 +4,23 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe, X } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import {
-  getDictionary,
-  getLocaleMeta,
-  matchNavigatorLanguages,
-  tMessage,
-} from "@/lib/i18n";
+import { getLocaleMeta, matchNavigatorLanguages } from "@/lib/i18n/locales";
+
+const BANNER_COPY: Record<
+  Locale,
+  { suggest: string; switchBtn: string; stayBtn: string }
+> = {
+  en: {
+    suggest: "Prefer English? Switch to English for international dates and guides.",
+    switchBtn: "Switch to English",
+    stayBtn: "Stay in English",
+  },
+  th: {
+    suggest: "ต้องการใช้งานภาษาไทยหรือไม่? สลับเป็นภาษาไทยเพื่อดูวันที่ พ.ศ. และคู่มือ",
+    switchBtn: "เปลี่ยนเป็นภาษาไทย",
+    stayBtn: "ใช้ภาษาไทยต่อ",
+  },
+};
 
 function readLocaleCookie(): string | null {
   if (typeof document === "undefined") return null;
@@ -48,8 +59,7 @@ function getClientSuggestedLocale(currentLocale: Locale): Locale | null {
 
 /**
  * First-visit Accept-Language / navigator.languages suggestion banner.
- * Never auto-redirects; lets the user switch or stay and persists their choice
- * in a cookie.
+ * Keeps marketing client bundle lean by avoiding full dictionary imports.
  */
 export function LocaleSuggestionBanner({ locale }: { locale: Locale }) {
   const pathname = usePathname();
@@ -64,9 +74,12 @@ export function LocaleSuggestionBanner({ locale }: { locale: Locale }) {
 
   if (!suggested || dismissed) return null;
 
-  const targetDict = getDictionary(suggested);
-  const targetMeta = getLocaleMeta(suggested);
-  const currentDict = getDictionary(locale);
+  const targetCopy = BANNER_COPY[suggested] ?? {
+    suggest: `Prefer ${getLocaleMeta(suggested).nativeName}?`,
+    switchBtn: `Switch to ${getLocaleMeta(suggested).nativeName}`,
+    stayBtn: "Stay",
+  };
+  const currentCopy = BANNER_COPY[locale] ?? { stayBtn: "Stay" };
 
   const handleSwitch = () => {
     writeLocaleCookie(suggested);
@@ -89,34 +102,24 @@ export function LocaleSuggestionBanner({ locale }: { locale: Locale }) {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-medium">
           <Globe className="h-4 w-4 shrink-0 text-teal-700" />
-          <span>
-            {tMessage(
-              targetDict.localeBanner.suggestText,
-              { languageName: targetMeta.nativeName },
-              suggested
-            )}
-          </span>
+          <span>{targetCopy.suggest}</span>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleSwitch}
             data-testid="locale-banner-switch"
-            className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+            className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
           >
-            {tMessage(
-              targetDict.localeBanner.switchButton,
-              { languageName: targetMeta.nativeName },
-              suggested
-            )}
+            {targetCopy.switchBtn}
           </button>
           <button
             type="button"
             onClick={handleStay}
             data-testid="locale-banner-stay"
-            className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-semibold text-teal-900 hover:bg-teal-100 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100 cursor-pointer"
           >
-            <span>{currentDict.localeBanner.stayButton}</span>
+            <span>{currentCopy.stayBtn}</span>
             <X className="h-3.5 w-3.5" />
           </button>
         </div>

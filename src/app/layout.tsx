@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Sarabun, Charm, Mali, Dancing_Script } from "next/font/google";
+import { Sarabun } from "next/font/google";
 import { SITE_CONFIG } from "@/config/site";
 import "./globals.css";
 
@@ -8,27 +8,6 @@ const sarabun = Sarabun({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sarabun",
-  display: "swap",
-});
-
-const charm = Charm({
-  subsets: ["thai", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-charm",
-  display: "swap",
-});
-
-const mali = Mali({
-  subsets: ["thai", "latin"],
-  weight: ["400", "600"],
-  variable: "--font-mali",
-  display: "swap",
-});
-
-const dancingScript = Dancing_Script({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-dancing",
   display: "swap",
 });
 
@@ -59,7 +38,7 @@ export default async function RootLayout({
     <html
       lang={SITE_CONFIG.defaultLocale}
       dir="ltr"
-      className={`${sarabun.variable} ${charm.variable} ${mali.variable} ${dancingScript.variable}`}
+      className={sarabun.variable}
     >
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
         {children}

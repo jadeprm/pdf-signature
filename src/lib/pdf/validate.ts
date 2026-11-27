@@ -1,4 +1,3 @@
-import { PDFDocument } from "pdf-lib";
 import { SITE_CONFIG } from "@/config/site";
 
 export type PdfValidationErrorCode =
@@ -42,6 +41,11 @@ export function readPngDimensions(
   return { width, height };
 }
 
+/**
+ * Validates PDF magic bytes, max size, encryption status, and page count.
+ * Dynamically imports `pdf-lib` only when called so marketing/landing pages
+ * never download pdf-lib until the user actually selects a PDF file.
+ */
 export async function validatePdfBytes(
   bytes: Uint8Array,
   limits: { maxBytes?: number; maxPages?: number } = {}
@@ -56,6 +60,7 @@ export async function validatePdfBytes(
     return { ok: false, error: "FILE_TOO_LARGE" };
   }
   try {
+    const { PDFDocument } = await import("pdf-lib");
     const pdf = await PDFDocument.load(bytes, { ignoreEncryption: false });
     const pageCount = pdf.getPageCount();
     if (pageCount < 1) {

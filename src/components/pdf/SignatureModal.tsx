@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import SignaturePad from "signature_pad";
+import type SignaturePad from "signature_pad";
 import { PenTool, Type, ImageUp, Undo2, Trash2, Check } from "lucide-react";
 import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
@@ -100,30 +100,35 @@ export function SignatureModal({
     });
   }, [open, kind]);
 
-  // Initialize signature_pad when modal opens on draw tab
+  // Dynamically load signature_pad only when modal opens on draw tab
   React.useEffect(() => {
     if (!open || tab !== "draw") return;
+    let cancelled = false;
     const raf = requestAnimationFrame(() => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ratio = 3; // 3x high-DPI backing store
-      const cssW = Math.max(280, canvas.clientWidth || 480);
-      const cssH = 180;
-      canvas.width = Math.round(cssW * ratio);
-      canvas.height = Math.round(cssH * ratio);
-      const ctx = canvas.getContext("2d");
-      if (ctx) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      void import("signature_pad").then(({ default: SignaturePadCtor }) => {
+        if (cancelled) return;
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ratio = 3; // 3x high-DPI backing store
+        const cssW = Math.max(280, canvas.clientWidth || 480);
+        const cssH = 180;
+        canvas.width = Math.round(cssW * ratio);
+        canvas.height = Math.round(cssH * ratio);
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      const pad = new SignaturePad(canvas, {
-        minWidth: 1.5,
-        maxWidth: 3.5,
-        penColor: inkColor,
-        backgroundColor: "rgba(0,0,0,0)",
+        const pad = new SignaturePadCtor(canvas, {
+          minWidth: 1.5,
+          maxWidth: 3.5,
+          penColor: inkColor,
+          backgroundColor: "rgba(0,0,0,0)",
+        });
+        padRef.current = pad;
       });
-      padRef.current = pad;
     });
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
       if (padRef.current) {
         padRef.current.off();
