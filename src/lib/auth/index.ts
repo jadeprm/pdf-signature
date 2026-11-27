@@ -19,9 +19,23 @@ function createAuth() {
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
   );
 
+  const trustedOrigins = Array.from(
+    new Set(
+      [
+        SITE_CONFIG.siteUrl,
+        process.env.BETTER_AUTH_URL,
+        process.env.VERCEL_PROJECT_PRODUCTION_URL
+          ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+          : undefined,
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+      ].filter((v): v is string => Boolean(v && v.trim()))
+    )
+  );
+
   return betterAuth({
     appName: SITE_CONFIG.brandName,
     baseURL: process.env.BETTER_AUTH_URL || SITE_CONFIG.siteUrl,
+    trustedOrigins,
     secret:
       process.env.BETTER_AUTH_SECRET ||
       (process.env.NODE_ENV !== "production"

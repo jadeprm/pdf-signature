@@ -25,9 +25,11 @@ export function LoginClient({ locale }: { locale: Locale }) {
 
   const [email, setEmail] = React.useState("");
   const [turnstileToken, setTurnstileToken] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
+  const [busyGoogle, setBusyGoogle] = React.useState(false);
+  const [busyMagic, setBusyMagic] = React.useState(false);
   const [sent, setSent] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const busy = busyGoogle || busyMagic;
 
   const isProd = process.env.NODE_ENV === "production";
   const hasTurnstileKey = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
@@ -61,7 +63,7 @@ export function LoginClient({ locale }: { locale: Locale }) {
       return;
     }
 
-    setBusy(true);
+    setBusyMagic(true);
     try {
       const res = await authClient.signIn.magicLink({
         email: trimmed,
@@ -93,25 +95,47 @@ export function LoginClient({ locale }: { locale: Locale }) {
           : "Service temporarily unavailable. Please try again."
       );
     } finally {
-      setBusy(false);
+      setBusyMagic(false);
     }
   };
 
   const handleGoogle = async () => {
     setError(null);
-    setBusy(true);
+    setBusyGoogle(true);
     try {
-      await authClient.signIn.social({
+      const res = await authClient.signIn.social({
         provider: "google",
         callbackURL: nextPath,
       });
+      if (res?.error) {
+        const status = res.error.status;
+        if (status === 503) {
+          setError(
+            isTh
+              ? "ระบบเข้าสู่ระบบยังไม่พร้อมใช้งาน (ยังไม่ได้ตั้งค่าฐานข้อมูลหรือคีย์ Auth บนเซิร์ฟเวอร์)"
+              : "Sign-in service is temporarily unavailable (database or auth secret not configured on server)."
+          );
+        } else {
+          setError(
+            res.error.message ||
+              (isTh
+                ? "ยังไม่ได้ตั้งค่า Google Sign-In บนเซิร์ฟเวอร์นี้ (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET)"
+                : "Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).")
+          );
+        }
+        setBusyGoogle(false);
+        return;
+      }
+      if (!res?.data?.url) {
+        setBusyGoogle(false);
+      }
     } catch {
       setError(
         isTh
           ? "ยังไม่ได้ตั้งค่า Google Sign-In บนเซิร์ฟเวอร์นี้"
           : "Google Sign-In is not configured on this server."
       );
-      setBusy(false);
+      setBusyGoogle(false);
     }
   };
 
@@ -174,6 +198,7 @@ export function LoginClient({ locale }: { locale: Locale }) {
               onClick={() => void handleGoogle()}
               data-testid="google-signin-btn"
             >
+              {busyGoogle && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>
                 {isTh ? "ดำเนินการต่อด้วย Google" : "Continue with Google"}
               </span>
@@ -225,7 +250,7 @@ export function LoginClient({ locale }: { locale: Locale }) {
                 disabled={busy || (isProd && !hasTurnstileKey)}
                 data-testid="send-magic-link-btn"
               >
-                {busy ? (
+                {busyMagic ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Mail className="h-4 w-4" />
