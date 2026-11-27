@@ -33,7 +33,7 @@ export function SiteHeader({
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-6 text-sm font-semibold text-slate-700 md:flex"
+          className="hidden items-center gap-5 text-sm font-semibold text-slate-700 md:flex"
         >
           <Link
             href={`/${locale}/sign-pdf`}
@@ -42,10 +42,22 @@ export function SiteHeader({
             {dict.nav.signPdf}
           </Link>
           <Link
-            href="/dashboard/new"
+            href={`/${locale}/request-signatures`}
             className="hover:text-teal-700 transition-colors"
           >
             {dict.nav.requestSignatures}
+          </Link>
+          <Link
+            href={`/${locale}/guides`}
+            className="hover:text-teal-700 transition-colors"
+          >
+            {dict.nav.guides}
+          </Link>
+          <Link
+            href={`/${locale}/security`}
+            className="hover:text-teal-700 transition-colors"
+          >
+            {dict.nav.security}
           </Link>
           <Link
             href="/dashboard"

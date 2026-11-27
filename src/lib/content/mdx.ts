@@ -1,0 +1,80 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import type { Locale } from "@/config/site";
+
+export interface GuideMeta {
+  slug: string;
+  locale: Locale;
+  title: string;
+  description: string;
+  draft: boolean;
+  updatedAt: string;
+  readingMinutes: number;
+}
+
+export interface GuideDoc extends GuideMeta {
+  content: string;
+}
+
+const GUIDES_ROOT = path.resolve(process.cwd(), "content/guides");
+
+export function listGuides(locale: Locale): GuideMeta[] {
+  const dir = path.join(GUIDES_ROOT, locale);
+  if (!fs.existsSync(dir)) return [];
+
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mdx"));
+  return files
+    .map((file) => {
+      const slug = file.replace(/\.mdx$/, "");
+      const raw = fs.readFileSync(path.join(dir, file), "utf8");
+      const parsed = matter(raw);
+      return {
+        slug,
+        locale,
+        title: String(parsed.data.title || slug),
+        description: String(parsed.data.description || ""),
+        draft: parsed.data.draft !== false, // default true unless explicitly false
+        updatedAt: String(parsed.data.updatedAt || "2026-11-27"),
+        readingMinutes: Number(parsed.data.readingMinutes || 4),
+      };
+    })
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+export function getGuide(locale: Locale, slug: string): GuideDoc | null {
+  const safeSlug = slug.replace(/[^a-z0-9-]/gi, "");
+  const filePath = path.join(GUIDES_ROOT, locale, `${safeSlug}.mdx`);
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, "utf8");
+  const parsed = matter(raw);
+  return {
+    slug: safeSlug,
+    locale,
+    title: String(parsed.data.title || safeSlug),
+    description: String(parsed.data.description || ""),
+    draft: parsed.data.draft !== false,
+    updatedAt: String(parsed.data.updatedAt || "2026-11-27"),
+    readingMinutes: Number(parsed.data.readingMinutes || 4),
+    content: parsed.content,
+  };
+}
+
+/**
+ * Central publication status registry for static marketing/tool/legal pages.
+ * Flip each entry from `true` to `false` AFTER manual owner review & [[LEGAL REVIEW]] sign-off.
+ */
+export const PAGE_DRAFT_FLAGS = {
+  home: false,
+  signPdf: true,
+  requestSignatures: true,
+  approveDocuments: true,
+  addDateNamePdf: true,
+  about: true,
+  contact: true,
+  privacy: true,
+  terms: true,
+  cookies: true,
+  security: true,
+  faq: true,
+} as const;

@@ -21,6 +21,48 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <Link href={`/${locale}/sign-pdf`} className="hover:text-teal-700">
               {dict.nav.signPdf}
             </Link>
+            <Link
+              href={`/${locale}/request-signatures`}
+              className="hover:text-teal-700"
+            >
+              {dict.nav.requestSignatures}
+            </Link>
+            <Link
+              href={`/${locale}/approve-documents`}
+              className="hover:text-teal-700"
+            >
+              {locale === "th" ? "อนุมัติเอกสาร" : "Approve Docs"}
+            </Link>
+            <Link
+              href={`/${locale}/add-date-name-pdf`}
+              className="hover:text-teal-700"
+            >
+              {locale === "th" ? "เพิ่มวันที่/ชื่อ" : "Add Date/Name"}
+            </Link>
+            <Link href={`/${locale}/guides`} className="hover:text-teal-700">
+              {dict.nav.guides}
+            </Link>
+            <Link href={`/${locale}/faq`} className="hover:text-teal-700">
+              {dict.footer.faq}
+            </Link>
+            <Link href={`/${locale}/security`} className="hover:text-teal-700">
+              {dict.footer.security}
+            </Link>
+            <Link href={`/${locale}/about`} className="hover:text-teal-700">
+              {dict.footer.about}
+            </Link>
+            <Link href={`/${locale}/contact`} className="hover:text-teal-700">
+              {dict.footer.contact}
+            </Link>
+            <Link href={`/${locale}/privacy`} className="hover:text-teal-700">
+              {dict.footer.privacy}
+            </Link>
+            <Link href={`/${locale}/terms`} className="hover:text-teal-700">
+              {dict.footer.terms}
+            </Link>
+            <Link href={`/${locale}/cookies`} className="hover:text-teal-700">
+              {dict.footer.cookies}
+            </Link>
           </div>
         </div>
 

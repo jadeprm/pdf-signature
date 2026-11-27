@@ -1,0 +1,25 @@
+---
+title: "Electronic Signature vs. Digital Signature (Core Concepts)"
+description: "A plain-language conceptual comparison between simple electronic signatures and certificate-based PKI digital signatures."
+draft: true
+updatedAt: "2026-11-27"
+readingMinutes: 5
+---
+
+# Electronic Signature vs. Digital Signature (Concepts Only)
+
+Although often used interchangeably, **electronic signatures** and **certificate-based digital signatures** refer to different technical mechanisms.
+
+## Simple Electronic Signature (SES)
+
+An electronic indication of intent to sign or approve — such as drawing or typing a signature onto a PDF, clicking confirm, and recording workflow metadata (verified sender, recipient email, timestamps, IP, SHA-256 hashes) in an audit trail. It is fast and requires no hardware tokens or paid certificates.
+
+## Certificate-Based Digital Signature (PKI)
+
+A cryptographic signature backed by an X.509 certificate issued by a trusted Certificate Authority (CA). PDF viewers mathematically verify both the signer's certificate chain and whether the PDF bytes changed after signing.
+
+## What This Website Provides
+
+This service provides **simple electronic signatures** with SHA-256 audit summaries — not certificate-based digital signatures.
+
+> Disclaimer: [[LEGAL REVIEW: Informational concepts only; not legal advice. Users are responsible for checking legal requirements for their specific documents.]]

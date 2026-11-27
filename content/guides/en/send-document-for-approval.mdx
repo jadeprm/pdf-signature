@@ -1,0 +1,27 @@
+---
+title: "How to Send a PDF for Approval and Signatures by Email"
+description: "Configure signers, approvers, CC recipients, parallel or sequential order, reminders, optional OTP verification, and audit trail delivery."
+draft: true
+updatedAt: "2026-11-27"
+readingMinutes: 5
+---
+
+# How to Send a Document for Approval and Signatures
+
+Emailing PDF attachments back and forth quickly produces conflicting versions and lost approvals. Sending a structured signature request keeps one source PDF, notifies each participant at the right time, and appends an audit trail on completion.
+
+## Recipient Roles
+
+- **Signer:** Must complete at least one required placed field.
+- **Approver:** Reviews and approves or declines (with a required reason); signature field is optional.
+- **CC:** Receives the completed PDF and audit trail once all signers and approvers finish.
+
+## Parallel vs. Sequential Order
+
+Use **Parallel** when recipients can act in any order, or **Sequential** when approvals must follow a strict chain (e.g. requester → manager → finance). If any recipient declines, the workflow halts immediately and the sender receives the stated reason.
+
+## Completed PDF & Audit Trail
+
+When everyone finishes, the server flattens all fields onto the untouched original PDF and appends an Audit Trail page listing document title, ID, original and final SHA-256 hashes, timestamps (`Asia/Bangkok`), IPs, and user agents.
+
+> Legal notice: [[LEGAL REVIEW: Clarify evidentiary role of audit trail without making legal conclusions]]

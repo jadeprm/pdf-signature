@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0] — Phase 4: Policy-Safe AdSense, Bilingual SEO, Tool Landing Pages & MDX Guides
+- Added policy-safe `<AdSlot>` (fixed min-height CLS < 0.1, `โฆษณา / Advertisement` label, ≥150px clearance, lazy load, dev placeholder, suppressed on `draft: true`), `<ConsentAndAdSenseScripts>` (Consent Mode v2 defaults + Google CMP), `<PdpaCookieBanner>`, `/ads.txt`, `/robots.txt`, and `/sitemap.xml` (strictly excluding `draft: true`).
+- Built bilingual `hreflang`/canonical SEO metadata helpers, dynamic Open Graph image, `SoftwareApplication` & `FAQPage` JSON-LD.
+- Authored 4 bilingual tool landing pages (600+ words each + FAQ): `/sign-pdf`, `/request-signatures`, `/approve-documents`, `/add-date-name-pdf`.
+- Authored 6 bilingual MDX starter guides (`content/guides/{th,en}/*.mdx`) and all required info/legal pages (`about`, `contact` + Turnstile, `privacy`, `terms`, `cookies`, `security`, `faq`) marked `draft: true` with `"รอตรวจโดยเจ้าของเว็บ"` banner and `[[LEGAL REVIEW]]` / `[[REVIEW]]` placeholders.
+- Added `tests/e2e/adsense-policy.spec.ts` verifying zero AdSense on private/404/draft pages and draft exclusion from sitemap.
+
 ## [0.3.0] — Phase 3: Recipient Signing, Server Audit Trail, Dashboard & Retention Cron
 - Added subsetted `TH Sarabun New` font module (`src/lib/fonts/sarabun.ts`) and `pdfkit`-backed Thai-safe server flattening & `"ประวัติการลงนาม"` audit page (`src/lib/pdf/server-flatten.ts`, `src/lib/pdf/audit-page.ts`).
 - Built public recipient signing & approval flow `/s/[token]` (zero ads, `noindex`, prominent verified sender email, guided "ถัดไป", 3-tab signature pad uploading PNGs strictly to R2, optional email OTP, required consent checkbox, decline with reason, single-use token invalidation).

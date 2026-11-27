@@ -3,6 +3,7 @@ import { SITE_CONFIG, type Locale } from "@/config/site";
 import { isLocale } from "@/lib/i18n";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { PdpaCookieBanner } from "@/components/ads/PdpaCookieBanner";
 
 export function generateStaticParams() {
   return SITE_CONFIG.locales.map((lang) => ({ lang }));
@@ -24,6 +25,7 @@ export default async function MarketingLocaleLayout({
       <SiteHeader locale={locale} />
       <div className="flex-1">{children}</div>
       <SiteFooter locale={locale} />
+      <PdpaCookieBanner locale={locale} />
     </div>
   );
 }

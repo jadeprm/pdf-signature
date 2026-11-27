@@ -32,7 +32,7 @@ export function BaseEmailLayout({
   documentTitle?: string;
   abuseUrl?: string;
   unsubscribeUrl?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <Html lang="th">
