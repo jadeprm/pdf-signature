@@ -6,6 +6,10 @@ import {
   renderThaiTextSnippetPdf,
   type AuditPageRecipient,
 } from "./audit-page";
+import {
+  needsComplexScriptPng,
+  renderComplexScriptTextToPng,
+} from "./server-text-png";
 import { getObjectBytes } from "@/lib/storage/r2";
 import { sha256Hex } from "@/lib/security/tokens";
 
@@ -74,6 +78,17 @@ export async function flattenAndAppendAuditServer(options: {
     const text = (field.valueText || "").trim();
     if (!text) continue;
     const rect = boxToPdf(page, field);
+    if (needsComplexScriptPng(text)) {
+      const rendered = renderComplexScriptTextToPng({
+        lines: text.split(/\r?\n/),
+        widthPt: rect.width,
+        heightPt: rect.height,
+        align: field.kind === "date" ? "center" : "left",
+      });
+      const pngImage = await pdf.embedPng(rendered.pngBytes);
+      page.drawImage(pngImage, rect);
+      continue;
+    }
     const snippet = await renderThaiTextSnippetPdf(
       text.split(/\r?\n/),
       rect.width,

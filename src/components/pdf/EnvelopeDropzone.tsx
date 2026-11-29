@@ -5,10 +5,14 @@ import type { Locale } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { usePdfHandoff } from "./PdfDropzone";
 
-const COPY: Record<
-  Locale,
-  { title: string; choose: string; busy: string; note: string; limits: string }
-> = {
+const COPY: Partial<
+  Record<
+    Locale,
+    { title: string; choose: string; busy: string; note: string; limits: string }
+  >
+> & {
+  en: { title: string; choose: string; busy: string; note: string; limits: string };
+} = {
   en: {
     title: "Drag and drop your PDF here",
     choose: "Choose PDF file",

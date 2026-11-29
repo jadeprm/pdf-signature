@@ -51,11 +51,13 @@ function validateIcu(template) {
   return null;
 }
 
-// Parse ENABLED_LOCALES from src/config/site.ts
+// Parse DICTIONARY_LOCALES (or legacy ENABLED_LOCALES) from src/config/site.ts
 const siteSrc = fs.readFileSync(path.join(ROOT, "src/config/site.ts"), "utf8");
-const m = siteSrc.match(/ENABLED_LOCALES\s*=\s*\[([^\]]+)\]/);
+const m =
+  siteSrc.match(/DICTIONARY_LOCALES\s*=\s*\[([^\]]+)\]/) ||
+  siteSrc.match(/ENABLED_LOCALES\s*=\s*\[([^\]]+)\]/);
 if (!m) {
-  console.error("Failed to read ENABLED_LOCALES from src/config/site.ts");
+  console.error("Failed to read DICTIONARY_LOCALES from src/config/site.ts");
   process.exit(1);
 }
 const locales = [...m[1].matchAll(/["']([^"']+)["']/g)].map((x) => x[1]);

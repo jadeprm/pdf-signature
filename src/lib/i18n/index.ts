@@ -5,7 +5,10 @@ import { formatIcu, type IcuValues } from "./icu";
 import { isEnabledLocale, getLocaleMeta } from "./locales";
 import type { Dictionary } from "./types";
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, th };
+const DICTIONARIES: Partial<Record<Locale, Dictionary>> & { en: Dictionary } = {
+  en,
+  th,
+};
 
 export function isLocale(value: string | undefined | null): value is Locale {
   return isEnabledLocale(value);

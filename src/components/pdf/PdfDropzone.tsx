@@ -8,9 +8,21 @@ import { savePendingPdf } from "@/lib/storage/idb";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const DROPZONE_COPY: Record<
-  Locale,
-  {
+export const DROPZONE_COPY: Partial<
+  Record<
+    Locale,
+    {
+      dropTitle: string;
+      dropSubtitle: string;
+      dropButton: string;
+      dropLimits: string;
+      openingEditor: string;
+      localOnlyBadge: string;
+      errors: Record<PdfValidationErrorCode | "STORAGE", string>;
+    }
+  >
+> & {
+  en: {
     dropTitle: string;
     dropSubtitle: string;
     dropButton: string;
@@ -18,8 +30,8 @@ export const DROPZONE_COPY: Record<
     openingEditor: string;
     localOnlyBadge: string;
     errors: Record<PdfValidationErrorCode | "STORAGE", string>;
-  }
-> = {
+  };
+} = {
   en: {
     dropTitle: "Drop your PDF here, or tap to choose a file",
     dropSubtitle: "PDF files only",

@@ -11,6 +11,7 @@ import { getLocaleMeta, isLocale } from "@/lib/i18n";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LocaleSuggestionBanner } from "@/components/layout/LocaleSuggestionBanner";
+import { LocaleFontLoader } from "@/components/layout/LocaleFontLoader";
 import { RtlPreviewSync } from "@/components/layout/RtlPreviewSync";
 import { PdpaCookieBanner } from "@/components/ads/PdpaCookieBanner";
 
@@ -36,6 +37,7 @@ export default async function MarketingLocaleLayout({
       lang={locale}
       dir={meta.dir}
     >
+      <LocaleFontLoader locale={locale} />
       <RtlPreviewSync locale={locale} />
       <LocaleSuggestionBanner locale={locale} />
       <SiteHeader locale={locale} />

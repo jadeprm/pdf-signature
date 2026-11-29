@@ -1,18 +1,83 @@
-export const ENABLED_LOCALES = ["en", "th"] as const;
-export type Locale = (typeof ENABLED_LOCALES)[number];
+/**
+ * All locales supported by the codebase architecture.
+ * Active locales at runtime are gated by `NEXT_PUBLIC_LOCALES_ENABLED` so
+ * draft languages can ship disabled until native-speaker review completes.
+ */
+export const ALL_SUPPORTED_LOCALES = [
+  "en",
+  "th",
+  "hi",
+  "bn",
+  "ur",
+  "zh-Hans",
+  "zh-Hant",
+  "ja",
+  "ko",
+] as const;
+
+export type Locale = (typeof ALL_SUPPORTED_LOCALES)[number];
 
 /**
- * Planned Wave-2 locales supported by the architecture (dictionaries + content
- * only — zero routing or component code changes required to enable).
+ * Locales with complete UI dictionaries currently checked in.
+ * Expanded cleanly in Phases 3 & 4 as each language dictionary lands.
+ */
+export const DICTIONARY_LOCALES = ["en", "th"] as const satisfies readonly Locale[];
+export type DictionaryLocale = (typeof DICTIONARY_LOCALES)[number];
+
+/**
+ * Locales still in draft pending native-speaker review (never indexed or shown ads).
+ */
+export const DRAFT_LOCALES: ReadonlySet<Locale> = new Set<Locale>([
+  "hi",
+  "bn",
+  "ur",
+  "zh-Hans",
+  "zh-Hant",
+  "ja",
+  "ko",
+]);
+
+/**
+ * Resolves enabled locales from `NEXT_PUBLIC_LOCALES_ENABLED`:
+ * - Unset / empty: defaults to `["en", "th"]` so draft Asian locales stay disabled in prod.
+ * - `"all"` or `"*"`: enables all locales that have dictionaries checked in.
+ * - Comma-separated list (e.g. `"en,th,hi,bn,ur"`): enables those supported locales (+ `"en"`).
+ */
+export function getEnabledLocales(
+  env: NodeJS.ProcessEnv = process.env
+): readonly Locale[] {
+  const raw = env.NEXT_PUBLIC_LOCALES_ENABLED?.trim();
+  const available = new Set<string>(DICTIONARY_LOCALES);
+
+  if (!raw) {
+    return ["en", "th"].filter((l) => available.has(l)) as Locale[];
+  }
+  if (raw === "all" || raw === "*") {
+    return [...DICTIONARY_LOCALES];
+  }
+
+  const requested = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s): s is Locale => available.has(s));
+
+  if (!requested.includes("en")) {
+    requested.unshift("en");
+  }
+  return Array.from(new Set(requested));
+}
+
+export const ENABLED_LOCALES = DICTIONARY_LOCALES;
+
+/**
+ * Planned Wave-3 locales ready for zero-code-change enablement (dictionaries + content only).
  */
 export const PLANNED_LOCALES = [
   "id",
   "vi",
   "ms",
-  "ja",
-  "zh-Hans",
-  "zh-Hant",
-  "ko",
+  "ta",
+  "te",
   "es",
   "pt-BR",
   "ar",
@@ -23,7 +88,7 @@ export type AnyLocaleCode = Locale | (typeof PLANNED_LOCALES)[number];
 
 /**
  * Single source of truth for Brand & Domain constants.
- * Working defaults: "playdf" / "playdf.app" — override via env vars without code changes.
+ * Defaults: "playdf" / "playdf.app" — override via env vars without code changes.
  */
 function sanitizeBrandValue(raw: string | undefined, fallback: string): string {
   const val = raw?.trim();
@@ -99,7 +164,10 @@ export const SITE_CONFIG = {
     return `mail.${this.domain}`;
   },
   defaultLocale: "en" as const,
-  locales: ENABLED_LOCALES,
+  get locales(): readonly Locale[] {
+    return getEnabledLocales();
+  },
+  allSupportedLocales: ALL_SUPPORTED_LOCALES,
   localeCookieName: "playdf_locale",
   legacyLocaleCookieName: "sealdee_locale",
 

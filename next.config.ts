@@ -26,7 +26,7 @@ const GLOBAL_SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pdfkit"],
+  serverExternalPackages: ["pdfkit", "@napi-rs/canvas"],
   outputFileTracingIncludes: {
     "/api/sign/**": ["./node_modules/pdfkit/js/standard-fonts/**/*"],
   },

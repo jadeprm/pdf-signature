@@ -6,10 +6,9 @@ import { Globe, X } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getLocaleMeta, matchNavigatorLanguages } from "@/lib/i18n/locales";
 
-const BANNER_COPY: Record<
-  Locale,
-  { suggest: string; switchBtn: string; stayBtn: string }
-> = {
+const BANNER_COPY: Partial<
+  Record<Locale, { suggest: string; switchBtn: string; stayBtn: string }>
+> & { en: { suggest: string; switchBtn: string; stayBtn: string } } = {
   en: {
     suggest: "Prefer English? Switch to English for international dates and guides.",
     switchBtn: "Switch to English",

@@ -142,10 +142,87 @@ body {
 
 /* Thai has no case and its marks stack above the x-height: open the
  * display leading and drop Latin tracking for it. */
-.world-airmail:lang(th) :is(h1, h2, h3) {
+.world-airmail:lang(th) :is(h1, h2, h3),
+:lang(th) :is(h1, h2, h3) {
   letter-spacing: 0;
   line-height: 1.22;
 }
 .world-airmail:lang(th) .uppercase {
   letter-spacing: 0.02em;
+}
+
+/* Devanagari (hi) & Bengali (bn): extra leading for top matras and conjuncts, zero tracking */
+:lang(hi) {
+  font-family: "Noto Sans Devanagari", "Anuphan", system-ui, sans-serif;
+  line-height: 1.75;
+}
+:lang(hi) :is(h1, h2, h3, .font-display) {
+  font-family: "Bricolage Grotesque", "Noto Sans Devanagari", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+
+:lang(bn) {
+  font-family: "Noto Sans Bengali", "Anuphan", system-ui, sans-serif;
+  line-height: 1.75;
+}
+:lang(bn) :is(h1, h2, h3, .font-display) {
+  font-family: "Bricolage Grotesque", "Noto Sans Bengali", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.32;
+}
+
+/* Urdu (ur, RTL): Noto Nastaliq Urdu for headings (leading >= 1.9), Noto Naskh Arabic for UI/body */
+:lang(ur) {
+  font-family: "Noto Naskh Arabic", system-ui, sans-serif;
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+:lang(ur) :is(h1, h2, h3, .font-display) {
+  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  letter-spacing: 0;
+  line-height: 1.95;
+}
+
+/* CJK (zh-Hans, zh-Hant, ja, ko): system font stacks only (zero multi-MB web fonts), zero negative tracking */
+:lang(zh-Hans) {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  line-height: 1.7;
+}
+:lang(zh-Hans) :is(h1, h2, h3, .font-display) {
+  font-family: "Bricolage Grotesque", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.28;
+}
+
+:lang(zh-Hant) {
+  font-family: "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
+  line-height: 1.7;
+}
+:lang(zh-Hant) :is(h1, h2, h3, .font-display) {
+  font-family: "Bricolage Grotesque", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.28;
+}
+
+:lang(ja) {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", system-ui, sans-serif;
+  line-height: 1.75;
+}
+:lang(ja) :is(h1, h2, h3, .font-display) {
+  font-family: "Bricolage Grotesque", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+:lang(ko) {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+:lang(ko) :is(h1, h2, h3, .font-display) {
+  font-family: "Bricolage Grotesque", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.3;
+  word-break: keep-all;
 }

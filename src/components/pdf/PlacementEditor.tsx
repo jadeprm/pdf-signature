@@ -1200,6 +1200,7 @@ export function PlacementEditor({
           <div className="flex justify-center pb-20 md:pb-6">
             <div
               ref={sheetRef}
+              dir="ltr"
               onPointerDown={handleSheetClick}
               data-testid="pdf-page-sheet"
               style={{

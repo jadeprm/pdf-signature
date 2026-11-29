@@ -1,6 +1,10 @@
 import PdfKitDocument from "pdfkit";
 import { sarabunBold, sarabunRegular } from "@/lib/fonts/sarabun";
 import { formatBangkokDateTime } from "@/lib/pdf/dates";
+import {
+  needsComplexScriptPng,
+  renderComplexScriptTextToPng,
+} from "@/lib/pdf/server-text-png";
 import { SITE_CONFIG } from "@/config/site";
 
 export interface AuditPageRecipient {
@@ -92,12 +96,32 @@ export function renderAuditTrailPdf(input: AuditPageInput): Promise<Uint8Array> 
     ];
 
     for (const [label, value] of metaRows) {
-      doc
-        .font("th-bold")
-        .fontSize(11)
-        .fillColor("#0f172a")
-        .text(`${label}: `, { continued: true });
-      doc.font("th").fontSize(11).fillColor("#334155").text(value);
+      if (needsComplexScriptPng(value)) {
+        doc
+          .font("th-bold")
+          .fontSize(11)
+          .fillColor("#14213d")
+          .text(`${label}: `);
+        const png = renderComplexScriptTextToPng({
+          lines: [value],
+          widthPt: 480,
+          heightPt: 22,
+          color: "#3a4a68",
+          fontSizePt: 11,
+        });
+        doc.image(Buffer.from(png.pngBytes), 44, doc.y, {
+          width: 480,
+          height: 22,
+        });
+        doc.y += 24;
+      } else {
+        doc
+          .font("th-bold")
+          .fontSize(11)
+          .fillColor("#14213d")
+          .text(`${label}: `, { continued: true });
+        doc.font("th").fontSize(11).fillColor("#3a4a68").text(value);
+      }
     }
 
     doc.moveDown(0.8);
@@ -117,11 +141,26 @@ export function renderAuditTrailPdf(input: AuditPageInput): Promise<Uint8Array> 
         .roundedRect(44, boxTop, 507, rec.declineReason ? 88 : 74, 4)
         .fillAndStroke("#f8fafc", "#e2e8f0");
 
-      doc
-        .font("th-bold")
-        .fontSize(12)
-        .fillColor("#0f172a")
-        .text(`${rec.name} <${rec.email}>`, 54, boxTop + 7, { width: 487 });
+      const participantTitle = `${rec.name} <${rec.email}>`;
+      if (needsComplexScriptPng(participantTitle)) {
+        const png = renderComplexScriptTextToPng({
+          lines: [participantTitle],
+          widthPt: 480,
+          heightPt: 18,
+          color: "#14213d",
+          fontSizePt: 11.5,
+        });
+        doc.image(Buffer.from(png.pngBytes), 54, boxTop + 5, {
+          width: 480,
+          height: 18,
+        });
+      } else {
+        doc
+          .font("th-bold")
+          .fontSize(12)
+          .fillColor("#14213d")
+          .text(participantTitle, 54, boxTop + 7, { width: 487 });
+      }
 
       doc
         .font("th")
