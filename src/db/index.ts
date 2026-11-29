@@ -1,21 +1,23 @@
-import { drizzle as drizzleNeon } from "drizzle-orm/neon-http";
+import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
-import { neon } from "@neondatabase/serverless";
-import { Pool } from "pg";
+import { Pool as NeonPool } from "@neondatabase/serverless";
+import { Pool as PgPool } from "pg";
 import * as schema from "./schema";
 
 type AppDb = ReturnType<typeof drizzlePg<typeof schema>>;
 
 let cachedDb: AppDb | null = null;
-let cachedPool: Pool | null = null;
+let cachedPgPool: PgPool | null = null;
+let cachedNeonPool: NeonPool | null = null;
 
 function isNeonUrl(url: string): boolean {
   return /neon\.tech|neon\.build/i.test(url);
 }
 
 /**
- * Lazily initializes Drizzle against Neon HTTP (production) or standard node-postgres
- * Pool (local Postgres / portable Docker deployments). Self-sign never imports or
+ * Lazily initializes Drizzle against Neon Serverless WebSocket Pool (production,
+ * supporting full interactive SQL transactions) or standard node-postgres Pool
+ * (local Postgres / portable Docker deployments). Self-sign never imports or
  * invokes this module so self-sign creates zero DB connections or rows.
  */
 export function getDb(): AppDb {
@@ -26,23 +28,27 @@ export function getDb(): AppDb {
   }
 
   if (isNeonUrl(url) && process.env.DB_DRIVER !== "pg") {
-    const sqlClient = neon(url);
-    cachedDb = drizzleNeon(sqlClient, { schema }) as unknown as AppDb;
+    cachedNeonPool = new NeonPool({ connectionString: url });
+    cachedDb = drizzleNeon(cachedNeonPool, { schema }) as unknown as AppDb;
     return cachedDb;
   }
 
-  cachedPool = new Pool({
+  cachedPgPool = new PgPool({
     connectionString: url,
     max: 10,
   });
-  cachedDb = drizzlePg(cachedPool, { schema });
+  cachedDb = drizzlePg(cachedPgPool, { schema });
   return cachedDb;
 }
 
 export async function closeDb(): Promise<void> {
-  if (cachedPool) {
-    await cachedPool.end();
-    cachedPool = null;
+  if (cachedNeonPool) {
+    await cachedNeonPool.end();
+    cachedNeonPool = null;
+  }
+  if (cachedPgPool) {
+    await cachedPgPool.end();
+    cachedPgPool = null;
   }
   cachedDb = null;
 }
