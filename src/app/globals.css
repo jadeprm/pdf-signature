@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #14213d;
   --surface: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --border: #e2e8f0;
-  --primary: #0f766e;
-  --primary-hover: #115e59;
-  --primary-foreground: #ffffff;
-  --danger: #dc2626;
+  --muted: #f7f9fc;
+  --muted-foreground: #3a4a68;
+  --border: #c6d6ea;
+  --primary: #14213d;
+  --primary-hover: #1d3f8f;
+  --primary-foreground: #f7f9fc;
+  --danger: #a00d25;
   --danger-foreground: #ffffff;
-  --ring: #0d9488;
+  --ring: #1d3f8f;
 
   /* playdf airmail world */
   --air: #dde7f3; /* onionskin airmail paper: page ground */

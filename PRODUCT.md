@@ -34,7 +34,7 @@ Success: a first-time visitor signs a PDF within a minute. A recipient trusts th
 - **Field kinds:** signature, initials, name, date, text, checkbox. Auto-suggest finds signature lines.
 - **Limits:** up to 10 recipients per request, files up to 25 MB / 200 pages, and auto-delete retention.
 - **It does not offer certificate-based digital signatures.** It provides simple electronic signatures only.
-- **Undecided:** the final brand name and domain. The working name was "Sealdee" / sealdee.com, and a new name is being chosen.
+- **Brand:** `playdf` (`playdf.app`), env-overridable via `NEXT_PUBLIC_BRAND_NAME` / `NEXT_PUBLIC_SITE_DOMAIN`.
 
 ## Brand Commitments
 - The new name should connect to PDF or paper. A double "oo" in the name is strongly preferred (user request).

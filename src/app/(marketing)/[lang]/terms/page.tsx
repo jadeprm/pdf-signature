@@ -41,8 +41,8 @@ export default async function TermsPage({
   return (
     <>
       <DraftBanner isDraft={IS_TERMS_DRAFT} />
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-slate-700">
-        <h1 className="text-3xl font-bold text-slate-900">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-ink-soft">
+        <h1 className="text-3xl font-bold text-ink">
           {isTh ? "เงื่อนไขการใช้งาน" : "Terms of Service"}
         </h1>
         <p>

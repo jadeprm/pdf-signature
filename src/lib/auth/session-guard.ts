@@ -138,7 +138,9 @@ export async function requireServerPageSession(
 
   if (!sessionRes.session?.user) {
     const cookieStore = await cookies();
-    const cookieLocale = cookieStore.get(SITE_CONFIG.localeCookieName)?.value;
+    const cookieLocale =
+      cookieStore.get(SITE_CONFIG.localeCookieName)?.value ||
+      cookieStore.get(SITE_CONFIG.legacyLocaleCookieName)?.value;
     const locale = isEnabledLocale(cookieLocale)
       ? cookieLocale
       : SITE_CONFIG.defaultLocale;

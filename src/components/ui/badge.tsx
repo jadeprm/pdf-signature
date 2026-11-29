@@ -6,20 +6,20 @@ export function Badge({
   variant = "default",
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & {
-  variant?: "default" | "teal" | "slate" | "amber" | "red";
+  variant?: "default" | "avion" | "ink" | "amber" | "red";
 }) {
   const styles = {
-    default: "bg-slate-100 text-slate-800 border-slate-200",
-    teal: "bg-teal-50 text-teal-800 border-teal-200",
-    slate: "bg-slate-100 text-slate-700 border-slate-200",
-    amber: "bg-amber-50 text-amber-800 border-amber-200",
-    red: "bg-red-50 text-red-700 border-red-200",
+    default: "bg-air/50 text-ink border-air-deep",
+    avion: "bg-air/70 text-avion-deep border-air-deep",
+    ink: "bg-envelope text-ink-soft border-air-deep",
+    amber: "bg-amber-50 text-amber-900 border-amber-200",
+    red: "bg-stamp/10 text-stamp-deep border-stamp/30",
   }[variant];
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1 rounded-[3px] border px-2.5 py-0.5 text-xs font-semibold",
         styles,
         className
       )}

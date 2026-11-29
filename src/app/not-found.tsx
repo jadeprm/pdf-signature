@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { BrandMark } from "@/components/brand/BrandLogo";
 
 export const metadata: Metadata = {
   title: "404 — Page Not Found",
@@ -9,26 +10,27 @@ export const metadata: Metadata = {
 /** Zero ads on error/404 pages per AdSense policy. */
 export default function NotFoundPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
-      <p className="text-5xl font-bold text-teal-700">404</p>
-      <h1 className="mt-3 text-xl font-bold text-slate-900">
-        ไม่พบหน้าที่คุณต้องการ / Page Not Found
+    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center bg-white px-4 text-center text-ink">
+      <BrandMark className="mb-4 h-12 w-12" />
+      <p className="text-5xl font-bold text-avion">404</p>
+      <h1 className="mt-3 text-xl font-bold text-ink">
+        Page Not Found
       </h1>
-      <p className="mt-2 text-sm text-slate-600">
-        ลิงก์อาจไม่ถูกต้องหรือเอกสารหมดอายุแล้ว
+      <p className="mt-2 text-sm text-ink-soft">
+        The link may be invalid or the document has expired.
       </p>
       <div className="mt-6 flex gap-3">
         <Link
-          href="/th"
-          className="inline-flex h-10 items-center rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800"
+          href="/en"
+          className="inline-flex h-10 items-center rounded-[6px] bg-ink px-5 text-sm font-semibold text-envelope hover:bg-avion"
         >
-          กลับหน้าแรก
+          Back to home
         </Link>
         <Link
-          href="/th/sign-pdf"
-          className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
+          href="/en/sign-pdf"
+          className="inline-flex h-10 items-center rounded-[6px] border border-ink/25 bg-white px-5 text-sm font-semibold text-ink hover:border-avion hover:text-avion"
         >
-          เซ็น PDF
+          Sign PDF
         </Link>
       </div>
     </main>

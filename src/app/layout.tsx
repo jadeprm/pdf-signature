@@ -40,7 +40,7 @@ export default async function RootLayout({
       dir="ltr"
       className={sarabun.variable}
     >
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-screen bg-white text-ink antialiased">
         {children}
       </body>
     </html>

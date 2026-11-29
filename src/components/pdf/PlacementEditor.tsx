@@ -770,7 +770,7 @@ export function PlacementEditor({
   const renderPanelContent = () => (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink-soft">
           {dict.editor.fieldsHeading}
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -786,13 +786,13 @@ export function PlacementEditor({
               className={cn(
                 "flex items-center gap-2 rounded-xl border px-3 py-2.5 text-start text-sm font-semibold transition-all cursor-pointer",
                 activeKind === item.kind
-                  ? "border-teal-600 bg-teal-50 text-teal-900 ring-1 ring-teal-600"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-avion bg-air/40 text-ink ring-1 ring-avion"
+                  : "border-air-deep bg-white text-ink-soft hover:border-air-deep hover:bg-envelope"
               )}
             >
               <span
                 className={cn(
-                  activeKind === item.kind ? "text-teal-700" : "text-slate-500"
+                  activeKind === item.kind ? "text-avion" : "text-ink-soft"
                 )}
               >
                 {item.icon}
@@ -801,16 +801,16 @@ export function PlacementEditor({
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-ink-soft">
           {dict.editor.tapToPlaceHint}
         </p>
       </div>
 
       {/* Signature / Initials quick creator (self-sign mode) */}
       {!activeRecipient && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <div className="rounded-xl border border-air-deep bg-envelope p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-700">
+            <span className="text-xs font-bold text-ink-soft">
               {dict.editor.fieldSignature}
             </span>
             <Button
@@ -829,7 +829,7 @@ export function PlacementEditor({
             </Button>
           </div>
           {signatureAsset && (
-            <div className="mt-2 flex h-14 items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5">
+            <div className="mt-2 flex h-14 items-center justify-center rounded-lg border border-air-deep bg-white p-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={signatureAsset.dataUrl}
@@ -839,8 +839,8 @@ export function PlacementEditor({
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200 pt-2.5">
-            <span className="text-xs font-bold text-slate-700">
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-air-deep pt-2.5">
+            <span className="text-xs font-bold text-ink-soft">
               {dict.editor.fieldInitials}
             </span>
             <Button
@@ -862,8 +862,8 @@ export function PlacementEditor({
 
       {/* Selected field properties */}
       {selectedField && (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-3">
-          <p className="mb-2 text-xs font-bold text-teal-900">
+        <div className="rounded-xl border border-air-deep bg-air/40/40 p-3">
+          <p className="mb-2 text-xs font-bold text-ink">
             {paletteItems.find((i) => i.kind === selectedField.kind)?.label}
           </p>
 
@@ -884,7 +884,7 @@ export function PlacementEditor({
 
           {selectedField.kind === "date" && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-700">
+              <p className="text-xs font-semibold text-ink-soft">
                 {dict.editor.dateFormatLabel}
               </p>
               <div className="grid grid-cols-2 gap-1.5">
@@ -902,8 +902,8 @@ export function PlacementEditor({
                     className={cn(
                       "rounded-lg border px-2.5 py-1.5 text-xs font-semibold cursor-pointer",
                       (selectedField.dateFormat ?? "th") === fmt
-                        ? "border-teal-600 bg-teal-700 text-white"
-                        : "border-slate-300 bg-white text-slate-700"
+                        ? "border-avion bg-ink text-white"
+                        : "border-air-deep bg-white text-ink-soft"
                     )}
                   >
                     {fmt === "th" ? "พ.ศ." : "ISO"}
@@ -919,7 +919,7 @@ export function PlacementEditor({
           )}
 
           {selectedField.kind === "checkbox" && (
-            <label className="flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={selectedField.value !== "false"}
@@ -928,7 +928,7 @@ export function PlacementEditor({
                     value: e.target.checked ? "true" : "false",
                   })
                 }
-                className="h-4 w-4 accent-teal-700"
+                className="h-4 w-4 accent-avion"
               />
               <span>{dict.editor.checkboxChecked}</span>
             </label>
@@ -969,7 +969,7 @@ export function PlacementEditor({
       )}
 
       {!hideDownload && (
-        <div className="mt-auto border-t border-slate-200 pt-3">
+        <div className="mt-auto border-t border-air-deep pt-3">
           <Button
             type="button"
             size="lg"
@@ -993,7 +993,7 @@ export function PlacementEditor({
             <p
               role="status"
               data-testid="download-success-msg"
-              className="mt-2 flex items-start gap-1.5 text-xs font-medium text-teal-800"
+              className="mt-2 flex items-start gap-1.5 text-xs font-medium text-avion-deep"
             >
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{downloadMsg}</span>
@@ -1010,19 +1010,19 @@ export function PlacementEditor({
   );
 
   return (
-    <div className="flex h-[calc(100dvh-0px)] flex-col bg-slate-100">
+    <div className="flex h-[calc(100dvh-0px)] flex-col bg-air/45">
       {/* Top toolbar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 sm:px-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-air-deep bg-white px-3 py-2 sm:px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
             <FileSignature className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-slate-900 max-w-[160px] sm:max-w-[260px]">
+            <p className="truncate text-sm font-bold text-ink max-w-[160px] sm:max-w-[260px]">
               {pdfName}
             </p>
             {!activeRecipient && (
-              <p className="hidden items-center gap-1 text-[11px] font-medium text-teal-700 sm:flex">
+              <p className="hidden items-center gap-1 text-[11px] font-medium text-avion sm:flex">
                 <ShieldCheck className="h-3 w-3" />
                 {dict.editor.localNotice}
               </p>
@@ -1055,7 +1055,7 @@ export function PlacementEditor({
             <Redo2 className="h-4 w-4" />
           </Button>
 
-          <span className="mx-1 hidden h-5 w-px bg-slate-200 sm:inline-block" />
+          <span className="mx-1 hidden h-5 w-px bg-air sm:inline-block" />
 
           <Button
             type="button"
@@ -1070,7 +1070,7 @@ export function PlacementEditor({
             <ZoomOut className="h-4 w-4" />
           </Button>
           <span
-            className="min-w-[44px] text-center text-xs font-semibold text-slate-700"
+            className="min-w-[44px] text-center text-xs font-semibold text-ink-soft"
             data-testid="zoom-pct"
           >
             {Math.round(zoom * 100)}%
@@ -1160,13 +1160,13 @@ export function PlacementEditor({
 
           {/* Page switcher pill */}
           {pageCount > 1 && (
-            <div className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-xs">
+            <div className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-air-deep bg-white px-2.5 py-1 text-xs font-semibold text-ink-soft shadow-xs">
               <button
                 type="button"
                 aria-label={dict.editor.prevPage}
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="rounded-full p-1 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                className="rounded-full p-1 hover:bg-air/45 disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -1180,7 +1180,7 @@ export function PlacementEditor({
                 onClick={() =>
                   setCurrentPage((p) => Math.min(pageCount, p + 1))
                 }
-                className="rounded-full p-1 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
+                className="rounded-full p-1 hover:bg-air/45 disabled:opacity-40 cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -1206,7 +1206,7 @@ export function PlacementEditor({
                 width: `${Math.round(Math.min(760, 760) * zoom)}px`,
                 maxWidth: zoom <= 1 ? "100%" : "none",
               }}
-              className="relative select-none overflow-visible rounded-md bg-white shadow-lg ring-1 ring-slate-200 cursor-crosshair"
+              className="relative select-none overflow-visible rounded-md bg-white shadow-lg ring-1 ring-air-deep cursor-crosshair"
             >
               <canvas
                 ref={canvasRef}
@@ -1216,7 +1216,7 @@ export function PlacementEditor({
 
               {rendering && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/60">
-                  <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+                  <Loader2 className="h-6 w-6 animate-spin text-avion" />
                 </div>
               )}
 
@@ -1225,13 +1225,13 @@ export function PlacementEditor({
                 g.axis === "x" ? (
                   <div
                     key={`gx-${idx}`}
-                    className="pointer-events-none absolute top-0 bottom-0 z-20 w-px bg-teal-500"
+                    className="pointer-events-none absolute top-0 bottom-0 z-20 w-px bg-avion"
                     style={{ left: `${g.position * 100}%` }}
                   />
                 ) : (
                   <div
                     key={`gy-${idx}`}
-                    className="pointer-events-none absolute inset-x-0 z-20 h-px bg-teal-500"
+                    className="pointer-events-none absolute inset-x-0 z-20 h-px bg-avion"
                     style={{ top: `${g.position * 100}%` }}
                   />
                 )
@@ -1261,7 +1261,7 @@ export function PlacementEditor({
               {/* Placed fields */}
               {pageFields.map((field) => {
                 const isSelected = field.id === selectedId;
-                const borderColor = field.recipientColor || "#0f766e";
+                const borderColor = field.recipientColor || "#1d3f8f";
                 return (
                   <div
                     key={field.id}
@@ -1278,8 +1278,8 @@ export function PlacementEditor({
                     className={cn(
                       "absolute z-20 flex items-center justify-center rounded border-2 bg-white/75 touch-none cursor-move transition-shadow",
                       isSelected
-                        ? "ring-2 ring-teal-500/40 shadow-md"
-                        : "hover:bg-teal-50/40"
+                        ? "ring-2 ring-avion/40 shadow-md"
+                        : "hover:bg-air/40/40"
                     )}
                   >
                     {/* Contextual toolbar on selected box */}
@@ -1287,14 +1287,14 @@ export function PlacementEditor({
                       <div
                         data-box-toolbar="true"
                         onPointerDown={(e) => e.stopPropagation()}
-                        className="absolute -top-9 start-0 z-30 flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-900 px-1.5 py-1 text-white shadow-md"
+                        className="absolute -top-9 start-0 z-30 flex items-center gap-1 rounded-lg border border-air-deep bg-ink px-1.5 py-1 text-white shadow-md"
                       >
                         <button
                           type="button"
                           title={dict.common.duplicate}
                           aria-label={dict.common.duplicate}
                           onClick={() => duplicateSelected(field)}
-                          className="rounded p-1 hover:bg-slate-700 cursor-pointer"
+                          className="rounded p-1 hover:bg-avion cursor-pointer"
                         >
                           <Copy className="h-3.5 w-3.5" />
                         </button>
@@ -1304,7 +1304,7 @@ export function PlacementEditor({
                             title={dict.editor.applyAllPages}
                             aria-label={dict.editor.applyAllPages}
                             onClick={() => applyToAllPages(field)}
-                            className="rounded p-1 hover:bg-slate-700 cursor-pointer"
+                            className="rounded p-1 hover:bg-avion cursor-pointer"
                           >
                             <Layers className="h-3.5 w-3.5" />
                           </button>
@@ -1334,7 +1334,7 @@ export function PlacementEditor({
                             className="pointer-events-none h-full w-full object-contain p-0.5"
                           />
                         ) : (
-                          <span className="truncate px-1 text-xs font-semibold text-teal-800">
+                          <span className="truncate px-1 text-xs font-semibold text-avion-deep">
                             {field.recipientLabel ||
                               (field.kind === "initials"
                                 ? dict.editor.fieldInitials
@@ -1347,7 +1347,7 @@ export function PlacementEditor({
                     {(field.kind === "name" ||
                       field.kind === "text" ||
                       field.kind === "date") && (
-                      <span className="pointer-events-none w-full truncate px-1.5 text-xs font-medium text-slate-900 sm:text-sm">
+                      <span className="pointer-events-none w-full truncate px-1.5 text-xs font-medium text-ink sm:text-sm">
                         {field.value ||
                           (field.kind === "name"
                             ? dict.editor.namePlaceholder
@@ -1358,7 +1358,7 @@ export function PlacementEditor({
                     )}
 
                     {field.kind === "checkbox" && (
-                      <span className="pointer-events-none text-base font-bold text-slate-900">
+                      <span className="pointer-events-none text-base font-bold text-ink">
                         {field.value === "false" ? "" : "✓"}
                       </span>
                     )}
@@ -1370,7 +1370,7 @@ export function PlacementEditor({
                         data-resize-handle="true"
                         aria-label="Resize field"
                         onPointerDown={(e) => startResize(e, field)}
-                        className="absolute -right-2 -bottom-2 h-4 w-4 rounded-full border-2 border-white bg-teal-700 shadow-sm cursor-nwse-resize"
+                        className="absolute -right-2 -bottom-2 h-4 w-4 rounded-full border-2 border-white bg-ink shadow-sm cursor-nwse-resize"
                       />
                     )}
                   </div>
@@ -1383,13 +1383,13 @@ export function PlacementEditor({
         {/* Desktop panel: signing options */}
         <aside
           aria-label={dict.editor.panelTitle}
-          className="hidden w-80 shrink-0 flex-col border-s border-slate-200 bg-white p-4 overflow-y-auto md:flex"
+          className="hidden w-80 shrink-0 flex-col border-s border-air-deep bg-white p-4 overflow-y-auto md:flex"
         >
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-ink">
               {dict.editor.panelTitle}
             </h2>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+            <span className="rounded-full bg-air/45 px-2 py-0.5 text-xs font-semibold text-ink-soft">
               {tMessage(dict.editor.fieldsCountIcu, { count: fields.length }, locale)}
             </span>
           </div>
@@ -1398,7 +1398,7 @@ export function PlacementEditor({
       </div>
 
       {/* Phone bottom bar + bottom sheet */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-slate-200 bg-white px-3 py-2.5 shadow-lg md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-air-deep bg-white px-3 py-2.5 shadow-lg md:hidden">
         <Button
           type="button"
           variant="outline"
@@ -1427,7 +1427,7 @@ export function PlacementEditor({
 
       {mobileSheetOpen && (
         <div
-          className="fixed inset-0 z-40 flex flex-col justify-end bg-slate-900/40 md:hidden"
+          className="fixed inset-0 z-40 flex flex-col justify-end bg-ink/40 md:hidden"
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
@@ -1436,14 +1436,14 @@ export function PlacementEditor({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-ink">
                 {dict.editor.panelTitle}
               </h2>
               <button
                 type="button"
                 aria-label={dict.common.close}
                 onClick={() => setMobileSheetOpen(false)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="rounded-lg p-1.5 text-ink-soft hover:bg-air/45"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1533,7 +1533,7 @@ function ThumbnailRail({
     <div
       ref={railRef}
       aria-label="Page thumbnails"
-      className="flex shrink-0 gap-2 overflow-x-auto border-b border-slate-200 bg-white px-3 py-2 md:w-32 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:border-e md:border-b-0 md:p-2.5"
+      className="flex shrink-0 gap-2 overflow-x-auto border-b border-air-deep bg-white px-3 py-2 md:w-32 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:border-e md:border-b-0 md:p-2.5"
     >
       {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => {
         const count = fields.filter((f) => f.page === p).length;
@@ -1547,15 +1547,15 @@ function ThumbnailRail({
             className={cn(
               "group flex shrink-0 flex-col items-center rounded-lg border p-1 transition-all cursor-pointer",
               active
-                ? "border-teal-600 bg-teal-50 ring-1 ring-teal-600"
-                : "border-slate-200 bg-slate-50 hover:border-slate-300"
+                ? "border-avion bg-air/40 ring-1 ring-avion"
+                : "border-air-deep bg-envelope hover:border-air-deep"
             )}
           >
             <canvas className="h-16 w-12 rounded-xs bg-white object-contain md:h-auto md:w-full" />
-            <div className="mt-1 flex w-full items-center justify-between px-1 text-[11px] font-semibold text-slate-600">
+            <div className="mt-1 flex w-full items-center justify-between px-1 text-[11px] font-semibold text-ink-soft">
               <span>{p}</span>
               {count > 0 && (
-                <span className="rounded-full bg-teal-700 px-1.5 text-[10px] text-white">
+                <span className="rounded-full bg-ink px-1.5 text-[10px] text-white">
                   {count}
                 </span>
               )}

@@ -46,9 +46,9 @@ export function EditorClient({ initialLang }: { initialLang?: string }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-600">
-          <Loader2 className="h-5 w-5 animate-spin text-teal-700" />
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <div className="flex items-center gap-2.5 text-sm font-semibold text-ink-soft">
+          <Loader2 className="h-5 w-5 animate-spin text-avion" />
           <span>{dict.common.loading}</span>
         </div>
       </div>
@@ -57,19 +57,19 @@ export function EditorClient({ initialLang }: { initialLang?: string }) {
 
   if (!pdfFile) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-4 py-10">
+      <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center bg-white px-4 py-10">
         <Link
           href={`/${locale}/sign-pdf`}
-          className="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+          className="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           <span>{dict.nav.signPdf}</span>
         </Link>
 
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold text-ink sm:text-3xl">
           {dict.editor.emptyTitle}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-ink-soft">
           {dict.editor.emptySubtitle}
         </p>
 
@@ -81,7 +81,7 @@ export function EditorClient({ initialLang }: { initialLang?: string }) {
           />
         </div>
 
-        <p className="mt-5 flex items-center gap-1.5 text-xs text-teal-800">
+        <p className="mt-5 flex items-center gap-1.5 text-xs text-avion-deep">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>{dict.editor.localNotice}</span>
         </p>

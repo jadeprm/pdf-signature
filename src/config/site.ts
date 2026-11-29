@@ -61,7 +61,7 @@ export function resolveSiteUrl(env: NodeJS.ProcessEnv = process.env): string {
   const explicit = env.NEXT_PUBLIC_SITE_URL?.trim();
   const vercelProd = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   const vercelPreview = env.VERCEL_URL?.trim();
-  const domain = sanitizeBrandValue(env.NEXT_PUBLIC_SITE_DOMAIN, "sealdee.com");
+  const domain = sanitizeBrandValue(env.NEXT_PUBLIC_SITE_DOMAIN, "playdf.app");
 
   let url: string;
   if (explicit) {
@@ -100,7 +100,8 @@ export const SITE_CONFIG = {
   },
   defaultLocale: "en" as const,
   locales: ENABLED_LOCALES,
-  localeCookieName: "sealdee_locale",
+  localeCookieName: "playdf_locale",
+  legacyLocaleCookieName: "sealdee_locale",
 
   // Upload & PDF limits
   maxPdfBytes: 25 * 1024 * 1024, // 25 MB

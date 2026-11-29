@@ -105,7 +105,7 @@ export default async function FaqPage({
       />
 
       <main className="mx-auto max-w-3xl px-4 py-12">
-        <h1 className="text-3xl font-bold text-slate-900">
+        <h1 className="text-3xl font-bold text-ink">
           {isTh ? "คำถามที่พบบ่อย (FAQ)" : "Frequently Asked Questions"}
         </h1>
 
@@ -113,12 +113,12 @@ export default async function FaqPage({
           {safeItems.map((item) => (
             <section
               key={item.question}
-              className="rounded-2xl border border-slate-200 bg-white p-6"
+              className="rounded-2xl border border-air-deep bg-white p-6"
             >
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-ink">
                 {item.question}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 {item.answer}
               </p>
             </section>

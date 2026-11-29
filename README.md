@@ -1,10 +1,10 @@
-# Sealdee — Free Public PDF Sign & Approve Website
+# playdf — Free Public PDF Sign & Approve Website
 
 Standalone, international-first (`en` default + `th`), ad-supported public web application for:
 1. **Self-sign PDF (100% client-side, no account):** Unlimited free signing directly in the browser. Zero PDF/signature bytes leave the device, zero database rows are created, and zero ad scripts run on `/editor`.
 2. **Multi-recipient signature & approval requests:** Email invitations (up to 10 recipients: `signer`, `approver`, `cc`), parallel or sequential order, optional email OTP, guided signing on `/s/[token]` (no account, no ads), server-side PDF flattening with Thai-safe audit trail page, owner dashboard, and automatic retention cleanup.
 
-Brand and domain are controlled via config constants in [`src/config/site.ts`](src/config/site.ts) (`BRAND_NAME` working default `"Sealdee"` and `BRAND_DOMAIN` working default `"sealdee.com"`).
+Brand and domain are controlled via config constants in [`src/config/site.ts`](src/config/site.ts) (`BRAND_NAME` default `"playdf"` and `BRAND_DOMAIN` default `"playdf.app"`).
 
 ---
 
@@ -52,9 +52,9 @@ Set every variable below in **Vercel Project → Settings → Environment Variab
 | Variable | Required | One-line Explanation |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Canonical public `https://` origin (falls back to `https://$VERCEL_PROJECT_PRODUCTION_URL`; production build throws on `localhost`) |
-| `NEXT_PUBLIC_BRAND_NAME` | Optional | Public brand name shown in titles, headers, emails, and OG images (default `Sealdee`) |
-| `NEXT_PUBLIC_SITE_DOMAIN` | Optional | Root domain without scheme used for contact/mail defaults (default `sealdee.com`) |
-| `MAIL_SUBDOMAIN` | Optional | Dedicated Resend sending subdomain protecting root domain reputation (default `mail.sealdee.com`) |
+| `NEXT_PUBLIC_BRAND_NAME` | Optional | Public brand name shown in titles, headers, emails, and OG images (default `playdf`) |
+| `NEXT_PUBLIC_SITE_DOMAIN` | Optional | Root domain without scheme used for contact/mail defaults (default `playdf.app`) |
+| `MAIL_SUBDOMAIN` | Optional | Dedicated Resend sending subdomain protecting root domain reputation (default `mail.playdf.app`) |
 | `DATABASE_URL` | Yes | Neon Postgres (or Postgres 15+) connection string after running `npx drizzle-kit migrate` |
 | `DB_DRIVER` | Optional | Set `pg` to force standard `node-postgres` pool instead of Neon HTTP driver |
 | `BETTER_AUTH_SECRET` | Yes | 32+ character random secret used by Better Auth to sign session cookies |
@@ -67,7 +67,7 @@ Set every variable below in **Vercel Project → Settings → Environment Variab
 | `R2_BUCKET_NAME` | Yes | Private Cloudflare R2 bucket name storing PDFs and signature PNGs |
 | `R2_ENDPOINT` | Optional | Custom S3-compatible endpoint override (defaults to `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com`) |
 | `RESEND_API_KEY` | Yes | Resend API key for sending magic links, signature invites, reminders, and completed copies |
-| `MAIL_FROM` | Yes | Verified Resend sender header on your mail subdomain, e.g. `Sealdee <noreply@mail.sealdee.com>` |
+| `MAIL_FROM` | Yes | Verified Resend sender header on your mail subdomain, e.g. `playdf <noreply@mail.playdf.app>` |
 | `CONTACT_TO_EMAIL` | Optional | Destination inbox receiving `/contact` submissions (default `support@<domain>`) |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Yes | Cloudflare Turnstile public site key rendered on login, send, and contact forms |
 | `TURNSTILE_SECRET_KEY` | Yes | Cloudflare Turnstile secret key verified server-side (fails closed in production if missing) |
@@ -92,7 +92,7 @@ Configure CORS on your private R2 bucket so browsers upload PDFs directly to R2 
 ```json
 [
   {
-    "AllowedOrigins": ["https://sealdee.com"],
+    "AllowedOrigins": ["https://playdf.app"],
     "AllowedMethods": ["PUT", "GET", "HEAD"],
     "AllowedHeaders": ["content-type"],
     "MaxAgeSeconds": 3600
@@ -102,7 +102,7 @@ Configure CORS on your private R2 bucket so browsers upload PDFs directly to R2 
 
 ---
 
-## DNS Records for Resend Mail Subdomain (`mail.sealdee.com`)
+## DNS Records for Resend Mail Subdomain (`mail.playdf.app`)
 
 Sending transactional email from a dedicated subdomain protects your root domain's deliverability and reputation. Add the records Resend provides for `mail.<domain>`:
 
@@ -111,7 +111,7 @@ Sending transactional email from a dedicated subdomain protects your root domain
 | `MX` | `send.mail` | `feedback-smtp.<region>.amazonses.com` (Priority `10`, exact value from Resend dashboard) |
 | `TXT` (SPF) | `send.mail` | `v=spf1 include:amazonses.com ~all` |
 | `TXT` (DKIM) | `resend._domainkey.mail` | `p=<public-key-from-resend>` |
-| `TXT` (DMARC) | `_dmarc.mail` | `v=DMARC1; p=quarantine; rua=mailto:dmarc@sealdee.com` |
+| `TXT` (DMARC) | `_dmarc.mail` | `v=DMARC1; p=quarantine; rua=mailto:dmarc@playdf.app` |
 
 ---
 

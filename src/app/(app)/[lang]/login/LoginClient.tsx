@@ -9,11 +9,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  FileSignature,
 } from "lucide-react";
-import { SITE_CONFIG, type Locale } from "@/config/site";
+import { type Locale } from "@/config/site";
 import { sanitizeSameOriginNext } from "@/lib/env";
 import { authClient } from "@/lib/auth/client";
+import { BrandLockup } from "@/components/brand/BrandLogo";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -140,29 +140,24 @@ export function LoginClient({ locale }: { locale: Locale }) {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center bg-white px-4 py-10">
       <Link
         href={`/${locale}`}
-        className="mb-6 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+        className="mb-6 inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
       >
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
         <span>{isTh ? "กลับหน้าแรก" : "Back to home"}</span>
       </Link>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-4 flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <FileSignature className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-bold text-slate-900">
-            {SITE_CONFIG.brandName}
-          </span>
+      <div className="rounded-[8px] border border-air-deep bg-white p-6 sm:p-8">
+        <div className="mb-5">
+          <BrandLockup />
         </div>
 
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-ink">
           {isTh ? "เข้าสู่ระบบเพื่อส่งขอลายเซ็น" : "Sign in to request signatures"}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-ink-soft">
           {isTh
             ? "ผู้รับเอกสารไม่ต้องสมัครสมาชิก • การเซ็น PDF ด้วยตัวเองไม่ต้องเข้าสู่ระบบ"
             : "Recipients never need an account • Self-signing PDFs requires no login."}
@@ -171,15 +166,15 @@ export function LoginClient({ locale }: { locale: Locale }) {
         {sent ? (
           <div
             role="status"
-            className="mt-6 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900"
+            className="mt-6 rounded-[8px] border border-air-deep bg-air/40 p-4 text-sm text-ink"
           >
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-avion" />
               <div>
                 <p className="font-bold">
                   {isTh ? "ส่งลิงก์เข้าสู่ระบบแล้ว" : "Magic link sent"}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed">
+                <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                   {isTh
                     ? `กรุณาตรวจสอบกล่องจดหมายของ ${email} แล้วคลิกลิงก์เพื่อเข้าสู่ระบบ (ลิงก์หมดอายุใน 10 นาที)`
                     : `Check your inbox at ${email} and click the sign-in link (expires in 10 minutes).`}
@@ -205,18 +200,18 @@ export function LoginClient({ locale }: { locale: Locale }) {
             </Button>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-slate-200" />
-              <span className="mx-3 shrink text-xs font-medium text-slate-400">
+              <div className="flex-grow border-t border-air-deep" />
+              <span className="mx-3 shrink text-xs font-medium text-ink-soft">
                 {isTh ? "หรือใช้อีเมล Magic Link" : "or email magic link"}
               </span>
-              <div className="flex-grow border-t border-slate-200" />
+              <div className="flex-grow border-t border-air-deep" />
             </div>
 
             <form onSubmit={(e) => void handleMagicLink(e)} className="space-y-3">
               <div>
                 <label
                   htmlFor="login-email"
-                  className="mb-1 block text-xs font-semibold text-slate-700"
+                  className="mb-1 block text-xs font-semibold text-ink"
                 >
                   {isTh ? "อีเมลของคุณ" : "Your email"}
                 </label>
@@ -236,7 +231,7 @@ export function LoginClient({ locale }: { locale: Locale }) {
               {error && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+                  className="flex items-start gap-2 rounded-[6px] border border-stamp/30 bg-white p-3 text-xs text-stamp-deep"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>

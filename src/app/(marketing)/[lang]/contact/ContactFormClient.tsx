@@ -45,8 +45,8 @@ export function ContactFormClient({ locale }: { locale: Locale }) {
 
   if (sent) {
     return (
-      <div className="rounded-2xl border border-teal-200 bg-teal-50 p-6 text-teal-900">
-        <CheckCircle2 className="h-7 w-7 text-teal-700" />
+      <div className="rounded-2xl border border-air-deep bg-air/40 p-6 text-ink">
+        <CheckCircle2 className="h-7 w-7 text-avion" />
         <p className="mt-2 font-bold">
           {isTh ? "ส่งข้อความเรียบร้อยแล้ว" : "Message sent"}
         </p>
@@ -62,10 +62,10 @@ export function ContactFormClient({ locale }: { locale: Locale }) {
   return (
     <form
       onSubmit={(e) => void handleSubmit(e)}
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="space-y-4 rounded-2xl border border-air-deep bg-white p-6 shadow-xs"
     >
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-700">
+        <label className="mb-1 block text-xs font-bold text-ink-soft">
           {isTh ? "ชื่อของคุณ" : "Your name"}
         </label>
         <Input
@@ -76,7 +76,7 @@ export function ContactFormClient({ locale }: { locale: Locale }) {
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-700">
+        <label className="mb-1 block text-xs font-bold text-ink-soft">
           {isTh ? "อีเมลติดต่อกลับ" : "Email address"}
         </label>
         <Input
@@ -88,7 +88,7 @@ export function ContactFormClient({ locale }: { locale: Locale }) {
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-700">
+        <label className="mb-1 block text-xs font-bold text-ink-soft">
           {isTh ? "ข้อความ" : "Message"}
         </label>
         <textarea
@@ -98,7 +98,7 @@ export function ContactFormClient({ locale }: { locale: Locale }) {
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-air-deep bg-white px-3 py-2 text-sm"
         />
       </div>
 

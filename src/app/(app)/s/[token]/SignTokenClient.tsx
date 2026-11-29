@@ -9,12 +9,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  FileSignature,
   AlertCircle,
   MailCheck,
   Flag,
 } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
+import { BrandMark } from "@/components/brand/BrandLogo";
 import {
   destroyPdfDocument,
   renderPdfPageToCanvas,
@@ -326,8 +326,8 @@ export function SignTokenClient({ token }: { token: string }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+      <div className="flex min-h-screen items-center justify-center bg-envelope">
+        <Loader2 className="h-6 w-6 animate-spin text-avion" />
       </div>
     );
   }
@@ -335,12 +335,12 @@ export function SignTokenClient({ token }: { token: string }) {
   if (fatalError || !data) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 text-center">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
+        <div className="rounded-2xl border border-air-deep bg-white p-8 shadow-xs">
           <AlertCircle className="mx-auto h-10 w-10 text-red-600" />
-          <h1 className="mt-3 text-xl font-bold text-slate-900">
+          <h1 className="mt-3 text-xl font-bold text-ink">
             ไม่สามารถเปิดลิงก์ลงนามได้
           </h1>
-          <p className="mt-2 text-sm text-slate-600">{fatalError}</p>
+          <p className="mt-2 text-sm text-ink-soft">{fatalError}</p>
         </div>
       </main>
     );
@@ -350,22 +350,22 @@ export function SignTokenClient({ token }: { token: string }) {
     return (
       <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 text-center">
         <div
-          className="rounded-2xl border border-teal-200 bg-white p-8 shadow-sm"
+          className="rounded-2xl border border-air-deep bg-white p-8 shadow-sm"
           data-testid="sign-done-card"
         >
           {doneState === "declined" ? (
             <XCircle className="mx-auto h-12 w-12 text-red-600" />
           ) : (
-            <CheckCircle2 className="mx-auto h-12 w-12 text-teal-700" />
+            <CheckCircle2 className="mx-auto h-12 w-12 text-avion" />
           )}
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
+          <h1 className="mt-4 text-2xl font-bold text-ink">
             {doneState === "declined"
               ? "บันทึกการปฏิเสธเอกสารเรียบร้อยแล้ว"
               : doneState === "approved"
                 ? "อนุมัติเอกสารเรียบร้อยแล้ว"
                 : "ลงนามเอกสารเรียบร้อยแล้ว"}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-soft">
             {doneState === "declined"
               ? "ระบบได้แจ้งผู้ส่งพร้อมเหตุผลแล้ว และหยุดขั้นตอนเอกสารนี้ทันที"
               : "เมื่อผู้เกี่ยวข้องทุกคนดำเนินการครบ ระบบจะส่งไฟล์ PDF ฉบับสมบูรณ์พร้อมประวัติการลงนามให้ทางอีเมล"}
@@ -378,11 +378,11 @@ export function SignTokenClient({ token }: { token: string }) {
   if (data.otpRequired) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-air-deep bg-white p-6 shadow-sm">
+          <h1 className="text-xl font-bold text-ink">
             ยืนยันตัวตนด้วย OTP ทางอีเมล
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
+          <p className="mt-1.5 text-sm text-ink-soft">
             ผู้ส่ง ({data.senderEmail}) กำหนดให้ยืนยันรหัส OTP ก่อนเปิดดูเอกสาร &ldquo;{data.title}&rdquo;
           </p>
           {!otpSent ? (
@@ -420,24 +420,26 @@ export function SignTokenClient({ token }: { token: string }) {
   const pageFields = data.fields.filter((f) => f.page === currentPage);
 
   return (
-    <div className="min-h-screen bg-slate-100 pb-28">
+    <div className="min-h-screen bg-envelope pb-28">
+      {/* 6px Par Avion top edge: registered-mail trust cue on signing page only */}
+      <div className="par-avion h-[6px] w-full" aria-hidden="true" />
       {/* Minimal Header — Prominent Verified Sender Email, ZERO ads */}
-      <header className="border-b border-slate-200 bg-white px-4 py-3">
+      <header className="border-b border-air-deep bg-white px-4 py-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <FileSignature className="h-5 w-5 text-teal-700 shrink-0" />
-              <h1 className="truncate text-base font-bold text-slate-900 sm:text-lg">
+              <BrandMark className="h-6 w-6 shrink-0" cancelled={false} />
+              <h1 className="truncate text-base font-bold text-ink sm:text-lg">
                 {data.title}
               </h1>
             </div>
             <div
-              className="mt-1 inline-flex flex-wrap items-center gap-1.5 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900"
+              className="mt-1 inline-flex flex-wrap items-center gap-1.5 rounded-[6px] border border-air-deep bg-air/40 px-2.5 py-1 text-xs font-semibold text-ink"
               data-testid="verified-sender-banner"
             >
-              <MailCheck className="h-3.5 w-3.5 text-teal-700 shrink-0" />
+              <MailCheck className="h-3.5 w-3.5 text-avion shrink-0" />
               <span>ผู้ส่งที่ยืนยันอีเมลแล้ว:</span>
-              <span className="underline">{data.senderEmail}</span>
+              <span className="underline decoration-avion/50">{data.senderEmail}</span>
             </div>
           </div>
 
@@ -456,7 +458,7 @@ export function SignTokenClient({ token }: { token: string }) {
             <button
               type="button"
               onClick={() => setAbuseOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-air-deep px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:bg-red-50 hover:text-red-700 cursor-pointer"
             >
               <Flag className="h-3.5 w-3.5" />
               <span>รายงานการใช้งานที่น่าสงสัย</span>
@@ -467,8 +469,8 @@ export function SignTokenClient({ token }: { token: string }) {
 
       {data.message && (
         <div className="mx-auto mt-3 max-w-4xl px-4">
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-            <span className="font-bold text-slate-900">ข้อความจากผู้ส่ง: </span>
+          <div className="rounded-xl border border-air-deep bg-white px-4 py-3 text-sm text-ink-soft">
+            <span className="font-bold text-ink">ข้อความจากผู้ส่ง: </span>
             {data.message}
           </div>
         </div>
@@ -477,7 +479,7 @@ export function SignTokenClient({ token }: { token: string }) {
       {/* Document stage */}
       <main className="mx-auto mt-4 max-w-4xl px-3 sm:px-4">
         {data.pageCount > 1 && (
-          <div className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold">
+          <div className="mx-auto mb-3 flex w-fit items-center gap-2 rounded-full border border-air-deep bg-white px-3 py-1 text-xs font-semibold">
             <button
               type="button"
               disabled={currentPage <= 1}
@@ -502,7 +504,10 @@ export function SignTokenClient({ token }: { token: string }) {
           </div>
         )}
 
-        <div className="relative mx-auto max-w-[740px] rounded-lg bg-white shadow-md ring-1 ring-slate-200">
+        <div
+          dir="ltr"
+          className="relative mx-auto max-w-[740px] rounded-[8px] bg-white shadow-sm ring-1 ring-air-deep"
+        >
           <canvas ref={canvasRef} className="block h-auto w-full rounded-lg" />
 
           {pageFields.map((f) => {
@@ -533,9 +538,9 @@ export function SignTokenClient({ token }: { token: string }) {
                 className={cn(
                   "absolute flex items-center justify-center rounded border-2 cursor-pointer transition-all",
                   filled
-                    ? "border-teal-600 bg-white/85"
+                    ? "border-avion bg-white/85"
                     : "border-amber-500 bg-amber-100/60 hover:bg-amber-100",
-                  active && "ring-2 ring-teal-500/50"
+                  active && "ring-2 ring-avion/50"
                 )}
               >
                 {(f.kind === "signature" || f.kind === "initials") && (
@@ -574,12 +579,12 @@ export function SignTokenClient({ token }: { token: string }) {
                           ? "วันที่"
                           : "พิมพ์ข้อความ"
                     }
-                    className="h-full w-full bg-transparent px-1.5 text-xs font-medium text-slate-900 focus:outline-none sm:text-sm"
+                    className="h-full w-full bg-transparent px-1.5 text-xs font-medium text-ink focus:outline-none sm:text-sm"
                   />
                 )}
 
                 {f.kind === "checkbox" && (
-                  <span className="text-base font-bold text-slate-900">
+                  <span className="text-base font-bold text-ink">
                     {textValues[f.id] === "false" ? "" : "✓"}
                   </span>
                 )}
@@ -589,14 +594,14 @@ export function SignTokenClient({ token }: { token: string }) {
         </div>
 
         {/* Consent & Disclaimer */}
-        <div className="mx-auto mt-6 max-w-[740px] rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <label className="flex items-start gap-2.5 text-sm font-semibold text-slate-900 cursor-pointer">
+        <div className="mx-auto mt-6 max-w-[740px] rounded-2xl border border-air-deep bg-white p-5 shadow-xs">
+          <label className="flex items-start gap-2.5 text-sm font-semibold text-ink cursor-pointer">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
               data-testid="consent-checkbox"
-              className="mt-0.5 h-4 w-4 accent-teal-700"
+              className="mt-0.5 h-4 w-4 accent-avion"
             />
             <span>
               ยินยอมใช้ลายมือชื่ออิเล็กทรอนิกส์ (I consent to use an electronic
@@ -650,12 +655,12 @@ export function SignTokenClient({ token }: { token: string }) {
               ไม่อนุมัติ / ปฏิเสธ
             </Button>
 
-            <Badge variant="slate" className="ms-auto">
+            <Badge variant="ink" className="ms-auto">
               ผู้รับ: {data.recipient.name} ({data.recipient.email})
             </Badge>
           </div>
 
-          <p className="mt-4 border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500">
+          <p className="mt-4 border-t border-air-deep pt-3 text-[11px] leading-relaxed text-ink-soft">
             {SITE_CONFIG.brandName} ให้บริการลายมือชื่ออิเล็กทรอนิกส์อย่างง่าย
             (Simple Electronic Signature) ไม่ใช่ลายมือชื่อดิจิทัลแบบใบรับรอง
             ผู้ใช้งานมีหน้าที่ตรวจสอบความเหมาะสมตามข้อกำหนดทางกฎหมาย
@@ -690,7 +695,7 @@ export function SignTokenClient({ token }: { token: string }) {
             rows={3}
             maxLength={500}
             placeholder="ระบุเหตุผลที่ปฏิเสธ..."
-            className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+            className="w-full rounded-lg border border-air-deep p-3 text-sm"
             data-testid="decline-reason-input"
           />
           <div className="mt-4 flex justify-end gap-2">
@@ -727,7 +732,7 @@ export function SignTokenClient({ token }: { token: string }) {
             </DialogDescription>
           </DialogHeader>
           {abuseDone ? (
-            <p className="text-sm font-semibold text-teal-800">
+            <p className="text-sm font-semibold text-avion-deep">
               ได้รับรายงานของคุณแล้ว ขอบคุณที่ช่วยรักษาความปลอดภัย
             </p>
           ) : (
@@ -738,7 +743,7 @@ export function SignTokenClient({ token }: { token: string }) {
                 rows={3}
                 maxLength={1000}
                 placeholder="อธิบายลักษณะที่น่าสงสัย..."
-                className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+                className="w-full rounded-lg border border-air-deep p-3 text-sm"
               />
               <div className="mt-4 flex justify-end gap-2">
                 <Button

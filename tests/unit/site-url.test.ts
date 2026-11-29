@@ -16,10 +16,10 @@ describe("P0-2: production site URL resolution & zero-localhost SEO output", () 
     expect(
       resolveSiteUrl({
         NODE_ENV: "production",
-        NEXT_PUBLIC_SITE_URL: "https://sealdee.com/",
+        NEXT_PUBLIC_SITE_URL: "https://playdf.app/",
         VERCEL_PROJECT_PRODUCTION_URL: "pdf-signature-three.vercel.app",
       } as unknown as NodeJS.ProcessEnv)
-    ).toBe("https://sealdee.com");
+    ).toBe("https://playdf.app");
   });
 
   it("falls back to https://VERCEL_PROJECT_PRODUCTION_URL on Vercel", () => {
@@ -43,7 +43,7 @@ describe("P0-2: production site URL resolution & zero-localhost SEO output", () 
   });
 
   it("produces zero localhost URLs in /th, /en metadata, sitemap.xml, and robots.txt", () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://sealdee.com";
+    process.env.NEXT_PUBLIC_SITE_URL = "https://playdf.app";
 
     const enMeta = buildLocalizedMetadata({
       locale: "en",
@@ -63,8 +63,8 @@ describe("P0-2: production site URL resolution & zero-localhost SEO output", () 
     const serialized = JSON.stringify({ enMeta, thMeta, robotsOut, sitemapOut });
     expect(serialized).not.toContain("localhost");
     expect(serialized).not.toContain("127.0.0.1");
-    expect(enMeta.alternates?.canonical).toBe("https://sealdee.com/en");
-    expect(thMeta.alternates?.canonical).toBe("https://sealdee.com/th");
-    expect(robotsOut.sitemap).toBe("https://sealdee.com/sitemap.xml");
+    expect(enMeta.alternates?.canonical).toBe("https://playdf.app/en");
+    expect(thMeta.alternates?.canonical).toBe("https://playdf.app/th");
+    expect(robotsOut.sitemap).toBe("https://playdf.app/sitemap.xml");
   });
 });

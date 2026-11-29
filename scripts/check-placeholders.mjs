@@ -11,6 +11,12 @@ import path from "node:path";
 const ROOT = process.cwd();
 const MARKER_RE = /\[\[(?:LEGAL\s+)?REVIEW[^\]]*\]\]/gi;
 const BRAND_PLACEHOLDER_RE = /\[BRAND\]|\[DOMAIN\]/g;
+const LEGACY_BRAND_RE = /\bsealdee\b/gi;
+const LEGACY_BRAND_ALLOWLIST = new Set([
+  "src/lib/consent/storage.ts",
+  "src/components/ads/ConsentAndAdSenseScripts.tsx",
+  "src/config/site.ts",
+]);
 
 function walk(dir, exts, out = []) {
   if (!fs.existsSync(dir)) return out;
@@ -24,7 +30,7 @@ function walk(dir, exts, out = []) {
 
 let hardFailures = 0;
 
-// 1. Ensure literal [BRAND] / [DOMAIN] never appear in src/
+// 1. Ensure literal [BRAND] / [DOMAIN] / leftover Sealdee never appear in src/
 for (const file of walk(path.join(ROOT, "src"), [".ts", ".tsx"])) {
   const rel = path.relative(ROOT, file);
   const content = fs.readFileSync(file, "utf8");
@@ -33,9 +39,13 @@ for (const file of walk(path.join(ROOT, "src"), [".ts", ".tsx"])) {
     console.error(`ERROR: Unresolved placeholder ${hits.join(", ")} in ${rel}`);
     hardFailures++;
   }
+  if (!LEGACY_BRAND_ALLOWLIST.has(rel) && LEGACY_BRAND_RE.test(content)) {
+    console.error(`ERROR: Leftover "Sealdee" brand string in ${rel}`);
+    hardFailures++;
+  }
 }
 
-// 2. Scan built static HTML (if .next/server/app exists) for leaked [BRAND] or [[REVIEW]]
+// 2. Scan built static HTML (if .next/server/app exists) for leaked [BRAND], Sealdee, or [[REVIEW]]
 const nextHtmlFiles = walk(path.join(ROOT, ".next/server/app"), [".html"]);
 for (const file of nextHtmlFiles) {
   const rel = path.relative(ROOT, file);
@@ -47,6 +57,10 @@ for (const file of nextHtmlFiles) {
   }
   // Ignore RSC payload comments; inspect rendered text outside script tags
   const visibleHtml = html.replace(/<script[\s\S]*?<\/script>/gi, "");
+  if (LEGACY_BRAND_RE.test(visibleHtml)) {
+    console.error(`ERROR: Leftover "Sealdee" leaked in rendered public HTML: ${rel}`);
+    hardFailures++;
+  }
   const markerHits = visibleHtml.match(MARKER_RE);
   if (markerHits) {
     console.error(

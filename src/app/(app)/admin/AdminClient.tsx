@@ -103,7 +103,7 @@ export function AdminClient() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+        <Loader2 className="h-6 w-6 animate-spin text-avion" />
       </div>
     );
   }
@@ -112,10 +112,10 @@ export function AdminClient() {
     return (
       <main className="mx-auto max-w-md px-4 py-16 text-center">
         <ShieldAlert className="mx-auto h-10 w-10 text-red-600" />
-        <p className="mt-3 font-bold text-slate-900">{error}</p>
+        <p className="mt-3 font-bold text-ink">{error}</p>
         <Link
           href="/th"
-          className="mt-4 inline-block text-sm font-semibold text-teal-700 underline"
+          className="mt-4 inline-block text-sm font-semibold text-avion underline"
         >
           กลับหน้าแรก
         </Link>
@@ -126,45 +126,45 @@ export function AdminClient() {
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-ink">
           Admin Moderation Console
         </h1>
         <Link
           href="/admin/stats"
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-air-deep bg-white px-3 text-xs font-semibold text-ink hover:bg-envelope"
         >
-          <Database className="h-4 w-4 text-teal-700" />
+          <Database className="h-4 w-4 text-avion" />
           <span>DB Stats (/admin/stats)</span>
         </Link>
       </div>
 
       {/* Abuse Reports */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-bold text-slate-900">
+      <section className="rounded-2xl border border-air-deep bg-white p-6">
+        <h2 className="text-base font-bold text-ink">
           Abuse Reports ({data.reports.length})
         </h2>
         <div className="mt-3 space-y-3">
           {data.reports.length === 0 ? (
-            <p className="text-sm text-slate-500">No abuse reports.</p>
+            <p className="text-sm text-ink-soft">No abuse reports.</p>
           ) : (
             data.reports.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5"
+                className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-air-deep bg-envelope p-3.5"
               >
                 <div className="space-y-1 text-sm">
                   <div className="flex items-center gap-2">
                     <Badge
-                      variant={r.status === "open" ? "red" : "slate"}
+                      variant={r.status === "open" ? "red" : "ink"}
                     >
                       {r.status}
                     </Badge>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-ink">
                       Sender: {r.senderEmail || "unknown"}
                     </span>
                   </div>
-                  <p className="text-slate-700">{r.reason}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-ink-soft">{r.reason}</p>
+                  <p className="text-xs text-ink-soft">
                     Doc: {r.documentId || "-"} • Reporter:{" "}
                     {r.reporterEmail || "-"}
                   </p>
@@ -196,18 +196,18 @@ export function AdminClient() {
       </section>
 
       {/* Users & Suspension */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-bold text-slate-900">Users</h2>
+      <section className="rounded-2xl border border-air-deep bg-white p-6">
+        <h2 className="text-base font-bold text-ink">Users</h2>
         <div className="mt-3 space-y-2">
           {data.users.map((u) => (
             <div
               key={u.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-air-deep p-3 text-sm"
             >
               <div>
-                <p className="font-bold text-slate-900">
+                <p className="font-bold text-ink">
                   {u.email}{" "}
-                  <span className="text-xs font-normal text-slate-500">
+                  <span className="text-xs font-normal text-ink-soft">
                     (reports: {u.abuseCount})
                   </span>
                 </p>
@@ -230,8 +230,8 @@ export function AdminClient() {
       </section>
 
       {/* Blocked Domains */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-bold text-slate-900">
+      <section className="rounded-2xl border border-air-deep bg-white p-6">
+        <h2 className="text-base font-bold text-ink">
           Blocked Sender Email Domains
         </h2>
         <form onSubmit={(e) => void addDomain(e)} className="mt-3 flex gap-2">

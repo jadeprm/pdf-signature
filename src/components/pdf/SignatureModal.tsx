@@ -339,11 +339,11 @@ export function SignatureModal({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
                     inkColor === "#111827"
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-300 bg-white text-slate-700"
+                      ? "border-ink bg-ink text-envelope"
+                      : "border-air-deep bg-white text-ink-soft"
                   )}
                 >
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-900 ring-1 ring-white/50" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-ink ring-1 ring-white/50" />
                   {dict.sigModal.penBlack}
                 </button>
                 <button
@@ -353,7 +353,7 @@ export function SignatureModal({
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
                     inkColor === "#1d4ed8"
                       ? "border-blue-700 bg-blue-700 text-white"
-                      : "border-slate-300 bg-white text-slate-700"
+                      : "border-air-deep bg-white text-ink-soft"
                   )}
                 >
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-600 ring-1 ring-white/50" />
@@ -386,10 +386,10 @@ export function SignatureModal({
           )}
 
           <TabsContent value="draw">
-            <p className="mb-2 text-xs text-slate-500">
+            <p className="mb-2 text-xs text-ink-soft">
               {dict.sigModal.drawHint}
             </p>
-            <div className="overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70">
+            <div className="overflow-hidden rounded-xl border-2 border-dashed border-air-deep bg-envelope/70">
               <canvas
                 ref={canvasRef}
                 data-testid="sig-draw-canvas"
@@ -399,7 +399,7 @@ export function SignatureModal({
           </TabsContent>
 
           <TabsContent value="type">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-ink-soft">
               {dict.sigModal.typeLabel}
             </label>
             <Input
@@ -413,7 +413,7 @@ export function SignatureModal({
               data-testid="sig-type-input"
               maxLength={60}
             />
-            <p className="mt-3 mb-2 text-xs font-semibold text-slate-700">
+            <p className="mt-3 mb-2 text-xs font-semibold text-ink-soft">
               {dict.sigModal.fontLabel}
             </p>
             <div className="grid gap-2">
@@ -425,8 +425,8 @@ export function SignatureModal({
                   className={cn(
                     "flex items-center justify-between rounded-xl border px-4 py-3 text-start transition-colors cursor-pointer",
                     selectedFontId === f.id
-                      ? "border-teal-600 bg-teal-50/60 ring-1 ring-teal-600"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                      ? "border-avion bg-air/40/60 ring-1 ring-avion"
+                      : "border-air-deep bg-white hover:border-air-deep"
                   )}
                 >
                   <span
@@ -438,14 +438,14 @@ export function SignatureModal({
                         ? dict.sigModal.typePlaceholderInitials
                         : dict.sigModal.typePlaceholderSignature)}
                   </span>
-                  <span className="text-xs text-slate-500">{f.label}</span>
+                  <span className="text-xs text-ink-soft">{f.label}</span>
                 </button>
               ))}
             </div>
           </TabsContent>
 
           <TabsContent value="upload">
-            <p className="mb-3 text-xs text-slate-600">
+            <p className="mb-3 text-xs text-ink-soft">
               {dict.sigModal.uploadHint}
             </p>
             <input
@@ -470,14 +470,14 @@ export function SignatureModal({
             </Button>
 
             {uploadedSig && (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-[linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9),linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9)] bg-[length:16px_16px] bg-[position:0_0,8px_8px] p-4">
+              <div className="mt-3 rounded-xl border border-air-deep bg-[linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9),linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9)] bg-[length:16px_16px] bg-[position:0_0,8px_8px] p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={uploadedSig.dataUrl}
                   alt="Signature preview"
                   className="mx-auto max-h-28 object-contain"
                 />
-                <p className="mt-2 text-center text-xs font-medium text-teal-700">
+                <p className="mt-2 text-center text-xs font-medium text-avion">
                   {dict.sigModal.autoCleanNote}
                 </p>
               </div>
@@ -492,15 +492,15 @@ export function SignatureModal({
         )}
 
         {savedList.length > 0 && (
-          <div className="mt-4 border-t border-slate-200 pt-3">
-            <p className="mb-2 text-xs font-semibold text-slate-600">
+          <div className="mt-4 border-t border-air-deep pt-3">
+            <p className="mb-2 text-xs font-semibold text-ink-soft">
               {dict.editor.savedSignatures}
             </p>
             <div className="flex flex-wrap gap-2">
               {savedList.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="group relative flex items-center rounded-lg border border-slate-200 bg-slate-50 p-1.5"
+                  className="group relative flex items-center rounded-lg border border-air-deep bg-envelope p-1.5"
                 >
                   <button
                     type="button"
@@ -525,7 +525,7 @@ export function SignatureModal({
                     type="button"
                     aria-label={dict.common.delete}
                     onClick={() => void handleDeleteSaved(item.id)}
-                    className="ms-1 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                    className="ms-1 rounded p-1 text-ink-soft/70 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

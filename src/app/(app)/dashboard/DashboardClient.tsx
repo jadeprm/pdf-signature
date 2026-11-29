@@ -44,11 +44,11 @@ const STATUS_OPTIONS = [
 
 function statusChip(doc: DocListItem): {
   label: string;
-  variant: "default" | "teal" | "slate" | "amber" | "red";
+  variant: "default" | "avion" | "ink" | "amber" | "red";
 } {
   switch (doc.status) {
     case "draft":
-      return { label: "ฉบับร่าง", variant: "slate" };
+      return { label: "ฉบับร่าง", variant: "ink" };
     case "sent":
       return {
         label:
@@ -63,13 +63,13 @@ function statusChip(doc: DocListItem): {
         variant: "amber",
       };
     case "completed":
-      return { label: "เสร็จสมบูรณ์", variant: "teal" };
+      return { label: "เสร็จสมบูรณ์", variant: "avion" };
     case "declined":
       return { label: "ถูกปฏิเสธ", variant: "red" };
     case "expired":
-      return { label: "หมดอายุ", variant: "slate" };
+      return { label: "หมดอายุ", variant: "ink" };
     case "voided":
-      return { label: "ยกเลิก", variant: "slate" };
+      return { label: "ยกเลิก", variant: "ink" };
     default:
       return { label: doc.status, variant: "default" };
   }
@@ -147,22 +147,22 @@ export function DashboardClient() {
   if (unauth) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-ink">
           เข้าสู่ระบบเพื่อดูเอกสารของคุณ
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-ink-soft">
           ติดตามสถานะคำขอลายเซ็นและดาวน์โหลดเอกสารฉบับสมบูรณ์
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link
             href="/th/login"
-            className="inline-flex h-11 items-center rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white hover:bg-teal-800"
+            className="inline-flex h-11 items-center rounded-xl bg-ink px-6 text-sm font-semibold text-white hover:bg-avion"
           >
             เข้าสู่ระบบ
           </Link>
           <Link
             href="/th/sign-pdf"
-            className="inline-flex h-11 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800"
+            className="inline-flex h-11 items-center rounded-xl border border-air-deep bg-white px-5 text-sm font-semibold text-ink"
           >
             เซ็น PDF เอง (ไม่ต้องสมัคร)
           </Link>
@@ -172,14 +172,14 @@ export function DashboardClient() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-4 py-3.5">
+    <div className="min-h-screen bg-envelope">
+      <header className="border-b border-air-deep bg-white px-4 py-3.5">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <Link
             href="/th"
-            className="flex items-center gap-2 font-bold text-slate-900"
+            className="flex items-center gap-2 font-bold text-ink"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-white">
               <FileSignature className="h-4 w-4" />
             </span>
             <span>{SITE_CONFIG.brandName}</span>
@@ -187,14 +187,14 @@ export function DashboardClient() {
 
           <div className="flex flex-wrap items-center gap-2">
             {quota && (
-              <Badge variant="teal">
+              <Badge variant="avion">
                 สิทธิ์ส่งคงเหลือ: {quota.dailyRemaining}/{quota.dailyLimit} วันนี้ •{" "}
                 {quota.monthlyRemaining}/{quota.monthlyLimit} เดือนนี้
               </Badge>
             )}
             <Link
               href="/dashboard/settings"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-air-deep bg-white px-3 text-xs font-semibold text-ink-soft hover:bg-envelope"
             >
               <Settings className="h-3.5 w-3.5" />
               <span>ตั้งค่า</span>
@@ -202,7 +202,7 @@ export function DashboardClient() {
             <Link
               href="/dashboard/new"
               data-testid="new-request-link"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-xs font-semibold text-white hover:bg-avion sm:text-sm"
             >
               <Plus className="h-4 w-4" />
               <span>ส่งขอลายเซ็นใหม่</span>
@@ -214,16 +214,16 @@ export function DashboardClient() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">เอกสารของฉัน</h1>
+            <h1 className="text-2xl font-bold text-ink">เอกสารของฉัน</h1>
             {userEmail && (
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-ink-soft">
                 บัญชีผู้ส่ง: {userEmail}
               </p>
             )}
           </div>
 
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-2.5 start-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-2.5 start-3 h-4 w-4 text-ink-soft/70" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -243,8 +243,8 @@ export function DashboardClient() {
               className={cn(
                 "rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
                 statusFilter === opt.key
-                  ? "border-teal-700 bg-teal-700 text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-avion bg-ink text-white"
+                  : "border-air-deep bg-white text-ink-soft hover:bg-envelope"
               )}
             >
               {opt.label}
@@ -254,7 +254,7 @@ export function DashboardClient() {
 
         {loading ? (
           <div className="mt-16 flex justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+            <Loader2 className="h-6 w-6 animate-spin text-avion" />
           </div>
         ) : error ? (
           <div
@@ -281,19 +281,19 @@ export function DashboardClient() {
         ) : docs.length === 0 ? (
           <div
             data-testid="dashboard-empty-state"
-            className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
+            className="mt-10 rounded-2xl border border-dashed border-air-deep bg-white p-10 text-center"
           >
-            <FileText className="mx-auto h-10 w-10 text-slate-400" />
-            <p className="mt-3 text-base font-bold text-slate-900">
+            <FileText className="mx-auto h-10 w-10 text-ink-soft/70" />
+            <p className="mt-3 text-base font-bold text-ink">
               ยังไม่มีคำขอลายเซ็นในหมวดนี้
             </p>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-ink-soft">
               เริ่มอัปโหลดไฟล์ PDF เพื่อส่งให้ผู้อื่นลงนามหรืออนุมัติได้ฟรี
             </p>
             <div className="mt-5">
               <Link
                 href="/dashboard/new"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-ink px-5 text-sm font-semibold text-white hover:bg-avion"
               >
                 <Plus className="h-4 w-4" />
                 <span>สร้างคำขอแรก</span>
@@ -309,13 +309,13 @@ export function DashboardClient() {
                   key={doc.id}
                   href={`/dashboard/${doc.id}`}
                   data-testid="dashboard-doc-card"
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition-colors hover:border-teal-500"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-air-deep bg-white p-4 shadow-2xs transition-colors hover:border-avion"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-900">
+                    <p className="truncate font-bold text-ink">
                       {doc.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-ink-soft">
                       {doc.pageCount} หน้า • สร้างเมื่อ{" "}
                       {formatThaiDate(doc.createdAt)} • หมดอายุ{" "}
                       {formatThaiDate(doc.expiresAt)}

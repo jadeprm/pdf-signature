@@ -6,15 +6,18 @@ import { ShieldCheck, SlidersHorizontal, X } from "lucide-react";
 import type { Locale } from "@/config/site";
 import { Button } from "@/components/ui/button";
 
-export const CONSENT_STORAGE_KEY = "sealdee_consent_v2";
-export const LEGACY_CONSENT_KEY = "pdpa_ad_consent";
-export const OPEN_COOKIE_SETTINGS_EVENT = "sealdee:open-cookie-settings";
+import {
+  CONSENT_STORAGE_KEY,
+  CONSENT_UPDATED_EVENT,
+  OPEN_COOKIE_SETTINGS_EVENT,
+  parseStoredConsent,
+  readAndMigrateConsentRaw,
+  writeStoredConsent,
+  type StoredConsent,
+} from "@/lib/consent/storage";
 
-export interface StoredConsent {
-  mode: "all" | "necessary" | "custom";
-  personalizedAds: boolean;
-  updatedAt: string;
-}
+export { CONSENT_STORAGE_KEY, OPEN_COOKIE_SETTINGS_EVENT, CONSENT_UPDATED_EVENT };
+export type { StoredConsent };
 
 declare global {
   interface Window {
@@ -51,43 +54,7 @@ export function buildConsentUpdatePayload(
 }
 
 function readStoredConsentRaw(): string {
-  try {
-    return (
-      localStorage.getItem(CONSENT_STORAGE_KEY) ||
-      localStorage.getItem(LEGACY_CONSENT_KEY) ||
-      ""
-    );
-  } catch {
-    return "restricted";
-  }
-}
-
-function parseStoredConsent(raw: string): StoredConsent | null {
-  if (!raw || raw === "ssr" || raw === "restricted") return null;
-  if (raw === "accepted") {
-    return { mode: "all", personalizedAds: true, updatedAt: "" };
-  }
-  if (raw === "refused" || raw === "necessary") {
-    return { mode: "necessary", personalizedAds: false, updatedAt: "" };
-  }
-  try {
-    const parsed = JSON.parse(raw) as Partial<StoredConsent>;
-    if (
-      parsed &&
-      (parsed.mode === "all" ||
-        parsed.mode === "necessary" ||
-        parsed.mode === "custom")
-    ) {
-      return {
-        mode: parsed.mode,
-        personalizedAds: Boolean(parsed.personalizedAds),
-        updatedAt: String(parsed.updatedAt || ""),
-      };
-    }
-  } catch {
-    // ignore malformed value
-  }
-  return null;
+  return readAndMigrateConsentRaw();
 }
 
 const emptySubscribe = () => () => {};
@@ -116,6 +83,11 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
   );
 
   React.useEffect(() => {
+    // Run one-time legacy key migration (`sealdee_consent_v2` -> `playdf_consent_v2`) on mount
+    readAndMigrateConsentRaw();
+  }, []);
+
+  React.useEffect(() => {
     const onOpen = () => {
       const existing = parseStoredConsent(readStoredConsentRaw());
       setPersonalizedToggle(
@@ -135,18 +107,17 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
         personalizedAds: effectivePersonalized,
         updatedAt: new Date().toISOString(),
       };
+      writeStoredConsent(record);
       try {
-        localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
-        localStorage.setItem(
-          LEGACY_CONSENT_KEY,
-          effectivePersonalized ? "accepted" : "refused"
-        );
         document.cookie = `${CONSENT_STORAGE_KEY}=${encodeURIComponent(
           mode
         )}; path=/; max-age=31536000; SameSite=Lax`;
       } catch {
         // ignore restricted storage
       }
+      window.dispatchEvent(
+        new CustomEvent(CONSENT_UPDATED_EVENT, { detail: record })
+      );
 
       const payload = buildConsentUpdatePayload(record, gpcActive);
       window.adsbygoogle = window.adsbygoogle || [];
@@ -263,7 +234,7 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="cookie-settings-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs"
           onClick={() => setSettingsOpen(false)}
         >
           <div
@@ -307,7 +278,7 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
                 </div>
               )}
 
-              <div className="flex items-start justify-between gap-4 rounded-xl border border-air-deep bg-slate-50 p-3.5">
+              <div className="flex items-start justify-between gap-4 rounded-xl border border-air-deep bg-envelope p-3.5">
                 <div>
                   <p className="font-bold text-ink">
                     {isTh
@@ -320,7 +291,7 @@ export function PdpaCookieBanner({ locale }: { locale: Locale }) {
                       : "Required for security, sign-in sessions, language choice, and saving this preference."}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-bold text-avion">
+                <span className="shrink-0 rounded-full bg-air/70 px-2.5 py-1 text-[11px] font-bold text-avion">
                   {isTh ? "เปิดตลอด" : "Always on"}
                 </span>
               </div>

@@ -63,7 +63,7 @@ export function renderAuditTrailPdf(input: AuditPageInput): Promise<Uint8Array> 
     doc
       .font("th-bold")
       .fontSize(20)
-      .fillColor("#0f766e")
+      .fillColor("#1d3f8f")
       .text("ประวัติการลงนาม (Audit Trail)");
     doc
       .font("th")

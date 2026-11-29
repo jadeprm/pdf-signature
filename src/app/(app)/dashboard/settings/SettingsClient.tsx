@@ -33,19 +33,19 @@ export function SettingsClient() {
     <main className="mx-auto max-w-2xl px-4 py-10">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>กลับแดชบอร์ด</span>
       </Link>
 
-      <h1 className="mt-4 text-2xl font-bold text-slate-900">
+      <h1 className="mt-4 text-2xl font-bold text-ink">
         ตั้งค่าบัญชีและความเป็นส่วนตัว (PDPA)
       </h1>
 
       {deleted ? (
-        <div className="mt-6 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-teal-900">
-          <CheckCircle2 className="h-8 w-8 text-teal-700" />
+        <div className="mt-6 rounded-2xl border border-air-deep bg-air/40 p-6 text-ink">
+          <CheckCircle2 className="h-8 w-8 text-avion" />
           <p className="mt-2 font-bold">
             ลบบัญชีและข้อมูลทั้งหมดออกจากระบบเรียบร้อยแล้ว
           </p>
@@ -64,7 +64,7 @@ export function SettingsClient() {
               <h2 className="text-base font-bold text-red-800">
                 ลบบัญชีและข้อมูลทั้งหมด
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-ink-soft">
                 ใช้สิทธิของเจ้าของข้อมูลส่วนบุคคล (PDPA) เพื่อลบไฟล์ PDF ต้นฉบับ
                 ไฟล์ที่ลงนามแล้ว ลายเซ็น เอกสาร และบัญชีผู้ใช้ทั้งหมดอย่างถาวร
               </p>

@@ -181,13 +181,13 @@ export function PdfDropzone({
         className={cn(
           "relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-white px-6 py-10 text-center transition-all sm:py-14",
           dragging
-            ? "border-teal-600 bg-teal-50/60"
-            : "border-slate-300 hover:border-teal-500 hover:bg-slate-50/50"
+            ? "border-avion bg-air/40/60"
+            : "border-air-deep hover:border-avion hover:bg-envelope/50"
         )}
       >
         <input {...inputProps} />
 
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-air/40 text-avion">
           {busy ? (
             <Loader2 className="h-7 w-7 animate-spin" />
           ) : (
@@ -195,10 +195,10 @@ export function PdfDropzone({
           )}
         </div>
 
-        <p className="text-lg font-bold text-slate-900">
+        <p className="text-lg font-bold text-ink">
           {busy ? copy.openingEditor : copy.dropTitle}
         </p>
-        <p className="mt-1 text-sm text-slate-600">{copy.dropSubtitle}</p>
+        <p className="mt-1 text-sm text-ink-soft">{copy.dropSubtitle}</p>
 
         <div className="mt-5">
           <Button
@@ -214,9 +214,9 @@ export function PdfDropzone({
           </Button>
         </div>
 
-        <p className="mt-4 text-xs text-slate-500">{copy.dropLimits}</p>
+        <p className="mt-4 text-xs text-ink-soft">{copy.dropLimits}</p>
 
-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1.5 text-xs font-semibold text-teal-800">
+        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-air-deep bg-air/40 px-3.5 py-1.5 text-xs font-semibold text-avion-deep">
           <ShieldCheck className="h-4 w-4 shrink-0" />
           <span>{copy.localOnlyBadge}</span>
         </div>

@@ -42,15 +42,15 @@ export default async function PrivacyPage({
   return (
     <>
       <DraftBanner isDraft={IS_PRIVACY_DRAFT} />
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-slate-700">
-        <h1 className="text-3xl font-bold text-slate-900">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-ink-soft">
+        <h1 className="text-3xl font-bold text-ink">
           {isTh ? "นโยบายความเป็นส่วนตัว (PDPA & GDPR)" : "Privacy Policy (PDPA & GDPR)"}
         </h1>
         <ReviewMarker
           text={`[[REVIEW: ระบุชื่อผู้ควบคุมข้อมูลส่วนบุคคล (Data Controller), ที่อยู่, และอีเมล DPO สำหรับ ${SITE_CONFIG.brandName} (${SITE_CONFIG.domain})]]`}
         />
 
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-lg font-bold text-ink">
           1. {isTh ? "การใช้ไฟล์เอกสารของคุณ" : "How We Handle Uploaded Files"}
         </h2>
         <p>
@@ -59,7 +59,7 @@ export default async function PrivacyPage({
             : "In self-sign mode, your PDF and signature never leave your device. In email signature-request mode, we never use uploaded files for anything except delivering the signing and approval service."}
         </p>
 
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-lg font-bold text-ink">
           2. {isTh ? "ระยะเวลาการจัดเก็บและการลบอัตโนมัติ" : "Retention & Automatic Deletion"}
         </h2>
         <p>
@@ -68,7 +68,7 @@ export default async function PrivacyPage({
             : "Completed and declined PDFs are automatically deleted after 30 days; drafts and expired documents after 7 days (with a 3-day advance email notice). Compact audit metadata (no files) is retained for 1 year. You can permanently delete your account and all files at any time from Settings."}
         </p>
 
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-lg font-bold text-ink">
           3. {isTh ? "โฆษณา Google AdSense และคุกกี้" : "Google AdSense & Cookies"}
         </h2>
         <p>
@@ -79,14 +79,14 @@ export default async function PrivacyPage({
             href="https://policies.google.com/technologies/partner-sites"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-teal-700 underline"
+            className="font-semibold text-avion underline"
           >
             https://policies.google.com/technologies/partner-sites
           </a>
           .
         </p>
 
-        <h2 className="text-lg font-bold text-slate-900">
+        <h2 className="text-lg font-bold text-ink">
           4. {isTh ? "สิทธิของเจ้าของข้อมูลส่วนบุคคล" : "Your Data Rights"}
         </h2>
         <p>

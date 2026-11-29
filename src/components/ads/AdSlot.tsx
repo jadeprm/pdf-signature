@@ -89,17 +89,17 @@ export function AdSlot({
       aria-label="Advertisement"
       data-testid="ad-slot"
       className={cn(
-        "my-[150px] mx-auto w-full max-w-4xl rounded-xl border border-slate-200 bg-slate-100/90 p-3 text-center",
+        "my-[150px] mx-auto w-full max-w-4xl rounded-[8px] border border-air-deep bg-air/35 p-3 text-center",
         className
       )}
     >
-      <p className="mb-2 text-[11px] font-semibold tracking-wide text-slate-500">
+      <p className="mb-2 text-[11px] font-semibold tracking-wide text-ink-soft">
         โฆษณา / Advertisement
       </p>
 
       <div
         className={cn(
-          "flex w-full items-center justify-center overflow-hidden rounded-lg bg-slate-200/70",
+          "flex w-full items-center justify-center overflow-hidden rounded-[6px] bg-air/50",
           minHeightClass
         )}
       >
@@ -116,7 +116,7 @@ export function AdSlot({
             data-full-width-responsive="true"
           />
         ) : (
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-ink-soft">
             Ad placeholder ({format})
           </span>
         )}

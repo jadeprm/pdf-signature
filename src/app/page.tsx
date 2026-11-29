@@ -16,9 +16,11 @@ export default async function RootPage() {
     redirect(`/${SITE_CONFIG.defaultLocale}`);
   }
 
-  // Saved locale cookie takes precedence
+  // Saved locale cookie takes precedence (with legacy cookie fallback)
   const cookieStore = await cookies();
-  const saved = cookieStore.get(SITE_CONFIG.localeCookieName)?.value;
+  const saved =
+    cookieStore.get(SITE_CONFIG.localeCookieName)?.value ||
+    cookieStore.get(SITE_CONFIG.legacyLocaleCookieName)?.value;
   if (isEnabledLocale(saved)) {
     redirect(`/${saved}`);
   }
