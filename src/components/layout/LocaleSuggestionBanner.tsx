@@ -97,11 +97,11 @@ export function LocaleSuggestionBanner({ locale }: { locale: Locale }) {
       role="region"
       aria-label="Language suggestion"
       data-testid="locale-suggestion-banner"
-      className="border-b border-teal-200 bg-teal-50 px-4 py-2 text-xs text-teal-950"
+      className="border-b border-air-deep bg-envelope px-4 py-2 text-xs text-ink"
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 font-medium">
-          <Globe className="h-4 w-4 shrink-0 text-teal-700" />
+          <Globe className="h-4 w-4 shrink-0 text-avion" />
           <span>{targetCopy.suggest}</span>
         </div>
         <div className="flex items-center gap-2">
@@ -109,7 +109,7 @@ export function LocaleSuggestionBanner({ locale }: { locale: Locale }) {
             type="button"
             onClick={handleSwitch}
             data-testid="locale-banner-switch"
-            className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 cursor-pointer"
+            className="rounded-md bg-ink px-3 py-1.5 text-xs font-semibold text-envelope hover:bg-avion cursor-pointer"
           >
             {targetCopy.switchBtn}
           </button>
@@ -117,7 +117,7 @@ export function LocaleSuggestionBanner({ locale }: { locale: Locale }) {
             type="button"
             onClick={handleStay}
             data-testid="locale-banner-stay"
-            className="inline-flex items-center gap-1 rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border border-air-deep bg-envelope px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-avion cursor-pointer"
           >
             <span>{currentCopy.stayBtn}</span>
             <X className="h-3.5 w-3.5" />

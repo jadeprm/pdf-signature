@@ -13,6 +13,17 @@
   --danger: #dc2626;
   --danger-foreground: #ffffff;
   --ring: #0d9488;
+
+  /* playdf airmail world */
+  --air: #dde7f3; /* onionskin airmail paper: page ground */
+  --air-deep: #c6d6ea; /* folds, rules on air */
+  --envelope: #f7f9fc; /* envelope face */
+  --ink: #14213d; /* postmark ink: text */
+  --ink-soft: #3a4a68; /* secondary text on envelope / air */
+  --stamp-red: #c8102e; /* Par Avion red, stamp */
+  --stamp-red-deep: #a00d25;
+  --avion-blue: #1d3f8f; /* Par Avion blue */
+  --avion-blue-deep: #142f6d;
 }
 
 @theme inline {
@@ -24,6 +35,17 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-air: var(--air);
+  --color-air-deep: var(--air-deep);
+  --color-envelope: var(--envelope);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-stamp: var(--stamp-red);
+  --color-stamp-deep: var(--stamp-red-deep);
+  --color-avion: var(--avion-blue);
+  --color-avion-deep: var(--avion-blue-deep);
+  --font-display: "Bricolage Grotesque", "Anuphan", system-ui, sans-serif;
+  --font-body: "Anuphan", system-ui, sans-serif;
   --font-sans: var(--font-sarabun), "Sarabun", system-ui, sans-serif;
   --font-charm: var(--font-charm), "Charm", cursive;
   --font-mali: var(--font-mali), "Mali", cursive;
@@ -53,4 +75,77 @@ body {
 
 .font-sig-dancing {
   font-family: var(--font-dancing), "Dancing Script", cursive;
+}
+
+/* ---------------------------------------------------------------
+ * Airmail world (marketing surfaces). Scoped so the editor, signing
+ * pages and dashboard keep their working palette until they are
+ * rebranded on purpose.
+ * ------------------------------------------------------------- */
+.world-airmail {
+  background-color: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-body);
+  caret-color: var(--stamp-red);
+  scrollbar-color: var(--avion-blue) var(--air-deep);
+  text-underline-offset: 0.22em;
+}
+
+.world-airmail ::selection {
+  background: var(--stamp-red);
+  color: var(--envelope);
+}
+
+.world-airmail *:focus-visible {
+  outline: 2px solid var(--avion-blue);
+  outline-offset: 3px;
+}
+
+/* Par Avion chevrons: red, paper, blue, paper. */
+.par-avion {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--stamp-red) 0 14px,
+    var(--envelope) 14px 22px,
+    var(--avion-blue) 22px 36px,
+    var(--envelope) 36px 44px
+  );
+}
+
+/* Envelope window: the drop target. Dashed until a file hovers. */
+.envelope-window {
+  background: rgb(221 231 243 / 0.35);
+  border: 1.5px dashed rgb(29 63 143 / 0.45);
+  border-radius: 8px;
+  transition:
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.envelope-window[data-dragging="true"] {
+  border-style: solid;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--envelope), var(--envelope)) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        var(--stamp-red) 0 10px,
+        var(--envelope) 10px 15px,
+        var(--avion-blue) 15px 25px,
+        var(--envelope) 25px 30px
+      )
+      border-box;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Thai has no case and its marks stack above the x-height: open the
+ * display leading and drop Latin tracking for it. */
+.world-airmail:lang(th) :is(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.22;
+}
+.world-airmail:lang(th) .uppercase {
+  letter-spacing: 0.02em;
 }

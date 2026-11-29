@@ -23,7 +23,7 @@ export type AnyLocaleCode = Locale | (typeof PLANNED_LOCALES)[number];
 
 /**
  * Single source of truth for Brand & Domain constants.
- * Working defaults: "Sealdee" / "sealdee.com" — override via env vars without code changes.
+ * Working defaults: "playdf" / "playdf.app" — override via env vars without code changes.
  */
 function sanitizeBrandValue(raw: string | undefined, fallback: string): string {
   const val = raw?.trim();
@@ -33,12 +33,12 @@ function sanitizeBrandValue(raw: string | undefined, fallback: string): string {
 
 export const BRAND_NAME = sanitizeBrandValue(
   process.env.NEXT_PUBLIC_BRAND_NAME,
-  "Sealdee"
+  "playdf"
 );
 
 export const BRAND_DOMAIN = sanitizeBrandValue(
   process.env.NEXT_PUBLIC_SITE_DOMAIN,
-  "sealdee.com"
+  "playdf.app"
 );
 
 function normalizeOriginUrl(raw: string): string {

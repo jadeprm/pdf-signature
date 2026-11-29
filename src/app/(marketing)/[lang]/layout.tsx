@@ -1,4 +1,11 @@
 import { notFound } from "next/navigation";
+import "@fontsource/bricolage-grotesque/600.css";
+import "@fontsource/bricolage-grotesque/700.css";
+import "@fontsource/bricolage-grotesque/800.css";
+import "@fontsource/anuphan/400.css";
+import "@fontsource/anuphan/500.css";
+import "@fontsource/anuphan/600.css";
+import "@fontsource/anuphan/700.css";
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { getLocaleMeta, isLocale } from "@/lib/i18n";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -25,7 +32,7 @@ export default async function MarketingLocaleLayout({
 
   return (
     <div
-      className="flex min-h-screen flex-col"
+      className="world-airmail flex min-h-screen flex-col"
       lang={locale}
       dir={meta.dir}
     >

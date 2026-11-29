@@ -8,7 +8,7 @@ import { savePendingPdf } from "@/lib/storage/idb";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const DROPZONE_COPY: Record<
+export const DROPZONE_COPY: Record<
   Locale,
   {
     dropTitle: string;
@@ -62,12 +62,20 @@ interface PdfDropzoneProps {
   className?: string;
 }
 
-export function PdfDropzone({
+/**
+ * Shared file-intake logic for every PDF drop target: validation, the
+ * IndexedDB hand-off, and the full-page navigation to /editor (so no
+ * marketing or ad script survives into the signing workspace).
+ */
+export function usePdfHandoff({
   locale,
   mode,
   onPdfLoaded,
-  className,
-}: PdfDropzoneProps) {
+}: {
+  locale: Locale;
+  mode: "handoff" | "inline";
+  onPdfLoaded?: (name: string, bytes: Uint8Array) => void;
+}) {
   const copy = DROPZONE_COPY[locale] ?? DROPZONE_COPY.en;
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
@@ -118,24 +126,58 @@ export function PdfDropzone({
     [copy.errors, locale, mode, onPdfLoaded]
   );
 
-  const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    void handleFile(file);
+  const dropHandlers = {
+    onDragOver: (e: React.DragEvent<HTMLElement>) => {
+      e.preventDefault();
+      setDragging(true);
+    },
+    onDragLeave: () => setDragging(false),
+    onDrop: (e: React.DragEvent<HTMLElement>) => {
+      e.preventDefault();
+      setDragging(false);
+      void handleFile(e.dataTransfer.files?.[0]);
+    },
   };
+
+  const inputProps = {
+    ref: inputRef,
+    type: "file" as const,
+    accept: "application/pdf,.pdf",
+    className: "sr-only",
+    "data-testid": "pdf-file-input",
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      void handleFile(file);
+    },
+  };
+
+  return {
+    copy,
+    dragging,
+    busy,
+    error,
+    dropHandlers,
+    inputProps,
+    openPicker: () => inputRef.current?.click(),
+  };
+}
+
+export function PdfDropzone({
+  locale,
+  mode,
+  onPdfLoaded,
+  className,
+}: PdfDropzoneProps) {
+  const { copy, dragging, busy, error, dropHandlers, inputProps, openPicker } =
+    usePdfHandoff({ locale, mode, onPdfLoaded });
 
   return (
     <div className={cn("w-full", className)}>
       <div
         role="region"
         aria-label={copy.dropTitle}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
+        {...dropHandlers}
         className={cn(
           "relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-white px-6 py-10 text-center transition-all sm:py-14",
           dragging
@@ -143,18 +185,7 @@ export function PdfDropzone({
             : "border-slate-300 hover:border-teal-500 hover:bg-slate-50/50"
         )}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept="application/pdf,.pdf"
-          className="sr-only"
-          data-testid="pdf-file-input"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            void handleFile(file);
-          }}
-        />
+        <input {...inputProps} />
 
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
           {busy ? (
@@ -175,7 +206,7 @@ export function PdfDropzone({
             size="lg"
             className="min-h-12"
             disabled={busy}
-            onClick={() => inputRef.current?.click()}
+            onClick={openPicker}
             data-testid="choose-pdf-btn"
           >
             <Upload className="h-4 w-4" />

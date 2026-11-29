@@ -2,7 +2,7 @@ import type { Dictionary } from "./types";
 
 export const en: Dictionary = {
   common: {
-    appTagline: "Free e-signatures, seals & PDF approvals — built for real-world Asian paperwork and everyone",
+    appTagline: "Free online PDF signing and approvals. Your file stays on your device when you sign it yourself.",
     switchLang: "ไทย",
     switchLangAria: "Switch language to Thai",
     loading: "Loading...",
@@ -54,9 +54,9 @@ export const en: Dictionary = {
     doNotSell: "Do Not Sell or Share My Personal Information",
   },
   home: {
-    heroTitle: "Free PDF e-signatures & seals built for real-world Asian paperwork — and everyone",
+    heroTitle: "Sign PDF documents and collect signatures online.",
     heroSubtitle:
-      "Sign PDFs, add company chops, hanko, or rubber stamps right in your browser without uploading a byte — or request multi-party signatures by email with a UTC + local-time audit trail.",
+      "Sign on your own device without uploading the file, or send a document to up to 10 people for signatures and approvals and receive the completed PDF with an audit trail.",
     ctaSelfSign: "Sign PDF now (No account)",
     ctaRequest: "Request signatures by email",
     toolSelfSignTitle: "Self-Sign PDF",
