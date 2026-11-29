@@ -647,62 +647,91 @@ export async function submitRecipientAction(options: {
   }
 
   if (allCompleted) {
-    const [allFields, allRecs] = await Promise.all([
-      db
-        .select()
-        .from(fields)
-        .where(eq(fields.documentId, docInitial.id)),
-      db
-        .select()
-        .from(recipients)
-        .where(eq(recipients.documentId, docInitial.id))
-        .orderBy(asc(recipients.signingOrder)),
-    ]);
+    let finalBytes: Uint8Array;
+    let finalSha256: string;
+    let finalKey: string;
+    let allRecs: Array<typeof recipients.$inferSelect>;
 
-    const { finalBytes, finalSha256 } = await flattenAndAppendAuditServer({
-      documentId: docInitial.id,
-      title: docInitial.title,
-      ownerEmail,
-      originalKey: docInitial.originalKey,
-      originalSha256: docInitial.originalSha256,
-      fields: allFields,
-      recipients: allRecs.map((r) => ({
-        name: r.name,
-        email: r.email,
-        role: r.role,
-        status: r.status,
-        actedAt: r.actedAt,
-        ip: r.ip,
-        userAgent: r.userAgent,
-        declineReason: r.declineReason,
-      })),
-      completedAt: now,
-    });
+    try {
+      const [allFields, loadedRecs] = await Promise.all([
+        db
+          .select()
+          .from(fields)
+          .where(eq(fields.documentId, docInitial.id)),
+        db
+          .select()
+          .from(recipients)
+          .where(eq(recipients.documentId, docInitial.id))
+          .orderBy(asc(recipients.signingOrder)),
+      ]);
+      allRecs = loadedRecs;
 
-    const finalKey = makeObjectKey("finals", docInitial.id, "pdf");
-    await putObjectBytes(finalKey, finalBytes, "application/pdf");
-
-    await db
-      .update(documents)
-      .set({
-        status: "completed",
-        finalKey,
-        finalSizeBytes: finalBytes.byteLength,
-        finalSha256,
+      const flattened = await flattenAndAppendAuditServer({
+        documentId: docInitial.id,
+        title: docInitial.title,
+        ownerEmail,
+        originalKey: docInitial.originalKey,
+        originalSha256: docInitial.originalSha256,
+        fields: allFields,
+        recipients: allRecs.map((r) => ({
+          name: r.name,
+          email: r.email,
+          role: r.role,
+          status: r.status,
+          actedAt: r.actedAt,
+          ip: r.ip,
+          userAgent: r.userAgent,
+          declineReason: r.declineReason,
+        })),
         completedAt: now,
-        updatedAt: now,
-      })
-      .where(eq(documents.id, docInitial.id));
+      });
+      finalBytes = flattened.finalBytes;
+      finalSha256 = flattened.finalSha256;
 
-    await db.insert(auditEvents).values({
-      id: makeId("aud"),
-      documentId: docInitial.id,
-      eventType: "completed",
-      actorEmail: ownerEmail,
-      ip: options.ip,
-      userAgent: truncateUserAgent(options.userAgent),
-      meta: compactAuditMeta({ finalSha256 }),
-    });
+      finalKey = makeObjectKey("finals", docInitial.id, "pdf");
+      await putObjectBytes(finalKey, finalBytes, "application/pdf");
+
+      await db
+        .update(documents)
+        .set({
+          status: "completed",
+          finalKey,
+          finalSizeBytes: finalBytes.byteLength,
+          finalSha256,
+          completedAt: now,
+          updatedAt: now,
+        })
+        .where(eq(documents.id, docInitial.id));
+
+      await db.insert(auditEvents).values({
+        id: makeId("aud"),
+        documentId: docInitial.id,
+        eventType: "completed",
+        actorEmail: ownerEmail,
+        ip: options.ip,
+        userAgent: truncateUserAgent(options.userAgent),
+        meta: compactAuditMeta({ finalSha256 }),
+      });
+    } catch (err) {
+      // Restore recipient token so the signer can safely retry instead of hitting TOKEN_INVALID_OR_USED
+      await db
+        .update(recipients)
+        .set({
+          status: "sent",
+          actedAt: null,
+          tokenHash,
+        })
+        .where(eq(recipients.id, recInitial.id));
+      console.error(
+        "[sign/submit] finalize failed:",
+        err instanceof Error ? err.message : err
+      );
+      return {
+        ok: false as const,
+        error: "FINALIZE_FAILED",
+        status: 503,
+      };
+    }
 
     const download = await createPresignedDownloadUrl({
       key: finalKey,

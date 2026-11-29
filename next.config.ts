@@ -26,6 +26,10 @@ const GLOBAL_SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/sign/**": ["./node_modules/pdfkit/js/standard-fonts/**/*"],
+  },
   async headers() {
     return [
       {
