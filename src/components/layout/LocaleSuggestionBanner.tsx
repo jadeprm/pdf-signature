@@ -34,6 +34,26 @@ const BANNER_COPY: Partial<
     switchBtn: "اردو میں تبدیل کریں",
     stayBtn: "اردو میں رہیں",
   },
+  "zh-Hans": {
+    suggest: "想使用简体中文吗？切换以查看本地日期格式与指南。",
+    switchBtn: "切换至简体中文",
+    stayBtn: "保持简体中文",
+  },
+  "zh-Hant": {
+    suggest: "想使用繁體中文嗎？切換以使用民國年日期與操作指南。",
+    switchBtn: "切換至繁體中文",
+    stayBtn: "保持繁體中文",
+  },
+  ja: {
+    suggest: "日本語で表示しますか？和暦（令和）や日本語ガイドが利用できます。",
+    switchBtn: "日本語に切り替え",
+    stayBtn: "日本語のまま",
+  },
+  ko: {
+    suggest: "한국어로 이용하시겠습니까? 한국 날짜 형식과 가이드를 확인할 수 있습니다.",
+    switchBtn: "한국어로 전환",
+    stayBtn: "한국어 유지",
+  },
 };
 
 function readLocaleCookie(): string | null {

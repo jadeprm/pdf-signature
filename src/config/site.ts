@@ -27,6 +27,10 @@ export const DICTIONARY_LOCALES = [
   "hi",
   "bn",
   "ur",
+  "zh-Hans",
+  "zh-Hant",
+  "ja",
+  "ko",
 ] as const satisfies readonly Locale[];
 export type DictionaryLocale = (typeof DICTIONARY_LOCALES)[number];
 
