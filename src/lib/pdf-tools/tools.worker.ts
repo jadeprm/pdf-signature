@@ -9,6 +9,12 @@ import {
   type OrganizeItem,
 } from "./page-ops";
 import { imagesToPdf, type ImagesToPdfOptions } from "./images-to-pdf";
+import { applyImageWatermark, type WatermarkOptions, type WatermarkStamp } from "./watermark";
+import {
+  applyPageNumberStamps,
+  type PageNumberOptions,
+  type PageNumberStamp,
+} from "./page-numbers";
 
 /**
  * Runs heavy PDF work off the main thread. Receives file bytes by transfer
@@ -20,7 +26,14 @@ export type ToolJob =
   | { op: "split"; input: Uint8Array; groups: number[][] }
   | { op: "rotate"; input: Uint8Array; delta: number; pages?: number[] }
   | { op: "organize"; input: Uint8Array; items: OrganizeItem[] }
-  | { op: "imagesToPdf"; inputs: Uint8Array[]; options: ImagesToPdfOptions };
+  | { op: "imagesToPdf"; inputs: Uint8Array[]; options: ImagesToPdfOptions }
+  | { op: "watermark"; input: Uint8Array; stamp: WatermarkStamp; options: WatermarkOptions }
+  | {
+      op: "pageNumbers";
+      input: Uint8Array;
+      stamps: PageNumberStamp[];
+      options: Pick<PageNumberOptions, "position" | "marginPt">;
+    };
 
 export type WorkerOut =
   | { type: "progress"; id: number; done: number; total: number }
@@ -69,6 +82,12 @@ ctx.onmessage = async (ev: MessageEvent<{ id: number; job: ToolJob }>) => {
             job.options
           ),
         ];
+        break;
+      case "watermark":
+        outputs = [await applyImageWatermark(job.input, job.stamp, job.options)];
+        break;
+      case "pageNumbers":
+        outputs = [await applyPageNumberStamps(job.input, job.stamps, job.options)];
         break;
     }
     // Copy so we can transfer even when an output aliases the input buffer.

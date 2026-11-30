@@ -11,7 +11,9 @@ export type ToolId =
   | "rotate"
   | "organize"
   | "pdf-to-images"
-  | "images-to-pdf";
+  | "images-to-pdf"
+  | "watermark"
+  | "page-numbers";
 
 export interface ToolDef {
   id: ToolId;
@@ -92,6 +94,24 @@ export const TOOLS: readonly ToolDef[] = [
     nameKey: "imagesToPdfName",
     descKey: "imagesToPdfDesc",
     sitemapPriority: 0.85,
+  },
+  {
+    id: "watermark",
+    landingSubpath: "/watermark-pdf",
+    workspacePath: "/editor/watermark",
+    multi: false,
+    nameKey: "watermarkName",
+    descKey: "watermarkDesc",
+    sitemapPriority: 0.8,
+  },
+  {
+    id: "page-numbers",
+    landingSubpath: "/page-numbers-pdf",
+    workspacePath: "/editor/page-numbers",
+    multi: false,
+    nameKey: "pageNumbersName",
+    descKey: "pageNumbersDesc",
+    sitemapPriority: 0.8,
   },
 ] as const;
 

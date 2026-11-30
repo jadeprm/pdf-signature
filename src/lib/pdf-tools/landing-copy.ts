@@ -132,6 +132,34 @@ const EN: Record<ToolId, ToolLandingCopy> = {
       { q: "Which image formats work?", a: "JPG/JPEG and PNG files are supported directly on-device." },
     ],
   },
+  watermark: {
+    steps: [
+      "Choose a PDF in your browser.",
+      "Type watermark text (any script) or pick a PNG/JPG stamp image, then set opacity, angle, position and page range.",
+      "Apply and download the watermarked PDF.",
+    ],
+    sections: [
+      { heading: "Works with every script", body: "Text watermarks are rendered using your browser's own font shaping before embedding, so Thai, Hindi, Bengali, Urdu, Chinese, Japanese, Korean and English stamps look crisp without garbled characters." },
+      { heading: "Private by design", body: "Watermarking runs inside your browser tab. Your document and stamp image are never uploaded." },
+    ],
+    faqs: [
+      { q: "Can I watermark only specific pages?", a: "Yes. Leave the page range empty for all pages, or type ranges such as 1-3, 5." },
+    ],
+  },
+  "page-numbers": {
+    steps: [
+      "Choose a PDF.",
+      "Pick corner or center placement, numbering format, starting number and numeral script.",
+      "Apply and download your numbered PDF.",
+    ],
+    sections: [
+      { heading: "Local numerals built in", body: "Number pages with Latin digits (1, 2, 3), Thai (๑, ๒, ๓), Devanagari (१, २, ३), Bengali (১, ২, ৩) or Urdu/Eastern Arabic-Indic (۱, ۲, ۳)." },
+      { heading: "Private by design", body: "Page numbers are stamped locally in your browser. Nothing is uploaded." },
+    ],
+    faqs: [
+      { q: "Can I start numbering from a page other than 1?", a: "Yes. Set the starting number or specify a page range to skip a cover page." },
+    ],
+  },
 };
 
 const TH: Record<ToolId, ToolLandingCopy> = {
@@ -216,6 +244,34 @@ const TH: Record<ToolId, ToolLandingCopy> = {
     ],
     faqs: [
       { q: "รองรับไฟล์ภาพแบบใดบ้าง", a: "รองรับ JPG/JPEG และ PNG บนอุปกรณ์โดยตรง" },
+    ],
+  },
+  watermark: {
+    steps: [
+      "เลือกไฟล์ PDF บนเบราว์เซอร์ของคุณ",
+      "พิมพ์ข้อความลายน้ำ (รองรับภาษาไทยและทุกภาษา) หรือเลือกรูป PNG/JPG ปรับความโปร่งใส มุมเอียง ตำแหน่ง และช่วงหน้า",
+      "กดบันทึกและดาวน์โหลดไฟล์ที่ใส่ลายน้ำแล้ว",
+    ],
+    sections: [
+      { heading: "ภาษาไทยไม่เพี้ยน", body: "ข้อความลายน้ำถูกเรนเดอร์ด้วยฟอนต์ของเบราว์เซอร์ก่อนฝังลง PDF ทำให้สระและวรรณยุกต์ภาษาไทย รวมถึงภาษาเอเชียอื่น ๆ แสดงผลถูกต้องคมชัด" },
+      { heading: "ความเป็นส่วนตัว", body: "การใส่ลายน้ำทำงานบนเบราว์เซอร์ของคุณเท่านั้น ไฟล์เอกสารและรูปภาพไม่ถูกอัปโหลด" },
+    ],
+    faqs: [
+      { q: "ใส่ลายน้ำเฉพาะบางหน้าได้ไหม", a: "ได้ เว้นช่องช่วงหน้าไว้เพื่อใส่ทุกหน้า หรือระบุช่วง เช่น 1-3, 5" },
+    ],
+  },
+  "page-numbers": {
+    steps: [
+      "เลือกไฟล์ PDF",
+      "เลือกตำแหน่งเลขหน้า รูปแบบ เลขเริ่มต้น และระบบตัวเลข (อารบิก หรือเลขไทย ฯลฯ)",
+      "กดบันทึกและดาวน์โหลดไฟล์ที่มีเลขหน้า",
+    ],
+    sections: [
+      { heading: "รองรับเลขไทยและตัวเลขหลายภาษา", body: "เลือกใส่เลขหน้าได้ทั้งตัวเลขอารบิก (1, 2, 3), เลขไทย (๑, ๒, ๓), เทวนาครี, เบงกาลี และอูรดู" },
+      { heading: "ความเป็นส่วนตัว", body: "การใส่เลขหน้าทำบนเบราว์เซอร์ของคุณ ไม่มีการอัปโหลดไฟล์" },
+    ],
+    faqs: [
+      { q: "เริ่มนับเลขหน้าจากเลขอื่นได้ไหม", a: "ได้ กำหนดเลขเริ่มต้นหรือระบุช่วงหน้าเพื่อเว้นหน้าปกได้" },
     ],
   },
 };

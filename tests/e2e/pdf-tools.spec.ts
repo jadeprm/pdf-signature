@@ -179,6 +179,41 @@ test.describe("Phase 2 — On-device PDF tools (compress, merge, split, rotate, 
     expect(Math.round(imgPdfOut.doc.getPage(0).getWidth())).toBe(595);
     expect(Math.round(imgPdfOut.doc.getPage(1).getWidth())).toBe(842);
 
+    // 8. Watermark (Thai text across pages -> 2-page watermarked PDF, zero upload)
+    await page.goto("/editor/watermark?lang=th", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "contract.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf2,
+    });
+    const wmText = page.getByTestId("watermark-text");
+    await expect(wmText).toBeVisible({ timeout: 15_000 });
+    await wmText.fill("สำเนาถูกต้อง");
+    await page.getByTestId("watermark-pos-tile").click();
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const wmOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").click());
+    expect(wmOut.filename).toBe("contract-watermarked.pdf");
+    expect(wmOut.doc.getPageCount()).toBe(2);
+    expect(wmOut.bytes.byteLength).toBeGreaterThan(pdf2.byteLength);
+
+    // 9. Page numbers (Thai numerals ๑ / ๒ on 2-page PDF, zero upload)
+    await page.goto("/editor/page-numbers?lang=th", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "report.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf2,
+    });
+    await expect(page.getByTestId("pn-preview")).toBeVisible({ timeout: 15_000 });
+    await page.getByTestId("pn-num-thai").click();
+    await expect(page.getByTestId("pn-preview")).toHaveText("๑ / ๒");
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const pnOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").click());
+    expect(pnOut.filename).toBe("report-numbered.pdf");
+    expect(pnOut.doc.getPageCount()).toBe(2);
+    expect(pnOut.bytes.byteLength).toBeGreaterThan(pdf2.byteLength);
+
     expect(leaks).toEqual([]);
   });
 

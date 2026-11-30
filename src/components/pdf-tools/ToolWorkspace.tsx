@@ -35,7 +35,20 @@ import {
   type PdfExportDpi,
   type PdfExportImageFormat,
 } from "@/lib/pdf-tools/pdf-to-images";
-import type { ImageOrientation, ImagePageSize } from "@/lib/pdf-tools/images-to-pdf";
+import {
+  detectImageMime,
+  type ImageOrientation,
+  type ImagePageSize,
+} from "@/lib/pdf-tools/images-to-pdf";
+import type { WatermarkPosition } from "@/lib/pdf-tools/watermark";
+import {
+  alignForPosition,
+  formatPageNumberLabel,
+  type PageNumberPosition,
+  type PageNumberStamp,
+} from "@/lib/pdf-tools/page-numbers";
+import { renderTextToPngBytes } from "@/lib/pdf/text-canvas";
+import type { NumeralSystem } from "@/lib/pdf/types";
 import {
   PageThumb,
   PrivacyLine,
@@ -209,6 +222,12 @@ export function ToolWorkspace({ tool, initialLang }: { tool: ToolDef; initialLan
                 setFiles={setFiles}
                 run={run}
               />
+            )}
+            {tool.id === "watermark" && (
+              <WatermarkPanel t={t} locale={locale} file={files[0]} run={run} />
+            )}
+            {tool.id === "page-numbers" && (
+              <PageNumbersPanel t={t} locale={locale} file={files[0]} run={run} />
             )}
             <button
               type="button"
@@ -881,6 +900,421 @@ function ImagesToPdfPanel({
         }
       >
         {t.convertAction}
+      </Button>
+    </div>
+  );
+}
+
+const WATERMARK_POSITIONS: readonly WatermarkPosition[] = [
+  "center",
+  "tile",
+  "top-left",
+  "top-right",
+  "bottom-left",
+  "bottom-right",
+];
+
+function parseOptionalPages(spec: string, count: number): number[] | undefined {
+  const trimmed = spec.trim();
+  if (!trimmed) return undefined;
+  const groups = parseRanges(trimmed, count);
+  return Array.from(new Set(groups.flat()));
+}
+
+function WatermarkPanel({
+  t,
+  locale,
+  file,
+  run,
+}: {
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  run: RunFn;
+}) {
+  const { count, error } = usePageCount(file.bytes);
+  const [mode, setMode] = React.useState<"text" | "image">("text");
+  const [text, setText] = React.useState("CONFIDENTIAL");
+  const [imageStamp, setImageStamp] = React.useState<{
+    name: string;
+    bytes: Uint8Array;
+    mime: "image/png" | "image/jpeg";
+  } | null>(null);
+  const [opacity, setOpacity] = React.useState(0.25);
+  const [angle, setAngle] = React.useState(45);
+  const [position, setPosition] = React.useState<WatermarkPosition>("center");
+  const [pageRange, setPageRange] = React.useState("");
+  const [localErr, setLocalErr] = React.useState<string | null>(null);
+
+  if (error) return <p role="alert" className="text-sm font-semibold text-stamp-deep">{errorText(t, error)}</p>;
+  if (!count) return <Loader2 className="h-5 w-5 animate-spin text-avion" />;
+
+  const onImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocalErr(null);
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const mime = detectImageMime(bytes);
+    if (!mime) {
+      setLocalErr(t.errorNotImage);
+      return;
+    }
+    setImageStamp({ name: f.name, bytes, mime });
+  };
+
+  const apply = async () => {
+    setLocalErr(null);
+    let pages: number[] | undefined;
+    try {
+      pages = parseOptionalPages(pageRange, count);
+    } catch {
+      setLocalErr(t.errorRange);
+      return;
+    }
+
+    if (mode === "text") {
+      const cleaned = text.trim();
+      if (!cleaned) {
+        setLocalErr(t.errorGeneric);
+        return;
+      }
+      const pngBytes = await renderTextToPngBytes({
+        text: cleaned,
+        widthPt: 360,
+        heightPt: 90,
+        locale,
+        align: "center",
+        color: "#14213d",
+        scale: 3,
+      });
+      await run(
+        {
+          op: "watermark",
+          input: file.bytes,
+          stamp: { bytes: pngBytes, mime: "image/png" },
+          options: { opacity, angle, position, pages },
+        },
+        [`${baseName(file.name)}-watermarked.pdf`]
+      );
+    } else {
+      if (!imageStamp) {
+        setLocalErr(t.errorNotImage);
+        return;
+      }
+      await run(
+        {
+          op: "watermark",
+          input: file.bytes,
+          stamp: { bytes: imageStamp.bytes, mime: imageStamp.mime },
+          options: { opacity, angle, position, pages },
+        },
+        [`${baseName(file.name)}-watermarked.pdf`]
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm font-semibold text-ink">
+        {file.name} <span className="font-normal text-ink-soft">· {count}</span>
+      </p>
+
+      <div className="flex flex-wrap gap-2" role="radiogroup">
+        {(["text", "image"] as const).map((m) => (
+          <Button
+            key={m}
+            size="sm"
+            variant={mode === m ? "default" : "outline"}
+            role="radio"
+            aria-checked={mode === m}
+            data-testid={`watermark-mode-${m}`}
+            onClick={() => setMode(m)}
+          >
+            {m === "text" ? t.watermarkModeText : t.watermarkModeImage}
+          </Button>
+        ))}
+      </div>
+
+      {mode === "text" ? (
+        <label className="block max-w-md text-sm font-semibold text-ink">
+          {t.watermarkTextLabel}
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            data-testid="watermark-text"
+            className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+          />
+        </label>
+      ) : (
+        <label className="block max-w-md text-sm font-semibold text-ink">
+          {t.watermarkImageLabel}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+            onChange={(e) => void onImageChange(e)}
+            data-testid="watermark-image-input"
+            className="mt-1 block w-full text-sm font-normal text-ink-soft"
+          />
+          {imageStamp && (
+            <span className="mt-1 block text-xs font-normal text-ink-soft">{imageStamp.name}</span>
+          )}
+        </label>
+      )}
+
+      <div className="flex flex-wrap gap-6">
+        <label className="block text-xs font-semibold text-ink-soft">
+          {t.opacityLabel}: <span className="tabular-nums text-ink">{Math.round(opacity * 100)}%</span>
+          <input
+            type="range"
+            min={0.1}
+            max={1}
+            step={0.05}
+            value={opacity}
+            onChange={(e) => setOpacity(Number(e.target.value))}
+            data-testid="watermark-opacity"
+            className="mt-1.5 block w-44 accent-avion"
+          />
+        </label>
+
+        <div>
+          <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.angleLabel}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {([-45, 0, 45] as const).map((deg) => (
+              <Button
+                key={deg}
+                size="sm"
+                variant={angle === deg ? "default" : "outline"}
+                data-testid={`watermark-angle-${deg}`}
+                onClick={() => setAngle(deg)}
+              >
+                {deg}°
+              </Button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.positionLabel}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {WATERMARK_POSITIONS.map((pos) => (
+            <Button
+              key={pos}
+              size="sm"
+              variant={position === pos ? "default" : "outline"}
+              data-testid={`watermark-pos-${pos}`}
+              onClick={() => setPosition(pos)}
+            >
+              {pos}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <label className="block max-w-md text-sm font-semibold text-ink">
+        {t.pageRangeOptionalLabel}
+        <input
+          dir="ltr"
+          value={pageRange}
+          onChange={(e) => setPageRange(e.target.value)}
+          data-testid="watermark-pages"
+          className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+        />
+        <span className="mt-1 block text-xs font-normal text-ink-soft">{t.pageRangeOptionalHint}</span>
+      </label>
+
+      {localErr && <p role="alert" className="text-sm font-semibold text-stamp-deep">{localErr}</p>}
+
+      <Button size="lg" data-testid="tool-run" onClick={() => void apply()}>
+        {t.applyAction}
+      </Button>
+    </div>
+  );
+}
+
+const PAGE_NUMBER_POSITIONS: readonly PageNumberPosition[] = [
+  "bottom-center",
+  "bottom-left",
+  "bottom-right",
+  "top-center",
+  "top-left",
+  "top-right",
+];
+
+const PAGE_NUMBER_FORMATS = ["{n}", "{n} / {total}", "Page {n} of {total}"] as const;
+
+const NUMERAL_OPTIONS: ReadonlyArray<{ id: NumeralSystem; sample: string }> = [
+  { id: "latin", sample: "1 2 3" },
+  { id: "thai", sample: "๑ ๒ ๓" },
+  { id: "deva", sample: "१ २ ३" },
+  { id: "beng", sample: "১ ২ ৩" },
+  { id: "arabext", sample: "۱ ۲ ۳" },
+];
+
+function PageNumbersPanel({
+  t,
+  locale,
+  file,
+  run,
+}: {
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  run: RunFn;
+}) {
+  const { count, error } = usePageCount(file.bytes);
+  const [position, setPosition] = React.useState<PageNumberPosition>("bottom-center");
+  const [format, setFormat] = React.useState<string>("{n} / {total}");
+  const [startNumber, setStartNumber] = React.useState(1);
+  const [numeralSystem, setNumeralSystem] = React.useState<NumeralSystem>("latin");
+  const [pageRange, setPageRange] = React.useState("");
+  const [localErr, setLocalErr] = React.useState<string | null>(null);
+
+  if (error) return <p role="alert" className="text-sm font-semibold text-stamp-deep">{errorText(t, error)}</p>;
+  if (!count) return <Loader2 className="h-5 w-5 animate-spin text-avion" />;
+
+  const preview = formatPageNumberLabel(0, count, { format, startNumber, numeralSystem });
+
+  const apply = async () => {
+    setLocalErr(null);
+    let targetIndices: number[];
+    try {
+      const parsed = parseOptionalPages(pageRange, count);
+      targetIndices = parsed ?? Array.from({ length: count }, (_, i) => i);
+    } catch {
+      setLocalErr(t.errorRange);
+      return;
+    }
+
+    const align = alignForPosition(position);
+    const fontSize = 11;
+    const stamps: PageNumberStamp[] = [];
+    for (let ordinal = 0; ordinal < targetIndices.length; ordinal++) {
+      const label = formatPageNumberLabel(ordinal, count, {
+        format,
+        startNumber,
+        numeralSystem,
+      });
+      const widthPt = Math.max(90, label.length * fontSize * 0.9 + 24);
+      const heightPt = 22;
+      const pngBytes = await renderTextToPngBytes({
+        text: label,
+        widthPt,
+        heightPt,
+        locale,
+        align,
+        color: "#14213d",
+        scale: 3,
+      });
+      stamps.push({ pageIndex: targetIndices[ordinal], pngBytes, widthPt, heightPt });
+    }
+
+    await run(
+      {
+        op: "pageNumbers",
+        input: file.bytes,
+        stamps,
+        options: { position, marginPt: 24 },
+      },
+      [`${baseName(file.name)}-numbered.pdf`]
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-ink">
+          {file.name} <span className="font-normal text-ink-soft">· {count}</span>
+        </p>
+        <span
+          className="rounded-[6px] border border-air-deep bg-envelope px-3 py-1 text-sm font-semibold text-ink"
+          data-testid="pn-preview"
+        >
+          {preview}
+        </span>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.positionLabel}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {PAGE_NUMBER_POSITIONS.map((pos) => (
+            <Button
+              key={pos}
+              size="sm"
+              variant={position === pos ? "default" : "outline"}
+              data-testid={`pn-pos-${pos}`}
+              onClick={() => setPosition(pos)}
+            >
+              {pos}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.numberFormatLabel}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {PAGE_NUMBER_FORMATS.map((fmt, idx) => (
+            <Button
+              key={fmt}
+              size="sm"
+              variant={format === fmt ? "default" : "outline"}
+              data-testid={`pn-fmt-${idx}`}
+              onClick={() => setFormat(fmt)}
+            >
+              {fmt}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.numeralSystemLabel}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {NUMERAL_OPTIONS.map((opt) => (
+            <Button
+              key={opt.id}
+              size="sm"
+              variant={numeralSystem === opt.id ? "default" : "outline"}
+              data-testid={`pn-num-${opt.id}`}
+              onClick={() => setNumeralSystem(opt.id)}
+            >
+              {opt.sample}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-4">
+        <label className="block w-40 text-sm font-semibold text-ink">
+          {t.startNumberLabel}
+          <input
+            type="number"
+            min={1}
+            value={startNumber}
+            onChange={(e) => setStartNumber(Math.max(1, Number(e.target.value) || 1))}
+            data-testid="pn-start"
+            className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+          />
+        </label>
+
+        <label className="block min-w-[14rem] flex-1 text-sm font-semibold text-ink">
+          {t.pageRangeOptionalLabel}
+          <input
+            dir="ltr"
+            value={pageRange}
+            onChange={(e) => setPageRange(e.target.value)}
+            data-testid="pn-pages"
+            className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+          />
+          <span className="mt-1 block text-xs font-normal text-ink-soft">{t.pageRangeOptionalHint}</span>
+        </label>
+      </div>
+
+      {localErr && <p role="alert" className="text-sm font-semibold text-stamp-deep">{localErr}</p>}
+
+      <Button size="lg" data-testid="tool-run" onClick={() => void apply()}>
+        {t.applyAction}
       </Button>
     </div>
   );

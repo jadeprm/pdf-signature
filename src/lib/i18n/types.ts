@@ -350,5 +350,21 @@ export interface Dictionary {
     pageSizeLabel: string;
     marginLabel: string;
     orientationLabel: string;
+    watermarkName: string;
+    watermarkDesc: string;
+    pageNumbersName: string;
+    pageNumbersDesc: string;
+    watermarkModeText: string;
+    watermarkModeImage: string;
+    watermarkTextLabel: string;
+    watermarkImageLabel: string;
+    opacityLabel: string;
+    angleLabel: string;
+    positionLabel: string;
+    pageRangeOptionalLabel: string;
+    pageRangeOptionalHint: string;
+    numberFormatLabel: string;
+    startNumberLabel: string;
+    numeralSystemLabel: string;
   };
 }
