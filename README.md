@@ -52,6 +52,10 @@ Set every variable below in **Vercel Project → Settings → Environment Variab
 | Variable | Required | One-line Explanation |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Yes | Canonical public `https://` origin (falls back to `https://$VERCEL_PROJECT_PRODUCTION_URL`; production build throws on `localhost`) |
+| `NEXT_PUBLIC_LOCALES_ENABLED` | Optional | Comma-separated active locales (default `en,th`; set `all` in staging to preview draft Asian locales `hi,bn,ur,zh-Hans,zh-Hant,ja,ko`) |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Optional | Google Search Console HTML verification meta token |
+| `NEXT_PUBLIC_NAVER_SITE_VERIFICATION` | Optional | Naver Search Advisor `naver-site-verification` meta token for Korea (`ko`) |
+| `NEXT_PUBLIC_BAIDU_SITE_VERIFICATION` | Optional | Baidu Ziyuan `baidu-site-verification` meta token for Mainland China (`zh-Hans`) |
 | `NEXT_PUBLIC_BRAND_NAME` | Optional | Public brand name shown in titles, headers, emails, and OG images (default `playdf`) |
 | `NEXT_PUBLIC_SITE_DOMAIN` | Optional | Root domain without scheme used for contact/mail defaults (default `playdf.app`) |
 | `MAIL_SUBDOMAIN` | Optional | Dedicated Resend sending subdomain protecting root domain reputation (default `mail.playdf.app`) |
@@ -157,3 +161,37 @@ Measured by `tests/integration/db-budget.test.ts` creating **100 full documents*
 - [ ] Disable Vercel Deployment Protection (SSO) or attach your custom domain when ready for public access.
 - [ ] Review all remaining `draft: true` pages (`src/lib/content/mdx.ts` → `PAGE_DRAFT_FLAGS`) and `[[REVIEW]]` / `[[LEGAL REVIEW]]` markers reported by `npm run check:placeholders`.
 - [ ] Confirm `/.well-known/security.txt` contact email & expiry date match your production domain.
+
+---
+
+## Asian Locales, Search Engines & Monetization Notes
+
+> `[[VERIFY: current search engine share per country]]`
+
+### Enabling Asian Locales (`NEXT_PUBLIC_LOCALES_ENABLED`)
+- All 7 new Asian locales (`hi`, `bn`, `ur`, `zh-Hans`, `zh-Hant`, `ja`, `ko`) ship in **`draft: true`** mode (excluded from sitemaps, `noindex`, zero ads) and disabled by default (`NEXT_PUBLIC_LOCALES_ENABLED=en,th`).
+- To preview in staging or enable individual locales after native-speaker review, set `NEXT_PUBLIC_LOCALES_ENABLED=en,th,ja` (or `all`).
+- Architecture is ready for `id`, `vi`, `ms`, `ta`, `te` next with zero routing/code changes.
+
+### Korea — Naver Search Advisor (`ko`)
+1. Set `NEXT_PUBLIC_NAVER_SITE_VERIFICATION` in Vercel env vars so `<meta name="naver-site-verification">` renders on every page.
+2. In Naver Search Advisor, submit both the per-locale sitemap (`https://<domain>/sitemaps/ko`) and the Korean RSS 2.0 feed (`https://<domain>/ko/guides/rss.xml`) once `ko` is published (`draft: false`).
+3. Naver's `Yeti` crawler is explicitly whitelisted from locale redirect logic (`CRAWLER_PATTERNS`).
+
+### Mainland China — Baidu & Hosting Reality (`zh-Hans`)
+- Set `NEXT_PUBLIC_BAIDU_SITE_VERIFICATION` for Baidu Ziyuan verification.
+- **Important operational reality:** Vercel edge PoPs sit outside Mainland China without an ICP filing (ICP备案), so mainland latency can be variable and Baidu indexing may be limited without a mainland-hosted ICP-filed mirror.
+- **Monetization:** Google AdSense does not reliably serve inside Mainland China and is disabled on draft pages; plan alternative non-AdSense monetization or treat `zh-Hans` as organic utility traffic for global Chinese users unless hosted with ICP compliance.
+
+### AdSense Locale Eligibility Summary (Verify Current Policy Before Enabling)
+| Locale | Status in Code | Notes |
+| --- | --- | --- |
+| `en`, `th` | Ready once `draft: false` | Google AdSense supported languages |
+| `hi`, `bn`, `ur`, `ja`, `ko`, `zh-Hant` | `draft: true` (ads off) | Verify current AdSense supported language list & native review before flipping `draft: false` |
+| `zh-Hans` | `draft: true` (ads off) | Global Chinese traffic supported by AdSense; Mainland China blocked/limited |
+
+### Database Migration Before Deploying Phase 5+
+Run the checked-in Drizzle migration (`drizzle/0001_country_fields.sql`) against production Neon Postgres before routing traffic to the updated build:
+```bash
+DATABASE_URL=<production-neon-url> npx drizzle-kit migrate
+```

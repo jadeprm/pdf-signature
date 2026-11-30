@@ -112,3 +112,25 @@ export function faqPageJsonLd(
     })),
   };
 }
+
+export function howToJsonLd(options: {
+  name: string;
+  description: string;
+  steps: Array<{ name: string; text: string }>;
+  locale?: Locale;
+}) {
+  const meta = getLocaleMeta(options.locale ?? SITE_CONFIG.defaultLocale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: options.name,
+    description: options.description,
+    inLanguage: meta.bcp47,
+    step: options.steps.map((s, idx) => ({
+      "@type": "HowToStep",
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
+    })),
+  };
+}
