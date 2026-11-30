@@ -4,13 +4,18 @@ const NO_AD_PREFIXES = [
   "/dashboard",
   "/admin",
   "/api/",
-  "/th/login",
-  "/en/login",
+  "/attest",
 ];
 
+/** `/<any-locale>/login` (en, th, hi, bn, ur, zh-Hans, zh-Hant, ja, ko, …). */
+const LOCALIZED_LOGIN = /^\/[A-Za-z]{2,3}(?:-[A-Za-z]{2,4})?\/login(?:\/|$)/;
+
 export function isNoAdRoute(pathname: string): boolean {
-  return NO_AD_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(prefix)
+  return (
+    LOCALIZED_LOGIN.test(pathname) ||
+    NO_AD_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(prefix)
+    )
   );
 }
 

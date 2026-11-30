@@ -10,6 +10,11 @@ describe("P1-4..P1-6: Nonce-based CSP, HSTS, and route isolation", () => {
     expect(isNoAdRoute("/admin")).toBe(true);
     expect(isNoAdRoute("/th/login")).toBe(true);
     expect(isNoAdRoute("/en/login")).toBe(true);
+    for (const loc of ["hi", "bn", "ur", "zh-Hans", "zh-Hant", "ja", "ko"]) {
+      expect(isNoAdRoute(`/${loc}/login`)).toBe(true);
+    }
+    expect(isNoAdRoute("/attest")).toBe(true);
+    expect(isNoAdRoute("/en/login-help")).toBe(false);
     expect(isNoAdRoute("/en")).toBe(false);
     expect(isNoAdRoute("/th/sign-pdf")).toBe(false);
   });
