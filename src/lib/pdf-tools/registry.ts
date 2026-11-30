@@ -1,0 +1,78 @@
+import type { Dictionary } from "@/lib/i18n";
+
+/**
+ * Single source of truth for on-device PDF tools. Drives the hub grid,
+ * header menu, landing pages, sitemap, and `/editor/[tool]` routing.
+ */
+export type ToolId = "compress" | "merge" | "split" | "rotate" | "organize";
+
+export interface ToolDef {
+  id: ToolId;
+  /** Marketing landing subpath under `/[lang]` (ads allowed, SEO) */
+  landingSubpath: string;
+  /** Workspace route (no ads, strict `connect-src 'self' blob:`) */
+  workspacePath: string;
+  /** Accepts more than one input file */
+  multi: boolean;
+  nameKey: keyof Dictionary["tools"];
+  descKey: keyof Dictionary["tools"];
+  sitemapPriority: number;
+}
+
+export const TOOLS: readonly ToolDef[] = [
+  {
+    id: "compress",
+    landingSubpath: "/compress-pdf",
+    workspacePath: "/editor/compress",
+    multi: false,
+    nameKey: "compressName",
+    descKey: "compressDesc",
+    sitemapPriority: 0.9,
+  },
+  {
+    id: "merge",
+    landingSubpath: "/merge-pdf",
+    workspacePath: "/editor/merge",
+    multi: true,
+    nameKey: "mergeName",
+    descKey: "mergeDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "split",
+    landingSubpath: "/split-pdf",
+    workspacePath: "/editor/split",
+    multi: false,
+    nameKey: "splitName",
+    descKey: "splitDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "rotate",
+    landingSubpath: "/rotate-pdf",
+    workspacePath: "/editor/rotate",
+    multi: false,
+    nameKey: "rotateName",
+    descKey: "rotateDesc",
+    sitemapPriority: 0.8,
+  },
+  {
+    id: "organize",
+    landingSubpath: "/organize-pdf",
+    workspacePath: "/editor/organize",
+    multi: false,
+    nameKey: "organizeName",
+    descKey: "organizeDesc",
+    sitemapPriority: 0.8,
+  },
+] as const;
+
+export const TOOLS_HUB_SUBPATH = "/pdf-tools";
+
+/** On-device tools accept bigger files than server-side requests (25 MB). */
+export const TOOL_MAX_BYTES = 150 * 1024 * 1024;
+export const TOOL_MAX_PAGES = 2000;
+
+export function getTool(id: string | undefined | null): ToolDef | undefined {
+  return TOOLS.find((t) => t.id === id);
+}

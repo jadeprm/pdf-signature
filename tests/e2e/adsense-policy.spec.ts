@@ -8,6 +8,11 @@ test.describe("Phase 4 — Policy-safe AdSense, Draft Gates & SEO", () => {
   }) => {
     const noAdRoutes = [
       "/editor",
+      "/editor/compress",
+      "/editor/merge",
+      "/editor/split",
+      "/editor/rotate",
+      "/editor/organize",
       "/s/nonexistent-token-check",
       "/dashboard",
       "/th/login",

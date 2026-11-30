@@ -7,6 +7,8 @@ import {
   PAGE_HAS_REVIEW_MARKERS,
 } from "@/lib/content/mdx";
 import { effectiveIsDraft } from "@/lib/content/review-markers";
+import { TOOLS, TOOLS_HUB_SUBPATH } from "@/lib/pdf-tools/registry";
+import { toolLandingIsDraft } from "@/lib/pdf-tools/landing-copy";
 
 const STATIC_ROUTES: Array<{
   key: keyof typeof PAGE_DRAFT_FLAGS;
@@ -27,7 +29,10 @@ const STATIC_ROUTES: Array<{
   { key: "cookies", subpath: "/cookies", priority: 0.4 },
 ];
 
-export function buildSitemapForLocale(lang: Locale): MetadataRoute.Sitemap {
+export function buildSitemapForLocale(
+  lang: Locale,
+  options?: { toolDraftOverride?: boolean }
+): MetadataRoute.Sitemap {
   if (isDraftLocale(lang)) return [];
   const base = SITE_CONFIG.siteUrl.replace(/\/$/, "");
   const indexableLocales = SITE_CONFIG.locales.filter((l) => !isDraftLocale(l));
@@ -55,6 +60,23 @@ export function buildSitemapForLocale(lang: Locale): MetadataRoute.Sitemap {
       priority: r.priority,
       alternates: buildAlternates(r.subpath),
     });
+  }
+
+  if (!toolLandingIsDraft(lang, options?.toolDraftOverride)) {
+    entries.push({
+      url: `${base}/${lang}${TOOLS_HUB_SUBPATH}`,
+      lastModified: new Date(),
+      priority: 0.9,
+      alternates: buildAlternates(TOOLS_HUB_SUBPATH),
+    });
+    for (const tool of TOOLS) {
+      entries.push({
+        url: `${base}/${lang}${tool.landingSubpath}`,
+        lastModified: new Date(),
+        priority: tool.sitemapPriority,
+        alternates: buildAlternates(tool.landingSubpath),
+      });
+    }
   }
 
   const publishedGuides = listGuides(lang).filter((g) => !g.draft);
