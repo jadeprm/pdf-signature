@@ -12,10 +12,12 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
+  Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ShareLinkDialog } from "@/components/share/ShareLinkDialog";
 import { formatBangkokDateTime } from "@/lib/pdf/dates";
 
 interface DetailResponse {
@@ -62,6 +64,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
   const [notice, setNotice] = React.useState<string | null>(null);
   const [editingRecId, setEditingRecId] = React.useState<string | null>(null);
   const [editEmail, setEditEmail] = React.useState("");
+  const [shareOpen, setShareOpen] = React.useState(false);
 
   const [reloadTick, setReloadTick] = React.useState(0);
   const triggerReload = React.useCallback(() => {
@@ -245,6 +248,16 @@ export function DocumentDetailClient({ id }: { id: string }) {
             <Download className="h-3.5 w-3.5" />
             ประวัติการลงนาม
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="detail-share-btn"
+            onClick={() => setShareOpen(true)}
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            แชร์ลิงก์
+          </Button>
           {active && (
             <Button
               type="button"
@@ -384,6 +397,18 @@ export function DocumentDetailClient({ id }: { id: string }) {
           ))}
         </ol>
       </section>
+
+      <ShareLinkDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        locale="th"
+        title={doc.title}
+        url={
+          typeof window !== "undefined"
+            ? `${window.location.origin}/dashboard/${doc.id}`
+            : `/dashboard/${doc.id}`
+        }
+      />
     </main>
   );
 }
