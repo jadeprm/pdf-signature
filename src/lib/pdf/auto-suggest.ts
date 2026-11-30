@@ -40,8 +40,11 @@ interface ProjectedItem {
 }
 
 const SIGNATURE_LABEL_RE =
-  /ลงชื่อ|ลงนาม|ผู้อนุมัติ|ผู้ขออนุญาต|signature|sign\s*here/i;
-const DATE_LABEL_RE = /วันที่|date\s*[:：]/i;
+  /ลงชื่อ|ลงนาม|ผู้อนุมัติ|ผู้ขออนุญาต|signature(?:\s+of)?|sign\s*here|हस्ताक्षर|স্বাক্ষর|دستخط|签字|签名|簽名|署名|\(\s*서명\s*\)|서명\s*[:：]?/i;
+const SEAL_LABEL_RE =
+  /\(\s*인\s*\)|직인|盖章|\(\s*公章\s*\)|公章|印章|捺印|押印|印鑑|\(\s*印\s*\)|[（(]印[）)]|\b印$/;
+const PLACE_LABEL_RE = /place\s*[:：]|स्थान|স্থান|مقام/i;
+const DATE_LABEL_RE = /วันที่|date\s*[:：]|दिनांक|तारीख|তারিখ|تاریخ|日期|日付|날짜/i;
 const UNDERLINE_RUN_RE = /[._…\u2026-]{4,}/;
 const PAREN_NAME_RE = /\(\s*[.\u2026_…\s]{3,}\s*\)/;
 
@@ -245,15 +248,35 @@ export function detectGhostBoxesFromTextItems(
     return bestIdx;
   };
 
-  // Pass 1: Labels (Signature / Thai cues / Date) anchored to their trailing underline
+  // Pass 1: Labels (Signature / Seal / Place / Date) anchored to their trailing underline or seal box
   for (let i = 0; i < projected.length; i++) {
     const item = projected[i];
-    const isSigLabel = SIGNATURE_LABEL_RE.test(item.str);
-    const isDateLabel = !isSigLabel && DATE_LABEL_RE.test(item.str);
-    if (!isSigLabel && !isDateLabel) continue;
+    const isSealLabel = SEAL_LABEL_RE.test(item.str);
+    const isSigLabel = !isSealLabel && SIGNATURE_LABEL_RE.test(item.str);
+    const isPlaceLabel = !isSealLabel && !isSigLabel && PLACE_LABEL_RE.test(item.str);
+    const isDateLabel =
+      !isSealLabel && !isSigLabel && !isPlaceLabel && DATE_LABEL_RE.test(item.str);
+    if (!isSealLabel && !isSigLabel && !isPlaceLabel && !isDateLabel) continue;
 
-    const kind: GhostBox["kind"] = isSigLabel ? "signature" : "date";
-    const thickness = isSigLabel ? 0.062 : 0.036;
+    const kind: GhostBox["kind"] = isSealLabel
+      ? "seal"
+      : isSigLabel
+        ? "signature"
+        : isPlaceLabel
+          ? "place"
+          : "date";
+    const thickness = isSealLabel ? 0.08 : isSigLabel ? 0.062 : 0.036;
+
+    // Special case: compact seal markers like "(인)", "(印)", "(公章)" sit centered over the marker itself
+    if (isSealLabel && /^\s*[（(]?\s*(?:인|印|公章)\s*[）)]?\s*$/.test(item.str)) {
+      const cx = (item.minX + item.maxX) / 2;
+      const cy = (item.minY + item.maxY) / 2;
+      const sealW = 0.095;
+      const sealH = 0.07;
+      const box = clampBox(cx - sealW / 2, cy - sealH / 2, sealW, sealH);
+      pushUnique(box, "seal", item.isVertical, item.str);
+      continue;
+    }
 
     // Case 1A: Label and underline are inside the SAME text item (e.g. "Signature: ____________")
     const inlineRun = item.str.match(UNDERLINE_RUN_RE);
@@ -299,7 +322,7 @@ export function detectGhostBoxesFromTextItems(
 
     // Case 1C: Label without explicit underline — place immediately AFTER the label along dirVec
     const gapFrac = 0.012;
-    const defaultSpan = isSigLabel ? 0.2 : 0.14;
+    const defaultSpan = isSealLabel ? 0.1 : isSigLabel ? 0.2 : 0.14;
     const sx = item.brX + item.dirX * gapFrac;
     const sy = item.brY + item.dirY * gapFrac;
     const ex = sx + item.dirX * defaultSpan;

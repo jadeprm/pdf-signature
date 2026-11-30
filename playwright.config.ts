@@ -43,7 +43,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `DATABASE_URL=postgres://localhost:5432/pdf_sign_dev DB_DRIVER=pg ENABLE_DEV_AUTH=1 EMAIL_TRANSPORT=stub ADMIN_EMAILS=admin@example.com npm run dev -- --port ${PORT} --hostname 127.0.0.1`,
+    command: `NEXT_PUBLIC_LOCALES_ENABLED=${process.env.NEXT_PUBLIC_LOCALES_ENABLED || ""} PGUSER=${process.env.USER || "postgres"} PGHOST=localhost PGPASSWORD="" PGDATABASE=pdf_sign_dev DATABASE_URL=postgres://${process.env.USER || "postgres"}@localhost:5432/pdf_sign_dev DB_DRIVER=pg ENABLE_DEV_AUTH=1 EMAIL_TRANSPORT=stub ADMIN_EMAILS=admin@example.com npm run dev -- --port ${PORT} --hostname 127.0.0.1`,
     url: `${BASE_URL}/en/sign-pdf`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

@@ -28,9 +28,9 @@ describe("P0-4: zero public [BRAND] or [[LEGAL REVIEW]] leaks", () => {
     expect(serialized).not.toMatch(/\[\[(?:LEGAL\s+)?REVIEW/i);
   });
 
-  it("renders emails with zero [BRAND] or review markers", async () => {
+  it("renders emails with playdf brand, Par Avion edge, zero [BRAND], zero Sealdee, and zero review markers", async () => {
     const html1 = await render(
-      React.createElement(MagicLinkEmail, { url: "https://sealdee.com/magic" })
+      React.createElement(MagicLinkEmail, { url: "https://playdf.app/magic" })
     );
     const html2 = await render(
       React.createElement(OtpEmail, {
@@ -42,8 +42,14 @@ describe("P0-4: zero public [BRAND] or [[LEGAL REVIEW]] leaks", () => {
     for (const html of [html1, html2]) {
       expect(html).not.toContain("[BRAND]");
       expect(html).not.toContain("[DOMAIN]");
+      expect(html).not.toMatch(/sealdee/i);
       expect(html).not.toMatch(/\[\[(?:LEGAL\s+)?REVIEW/i);
+      expect(html).toContain("/brand/playdf-mark.png");
+      expect(html).toContain("#c8102e");
+      expect(html).toContain("#1d3f8f");
+      expect(html).toContain("#14213d");
     }
+    expect(html2).toContain("sender@example.com");
   });
 
   it("strips review markers unless SHOW_REVIEW_MARKERS=true and forces draft in production", () => {

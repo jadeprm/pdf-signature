@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldCheck, CheckCircle2, HelpCircle, ArrowRight } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
+import { isDraftLocale } from "@/lib/i18n/locales";
 import { DraftBanner } from "./DraftBanner";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ConsentAndAdSenseScripts } from "@/components/ads/ConsentAndAdSenseScripts";
@@ -10,8 +11,7 @@ import {
   formatCopyRespectingMarkers,
   hasReviewMarkers,
 } from "@/lib/content/review-markers";
-import { Badge } from "@/components/ui/badge";
-import { PdfDropzone } from "@/components/pdf/PdfDropzone";
+import { EnvelopeDropzone } from "@/components/pdf/EnvelopeDropzone";
 
 export interface ToolLandingContent {
   subpath: string;
@@ -38,7 +38,9 @@ export function ToolLandingShell({
     ...content.sections.flatMap((s) => [...s.paragraphs, ...(s.bullets ?? [])]),
     ...content.faqs.flatMap((f) => [f.q, f.a]),
   ].join("\n");
-  const isDraft = effectiveIsDraft(content.isDraft, hasReviewMarkers(allCopy));
+  const isDraft =
+    isDraftLocale(locale) ||
+    effectiveIsDraft(content.isDraft, hasReviewMarkers(allCopy));
 
   const safeSections = content.sections.map((sec) => ({
     heading: formatCopyRespectingMarkers(sec.heading),
@@ -82,36 +84,33 @@ export function ToolLandingShell({
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
         <div className="text-center">
-          <Badge variant="teal" className="mb-3">
-            {content.badge}
-          </Badge>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {content.h1}
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-base text-slate-600">
+          <p className="mx-auto mt-3 max-w-2xl text-base text-ink-soft">
             {content.subtitle}
           </p>
         </div>
 
         <div className="mt-8">
           {content.mode === "dropzone" ? (
-            <PdfDropzone locale={locale} mode="handoff" />
+            <EnvelopeDropzone locale={locale} />
           ) : (
-            <div className="rounded-2xl border-2 border-dashed border-teal-300 bg-white p-8 text-center shadow-xs">
-              <p className="text-base font-bold text-slate-900">
+            <div className="rounded-[8px] border border-air-deep bg-white p-8 text-center">
+              <p className="text-base font-bold text-ink">
                 {content.privacyNote}
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <Link
                   href={content.ctaHref || "/dashboard/new"}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-teal-700 px-6 text-base font-semibold text-white shadow-sm hover:bg-teal-800"
+                  className="inline-flex h-12 items-center gap-2 rounded-[6px] bg-ink px-5 text-base font-semibold text-envelope transition-colors hover:bg-avion"
                 >
                   <span>{content.ctaLabel}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
                 <Link
                   href={`/${locale}/sign-pdf`}
-                  className="inline-flex h-12 items-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                  className="inline-flex h-12 items-center rounded-[6px] border border-ink/25 bg-white px-5 text-sm font-semibold text-ink transition-colors hover:border-avion hover:text-avion"
                 >
                   {locale === "th"
                     ? "หรือเซ็น PDF เองบนเครื่องฟรี"
@@ -122,8 +121,8 @@ export function ToolLandingShell({
           )}
         </div>
 
-        <div className="mt-6 flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-sm text-teal-900">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
+        <div className="mt-6 flex items-start gap-3 rounded-[8px] border border-air-deep bg-air/40 p-4 text-sm text-ink">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-avion" />
           <p>{content.privacyNote}</p>
         </div>
 
@@ -132,19 +131,21 @@ export function ToolLandingShell({
           {safeSections.map((sec) => (
             <section
               key={sec.heading}
-              className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+              className="rounded-[8px] border border-air-deep bg-white p-6 sm:p-8"
             >
-              <h2 className="text-xl font-bold text-slate-900">{sec.heading}</h2>
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+              <h2 className="font-display text-xl font-bold text-ink">
+                {sec.heading}
+              </h2>
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-ink-soft sm:text-base">
                 {sec.paragraphs.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
               </div>
               {sec.bullets && sec.bullets.length > 0 && (
-                <ul className="mt-4 space-y-2 text-sm text-slate-700 sm:text-base">
+                <ul className="mt-4 space-y-2 text-sm text-ink-soft sm:text-base">
                   {sec.bullets.map((b, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-avion" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -154,18 +155,18 @@ export function ToolLandingShell({
           ))}
 
           {/* FAQ Section */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900">
-              <HelpCircle className="h-5 w-5 text-teal-700" />
+          <section className="rounded-[8px] border border-air-deep bg-white p-6 sm:p-8">
+            <h2 className="font-display flex items-center gap-2 text-xl font-bold text-ink">
+              <HelpCircle className="h-5 w-5 text-avion" />
               <span>
                 {locale === "th" ? "คำถามที่พบบ่อย" : "Frequently Asked Questions"}
               </span>
             </h2>
-            <div className="mt-4 divide-y divide-slate-200">
+            <div className="mt-4 divide-y divide-air-deep">
               {safeFaqs.map((item) => (
                 <div key={item.q} className="py-4 first:pt-0 last:pb-0">
-                  <h3 className="font-bold text-slate-900">{item.q}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  <h3 className="font-bold text-ink">{item.q}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
                     {item.a}
                   </p>
                 </div>

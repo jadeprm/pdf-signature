@@ -42,7 +42,7 @@ export function AdminStatsClient() {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+        <Loader2 className="h-6 w-6 animate-spin text-avion" />
       </div>
     );
   }
@@ -64,18 +64,18 @@ export function AdminStatsClient() {
     <main className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       <Link
         href="/admin"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>Admin Console</span>
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-          <Database className="h-6 w-6 text-teal-700" />
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-ink">
+          <Database className="h-6 w-6 text-avion" />
           <span>Postgres Database Budget Stats</span>
         </h1>
-        <Badge variant={stats.warningThresholdReached ? "red" : "teal"}>
+        <Badge variant={stats.warningThresholdReached ? "red" : "avion"}>
           {formatBytes(stats.dbSizeBytes)} / {stats.dbSizeLimitMb} MB ({pct}%)
         </Badge>
       </div>
@@ -93,9 +93,9 @@ export function AdminStatsClient() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-air-deep bg-white">
         <table className="w-full text-start text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
+          <thead className="border-b border-air-deep bg-envelope text-xs font-bold text-ink-soft">
             <tr>
               <th className="px-4 py-3">Table</th>
               <th className="px-4 py-3 text-end">Rows</th>
@@ -104,22 +104,22 @@ export function AdminStatsClient() {
               <th className="px-4 py-3 text-end">Total (pg_total_relation_size)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-air-deep">
             {stats.tables.map((t) => (
               <tr key={t.tableName}>
-                <td className="px-4 py-2.5 font-mono text-xs font-semibold text-slate-900">
+                <td className="px-4 py-2.5 font-mono text-xs font-semibold text-ink">
                   {t.tableName}
                 </td>
-                <td className="px-4 py-2.5 text-end text-slate-700">
+                <td className="px-4 py-2.5 text-end text-ink-soft">
                   {t.rowCount.toLocaleString()}
                 </td>
-                <td className="px-4 py-2.5 text-end text-slate-700">
+                <td className="px-4 py-2.5 text-end text-ink-soft">
                   {formatBytes(t.tableBytes)}
                 </td>
-                <td className="px-4 py-2.5 text-end text-slate-700">
+                <td className="px-4 py-2.5 text-end text-ink-soft">
                   {formatBytes(t.indexBytes)}
                 </td>
-                <td className="px-4 py-2.5 text-end font-semibold text-slate-900">
+                <td className="px-4 py-2.5 text-end font-semibold text-ink">
                   {formatBytes(t.totalBytes)}
                 </td>
               </tr>

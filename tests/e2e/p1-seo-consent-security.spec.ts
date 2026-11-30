@@ -62,10 +62,29 @@ test.describe("P1 International, Consent, SEO & Security Hardening", () => {
     await page.getByTestId("cookie-necessary-btn").click();
     await expect(banner).toHaveCount(0);
     const stored = await page.evaluate(() =>
-      localStorage.getItem("sealdee_consent_v2")
+      localStorage.getItem("playdf_consent_v2")
     );
     expect(stored).toContain('"mode":"necessary"');
     expect(stored).toContain('"personalizedAds":false');
+
+    // Verify one-time legacy key migration in browser
+    await page.evaluate(() => {
+      localStorage.removeItem("playdf_consent_v2");
+      localStorage.setItem(
+        "sealdee_consent_v2",
+        JSON.stringify({ mode: "necessary", personalizedAds: false, updatedAt: "2026-11-28T00:00:00Z" })
+      );
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect
+      .poll(() =>
+        page.evaluate(() => localStorage.getItem("playdf_consent_v2"))
+      )
+      .toContain('"mode":"necessary"');
+    const oldKeyAfter = await page.evaluate(() =>
+      localStorage.getItem("sealdee_consent_v2")
+    );
+    expect(oldKeyAfter).toBeNull();
 
     // Reopen settings via footer "Cookie settings" button
     await page.getByTestId("footer-cookie-settings-btn").click();

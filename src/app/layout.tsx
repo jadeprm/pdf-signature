@@ -11,6 +11,16 @@ const sarabun = Sarabun({
   display: "swap",
 });
 
+const verificationOther: Record<string, string> = {};
+if (process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION?.trim()) {
+  verificationOther["naver-site-verification"] =
+    process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION.trim();
+}
+if (process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION?.trim()) {
+  verificationOther["baidu-site-verification"] =
+    process.env.NEXT_PUBLIC_BAIDU_SITE_VERIFICATION.trim();
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
@@ -19,6 +29,14 @@ export const metadata: Metadata = {
   },
   description:
     "Free e-signature and PDF seal tool built for real-world Asian paperwork — stamps, local calendars, complex scripts — that works for everyone.",
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.trim() }
+      : {}),
+    ...(Object.keys(verificationOther).length > 0
+      ? { other: verificationOther }
+      : {}),
+  },
 };
 
 export default async function RootLayout({
@@ -40,7 +58,7 @@ export default async function RootLayout({
       dir="ltr"
       className={sarabun.variable}
     >
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-screen bg-white text-ink antialiased">
         {children}
       </body>
     </html>

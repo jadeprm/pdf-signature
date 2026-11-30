@@ -27,6 +27,7 @@ import {
   OtpEmail,
 } from "@/lib/email/templates/WorkflowEmails";
 import { formatFieldDate, formatThaiDate } from "@/lib/pdf/dates";
+import type { DateFormat, NumeralSystem } from "@/lib/pdf/types";
 
 const TEN_MB = 10 * 1024 * 1024;
 
@@ -122,6 +123,10 @@ export async function getRecipientSigningView(options: {
       h: fields.h,
       required: fields.required,
       dateFormat: fields.dateFormat,
+      numeralSystem: fields.numeralSystem,
+      label: fields.label,
+      groupId: fields.groupId,
+      opacity: fields.opacity,
     })
     .from(fields)
     .where(
@@ -433,7 +438,11 @@ export async function submitRecipientAction(options: {
 
   for (const fld of assignedFields) {
     const sub = submittedMap.get(fld.id);
-    if (fld.kind === "signature" || fld.kind === "initials") {
+    if (
+      fld.kind === "signature" ||
+      fld.kind === "initials" ||
+      fld.kind === "seal"
+    ) {
       if (!sub?.pngDataUrl) {
         if (fld.required && recInitial.role === "signer") {
           return {
@@ -458,10 +467,21 @@ export async function submitRecipientAction(options: {
         valueSizeBytes: validPng.sizeBytes,
         valueSha256: validPng.sha256,
       });
+    } else if (fld.kind === "thumb") {
+      // Print-only placeholder box — never requires biometric input
+      fieldUpdates.push({
+        id: fld.id,
+        valueText: (sub?.text || fld.label || "Thumb Impression").trim().slice(0, 120),
+        valueKey: null,
+        valueSizeBytes: null,
+        valueSha256: null,
+      });
     } else if (fld.kind === "date") {
+      const fmt = (fld.dateFormat as DateFormat | null) || "th";
+      const numSys = (fld.numeralSystem as NumeralSystem | null) || "latin";
       const val =
         (sub?.text || "").trim().slice(0, 100) ||
-        formatFieldDate(fld.dateFormat === "iso" ? "iso" : "th");
+        formatFieldDate(fmt, new Date(), { numerals: numSys });
       fieldUpdates.push({
         id: fld.id,
         valueText: val,

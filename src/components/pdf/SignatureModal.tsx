@@ -2,13 +2,21 @@
 
 import * as React from "react";
 import type SignaturePad from "signature_pad";
-import { PenTool, Type, ImageUp, Undo2, Trash2, Check } from "lucide-react";
+import { PenTool, Type, ImageUp, Undo2, Trash2, Check, Stamp } from "lucide-react";
 import type { Locale } from "@/config/site";
 import { getDictionary } from "@/lib/i18n";
 import type { SavedSignature } from "@/lib/pdf/types";
 import {
   trimCanvasToPngDataUrl,
 } from "@/lib/signature/image-clean";
+import {
+  cleanSealCanvasToPngDataUrl,
+  type SealInkMode,
+} from "@/lib/signature/seal-clean";
+import {
+  generateNameSealPngDataUrl,
+  type NameSealStyle,
+} from "@/lib/signature/seal-generator";
 import {
   deleteSignatureFromDevice,
   listSavedSignatures,
@@ -63,7 +71,7 @@ const SIGNATURE_FONTS: SignatureFontOption[] = [
 interface SignatureModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  kind: "signature" | "initials";
+  kind: "signature" | "initials" | "seal";
   locale: Locale;
   onSelect: (sig: { dataUrl: string; width: number; height: number }) => void;
 }
@@ -76,8 +84,29 @@ export function SignatureModal({
   onSelect,
 }: SignatureModalProps) {
   const dict = getDictionary(locale);
-  const [tab, setTab] = React.useState<"draw" | "type" | "upload">("draw");
+  const [tab, setTab] = React.useState<"draw" | "type" | "upload" | "generate">(
+    kind === "seal" ? "generate" : "draw"
+  );
   const [inkColor, setInkColor] = React.useState<InkColor>("#111827");
+  const [sealInkMode, setSealInkMode] = React.useState<SealInkMode>("auto");
+  const [sealThreshold, setSealThreshold] = React.useState<number>(220);
+  const [sealOpacity, setSealOpacity] = React.useState<number>(0.92);
+  const [sealName, setSealName] = React.useState<string>(
+    locale === "ja" ? "山田" : locale === "ko" ? "김민준" : "张伟"
+  );
+  const [sealStyle, setSealStyle] = React.useState<NameSealStyle>(
+    locale === "zh-Hans" || locale === "zh-Hant"
+      ? "cn_square"
+      : locale === "ko"
+        ? "kr_round"
+        : "jp_round"
+  );
+  const [sealWear, setSealWear] = React.useState(false);
+  const [generatedSeal, setGeneratedSeal] = React.useState<{
+    dataUrl: string;
+    width: number;
+    height: number;
+  } | null>(null);
   const [typedText, setTypedText] = React.useState("");
   const [selectedFontId, setSelectedFontId] = React.useState("charm");
   const [uploadedSig, setUploadedSig] = React.useState<{
@@ -89,16 +118,62 @@ export function SignatureModal({
   const [error, setError] = React.useState<string | null>(null);
 
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const rawSealCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const padRef = React.useRef<SignaturePad | null>(null);
   const uploadInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (!open) return;
     void listSavedSignatures(kind).then((list) => {
+      setTab(kind === "seal" ? "generate" : "draw");
       setError(null);
       setSavedList(list);
     });
   }, [open, kind]);
+
+  React.useEffect(() => {
+    if (!open || kind !== "seal" || tab !== "generate") return;
+    const raf = requestAnimationFrame(() => {
+      const res = generateNameSealPngDataUrl({
+        name: sealName,
+        style: sealStyle,
+        subtleWear: sealWear,
+      });
+      if (!res.empty) {
+        setGeneratedSeal({
+          dataUrl: res.dataUrl,
+          width: res.width,
+          height: res.height,
+        });
+      } else {
+        setGeneratedSeal(null);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [open, kind, tab, sealName, sealStyle, sealWear]);
+
+  const reprocessUploadedSeal = React.useCallback(
+    (inkMode: SealInkMode, threshold: number, opacity: number) => {
+      const c = rawSealCanvasRef.current;
+      if (!c) return;
+      const cleaned = cleanSealCanvasToPngDataUrl(c, {
+        inkMode,
+        threshold,
+        opacity,
+      });
+      if (cleaned.empty) {
+        setError(dict.sigModal.emptyWarning);
+        return;
+      }
+      setError(null);
+      setUploadedSig({
+        dataUrl: cleaned.dataUrl,
+        width: cleaned.width,
+        height: cleaned.height,
+      });
+    },
+    [dict.sigModal.emptyWarning]
+  );
 
   // Dynamically load signature_pad only when modal opens on draw tab
   React.useEffect(() => {
@@ -178,6 +253,24 @@ export function SignatureModal({
       const ctx = c.getContext("2d");
       if (!ctx) return;
       ctx.drawImage(img, 0, 0, c.width, c.height);
+      if (kind === "seal") {
+        rawSealCanvasRef.current = c;
+        const cleaned = cleanSealCanvasToPngDataUrl(c, {
+          inkMode: sealInkMode,
+          threshold: sealThreshold,
+          opacity: sealOpacity,
+        });
+        if (cleaned.empty) {
+          setError(dict.sigModal.emptyWarning);
+          return;
+        }
+        setUploadedSig({
+          dataUrl: cleaned.dataUrl,
+          width: cleaned.width,
+          height: cleaned.height,
+        });
+        return;
+      }
       const cleaned = trimCanvasToPngDataUrl(c, {
         removeWhite: true,
         targetScale: c.width < 500 ? 3 : 1,
@@ -272,6 +365,21 @@ export function SignatureModal({
         setError(dict.sigModal.emptyWarning);
         return;
       }
+    } else if (tab === "generate") {
+      const fresh = generateNameSealPngDataUrl({
+        name: sealName,
+        style: sealStyle,
+        subtleWear: sealWear,
+      });
+      if (fresh.empty) {
+        setError(dict.sigModal.emptyWarning);
+        return;
+      }
+      result = {
+        dataUrl: fresh.dataUrl,
+        width: fresh.width,
+        height: fresh.height,
+      };
     } else {
       if (!uploadedSig) {
         setError(dict.sigModal.emptyWarning);
@@ -300,9 +408,11 @@ export function SignatureModal({
       <DialogContent closeLabel={dict.common.close}>
         <DialogHeader>
           <DialogTitle>
-            {kind === "initials"
-              ? dict.sigModal.titleInitials
-              : dict.sigModal.titleSignature}
+            {kind === "seal"
+              ? dict.sealModal.title
+              : kind === "initials"
+                ? dict.sigModal.titleInitials
+                : dict.sigModal.titleSignature}
           </DialogTitle>
           <DialogDescription>{dict.common.localOnlyBadge}</DialogDescription>
         </DialogHeader>
@@ -311,26 +421,38 @@ export function SignatureModal({
           value={tab}
           onValueChange={(v) => {
             setError(null);
-            setTab(v as "draw" | "type" | "upload");
+            setTab(v as "draw" | "type" | "upload" | "generate");
           }}
         >
           <TabsList>
-            <TabsTrigger value="draw" data-testid="sig-tab-draw">
-              <PenTool className="h-4 w-4" />
-              <span>{dict.sigModal.tabDraw}</span>
-            </TabsTrigger>
-            <TabsTrigger value="type" data-testid="sig-tab-type">
-              <Type className="h-4 w-4" />
-              <span>{dict.sigModal.tabType}</span>
-            </TabsTrigger>
+            {kind === "seal" && (
+              <TabsTrigger value="generate" data-testid="seal-tab-generate">
+                <Stamp className="h-4 w-4" />
+                <span>{dict.sealModal.tabGenerate}</span>
+              </TabsTrigger>
+            )}
+            {kind !== "seal" && (
+              <>
+                <TabsTrigger value="draw" data-testid="sig-tab-draw">
+                  <PenTool className="h-4 w-4" />
+                  <span>{dict.sigModal.tabDraw}</span>
+                </TabsTrigger>
+                <TabsTrigger value="type" data-testid="sig-tab-type">
+                  <Type className="h-4 w-4" />
+                  <span>{dict.sigModal.tabType}</span>
+                </TabsTrigger>
+              </>
+            )}
             <TabsTrigger value="upload" data-testid="sig-tab-upload">
               <ImageUp className="h-4 w-4" />
-              <span>{dict.sigModal.tabUpload}</span>
+              <span>
+                {kind === "seal" ? dict.sealModal.tabUpload : dict.sigModal.tabUpload}
+              </span>
             </TabsTrigger>
           </TabsList>
 
           {/* Ink colour selector shared by Draw and Type */}
-          {tab !== "upload" && (
+          {tab !== "upload" && tab !== "generate" && (
             <div className="mt-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <button
@@ -339,11 +461,11 @@ export function SignatureModal({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
                     inkColor === "#111827"
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-300 bg-white text-slate-700"
+                      ? "border-ink bg-ink text-envelope"
+                      : "border-air-deep bg-white text-ink-soft"
                   )}
                 >
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-900 ring-1 ring-white/50" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-ink ring-1 ring-white/50" />
                   {dict.sigModal.penBlack}
                 </button>
                 <button
@@ -353,7 +475,7 @@ export function SignatureModal({
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
                     inkColor === "#1d4ed8"
                       ? "border-blue-700 bg-blue-700 text-white"
-                      : "border-slate-300 bg-white text-slate-700"
+                      : "border-air-deep bg-white text-ink-soft"
                   )}
                 >
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-600 ring-1 ring-white/50" />
@@ -385,11 +507,79 @@ export function SignatureModal({
             </div>
           )}
 
+          <TabsContent value="generate">
+            <div className="space-y-3">
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+                {dict.sealModal.decorativeDisclaimer}
+              </p>
+
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: "jp_round", label: "Japan 認印 (Round)" },
+                    { id: "cn_square", label: "China 方章 (Square)" },
+                    { id: "kr_round", label: "Korea 도장 (Round)" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    data-testid={`seal-style-${opt.id}`}
+                    onClick={() => setSealStyle(opt.id)}
+                    className={cn(
+                      "rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
+                      sealStyle === opt.id
+                        ? "border-avion bg-ink text-envelope"
+                        : "border-air-deep bg-white text-ink-soft"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-ink-soft">
+                  {dict.sealModal.nameInputLabel}
+                </label>
+                <Input
+                  value={sealName}
+                  onChange={(e) => setSealName(e.target.value)}
+                  maxLength={4}
+                  data-testid="seal-name-input"
+                  placeholder="山田 / 张伟 / 김민준"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-xs text-ink-soft cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={sealWear}
+                  onChange={(e) => setSealWear(e.target.checked)}
+                  className="h-4 w-4 accent-avion"
+                />
+                <span>Subtle ink stamp texture</span>
+              </label>
+
+              {generatedSeal && (
+                <div className="flex flex-col items-center rounded-xl border border-air-deep bg-white p-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={generatedSeal.dataUrl}
+                    alt="Generated personal name seal"
+                    data-testid="generated-seal-preview"
+                    className="h-28 w-28 object-contain"
+                  />
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
           <TabsContent value="draw">
-            <p className="mb-2 text-xs text-slate-500">
+            <p className="mb-2 text-xs text-ink-soft">
               {dict.sigModal.drawHint}
             </p>
-            <div className="overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70">
+            <div className="overflow-hidden rounded-xl border-2 border-dashed border-air-deep bg-envelope/70">
               <canvas
                 ref={canvasRef}
                 data-testid="sig-draw-canvas"
@@ -399,7 +589,7 @@ export function SignatureModal({
           </TabsContent>
 
           <TabsContent value="type">
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-ink-soft">
               {dict.sigModal.typeLabel}
             </label>
             <Input
@@ -413,7 +603,7 @@ export function SignatureModal({
               data-testid="sig-type-input"
               maxLength={60}
             />
-            <p className="mt-3 mb-2 text-xs font-semibold text-slate-700">
+            <p className="mt-3 mb-2 text-xs font-semibold text-ink-soft">
               {dict.sigModal.fontLabel}
             </p>
             <div className="grid gap-2">
@@ -425,8 +615,8 @@ export function SignatureModal({
                   className={cn(
                     "flex items-center justify-between rounded-xl border px-4 py-3 text-start transition-colors cursor-pointer",
                     selectedFontId === f.id
-                      ? "border-teal-600 bg-teal-50/60 ring-1 ring-teal-600"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                      ? "border-avion bg-air/40/60 ring-1 ring-avion"
+                      : "border-air-deep bg-white hover:border-air-deep"
                   )}
                 >
                   <span
@@ -438,16 +628,89 @@ export function SignatureModal({
                         ? dict.sigModal.typePlaceholderInitials
                         : dict.sigModal.typePlaceholderSignature)}
                   </span>
-                  <span className="text-xs text-slate-500">{f.label}</span>
+                  <span className="text-xs text-ink-soft">{f.label}</span>
                 </button>
               ))}
             </div>
           </TabsContent>
 
           <TabsContent value="upload">
-            <p className="mb-3 text-xs text-slate-600">
-              {dict.sigModal.uploadHint}
+            <p className="mb-3 text-xs text-ink-soft">
+              {kind === "seal" ? dict.sealModal.uploadHint : dict.sigModal.uploadHint}
             </p>
+            {kind === "seal" && (
+              <div className="mb-3 space-y-2.5 rounded-xl border border-air-deep bg-envelope p-3">
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-ink-soft">
+                    {dict.sealModal.inkModeLabel}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "auto", label: dict.sealModal.inkAuto },
+                        { id: "red", label: dict.sealModal.inkRed },
+                        { id: "blue", label: dict.sealModal.inkBlue },
+                        { id: "black", label: dict.sealModal.inkBlack },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid={`seal-ink-${opt.id}`}
+                        onClick={() => {
+                          setSealInkMode(opt.id);
+                          reprocessUploadedSeal(opt.id, sealThreshold, sealOpacity);
+                        }}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs font-semibold cursor-pointer",
+                          sealInkMode === opt.id
+                            ? "border-avion bg-ink text-envelope"
+                            : "border-air-deep bg-white text-ink-soft"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-xs text-ink-soft">
+                    <span className="font-semibold">
+                      {dict.sealModal.thresholdLabel}: {sealThreshold}
+                    </span>
+                    <input
+                      type="range"
+                      min={150}
+                      max={245}
+                      value={sealThreshold}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setSealThreshold(v);
+                        reprocessUploadedSeal(sealInkMode, v, sealOpacity);
+                      }}
+                      className="mt-1 w-full accent-avion"
+                    />
+                  </label>
+                  <label className="block text-xs text-ink-soft">
+                    <span className="font-semibold">
+                      {dict.sealModal.opacityLabel}: {Math.round(sealOpacity * 100)}%
+                    </span>
+                    <input
+                      type="range"
+                      min={30}
+                      max={100}
+                      value={Math.round(sealOpacity * 100)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value) / 100;
+                        setSealOpacity(v);
+                        reprocessUploadedSeal(sealInkMode, sealThreshold, v);
+                      }}
+                      className="mt-1 w-full accent-avion"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
             <input
               ref={uploadInputRef}
               type="file"
@@ -470,14 +733,14 @@ export function SignatureModal({
             </Button>
 
             {uploadedSig && (
-              <div className="mt-3 rounded-xl border border-slate-200 bg-[linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9),linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9)] bg-[length:16px_16px] bg-[position:0_0,8px_8px] p-4">
+              <div className="mt-3 rounded-xl border border-air-deep bg-[linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9),linear-gradient(45deg,#f1f5f9_25%,transparent_25%,transparent_75%,#f1f5f9_75%,#f1f5f9)] bg-[length:16px_16px] bg-[position:0_0,8px_8px] p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={uploadedSig.dataUrl}
                   alt="Signature preview"
                   className="mx-auto max-h-28 object-contain"
                 />
-                <p className="mt-2 text-center text-xs font-medium text-teal-700">
+                <p className="mt-2 text-center text-xs font-medium text-avion">
                   {dict.sigModal.autoCleanNote}
                 </p>
               </div>
@@ -492,15 +755,15 @@ export function SignatureModal({
         )}
 
         {savedList.length > 0 && (
-          <div className="mt-4 border-t border-slate-200 pt-3">
-            <p className="mb-2 text-xs font-semibold text-slate-600">
-              {dict.editor.savedSignatures}
+          <div className="mt-4 border-t border-air-deep pt-3">
+            <p className="mb-2 text-xs font-semibold text-ink-soft">
+              {kind === "seal" ? dict.editor.savedSeals : dict.editor.savedSignatures}
             </p>
             <div className="flex flex-wrap gap-2">
               {savedList.slice(0, 6).map((item) => (
                 <div
                   key={item.id}
-                  className="group relative flex items-center rounded-lg border border-slate-200 bg-slate-50 p-1.5"
+                  className="group relative flex items-center rounded-lg border border-air-deep bg-envelope p-1.5"
                 >
                   <button
                     type="button"
@@ -525,7 +788,7 @@ export function SignatureModal({
                     type="button"
                     aria-label={dict.common.delete}
                     onClick={() => void handleDeleteSaved(item.id)}
-                    className="ms-1 rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                    className="ms-1 rounded p-1 text-ink-soft/70 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -549,7 +812,7 @@ export function SignatureModal({
             data-testid="sig-confirm-btn"
           >
             <Check className="h-4 w-4" />
-            {dict.sigModal.useThis}
+            {kind === "seal" ? dict.sealModal.useSeal : dict.sigModal.useThis}
           </Button>
         </div>
       </DialogContent>

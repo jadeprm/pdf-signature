@@ -5,8 +5,8 @@ import { ENABLED_LOCALES } from "@/config/site";
 
 describe("ICU MessageFormat & dictionary completeness", () => {
   it("interpolates variables cleanly", () => {
-    expect(formatIcu("Hello {name} from {brand}", { name: "Ada", brand: "Sealdee" })).toBe(
-      "Hello Ada from Sealdee"
+    expect(formatIcu("Hello {name} from {brand}", { name: "Ada", brand: "playdf" })).toBe(
+      "Hello Ada from playdf"
     );
   });
 

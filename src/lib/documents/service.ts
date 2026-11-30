@@ -24,14 +24,45 @@ export const recipientInputSchema = z.object({
 
 export const fieldInputSchema = z.object({
   recipientIndex: z.number().int().min(0).max(9),
-  kind: z.enum(["signature", "initials", "name", "date", "text", "checkbox"]),
+  kind: z.enum([
+    "signature",
+    "initials",
+    "name",
+    "date",
+    "text",
+    "checkbox",
+    "place",
+    "seal",
+    "thumb",
+  ]),
   page: z.number().int().min(1).max(SITE_CONFIG.maxPdfPages),
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
   w: z.number().min(0.01).max(1),
   h: z.number().min(0.01).max(1),
   required: z.boolean().default(true),
-  dateFormat: z.enum(["th", "iso"]).optional(),
+  dateFormat: z
+    .enum([
+      "th",
+      "iso",
+      "dmy_slash",
+      "dmy_dash",
+      "ymd_cjk",
+      "jp_reiwa",
+      "roc",
+      "kr_dot",
+      "indian_saka",
+      "hijri_umalqura",
+      "hijri_civil",
+      "cn_lunar",
+      "kr_dangi",
+      "bangla",
+    ])
+    .optional(),
+  numeralSystem: z.enum(["latin", "deva", "beng", "arabext"]).optional(),
+  label: z.string().trim().max(120).optional(),
+  groupId: z.string().trim().max(64).optional(),
+  opacity: z.number().min(0.2).max(1).optional(),
 });
 
 export const createDocumentInputSchema = z.object({
@@ -168,6 +199,10 @@ export async function createDraftDocument(options: {
           h: f.h,
           required: f.required,
           dateFormat: f.kind === "date" ? f.dateFormat ?? "th" : null,
+          numeralSystem: f.kind === "date" ? f.numeralSystem ?? "latin" : null,
+          label: f.label ?? null,
+          groupId: f.groupId ?? null,
+          opacity: f.kind === "seal" ? f.opacity ?? 0.9 : null,
         }))
       );
     }

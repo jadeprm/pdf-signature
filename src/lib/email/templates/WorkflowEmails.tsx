@@ -3,9 +3,9 @@ import { Button, Text } from "@react-email/components";
 import { BaseEmailLayout } from "./BaseLayout";
 
 const ctaStyle = {
-  backgroundColor: "#0f766e",
-  color: "#ffffff",
-  borderRadius: "8px",
+  backgroundColor: "#14213d",
+  color: "#f7f9fc",
+  borderRadius: "6px",
   padding: "12px 20px",
   fontSize: "14px",
   fontWeight: 700,
@@ -16,12 +16,12 @@ const ctaStyle = {
 };
 
 const msgStyle = {
-  backgroundColor: "#f8fafc",
-  borderLeft: "3px solid #0f766e",
+  backgroundColor: "#f7f9fc",
+  borderLeft: "3px solid #1d3f8f",
   padding: "10px 12px",
   margin: "12px 0",
   fontSize: "13px",
-  color: "#334155",
+  color: "#14213d",
   whiteSpace: "pre-wrap" as const,
 };
 

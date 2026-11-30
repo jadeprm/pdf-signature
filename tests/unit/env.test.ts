@@ -5,7 +5,7 @@ describe("P0-1: startup env validation & safe ?next= sanitization", () => {
   it("lists missing production env variable names without exposing values", () => {
     const res = validateServerEnv({
       NODE_ENV: "production",
-      NEXT_PUBLIC_SITE_URL: "https://sealdee.com",
+      NEXT_PUBLIC_SITE_URL: "https://playdf.app",
       DATABASE_URL: "postgres://secret-user:super-secret-password@host/db",
     } as unknown as NodeJS.ProcessEnv);
 

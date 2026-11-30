@@ -1,9 +1,11 @@
 import {
-  ENABLED_LOCALES,
+  DRAFT_LOCALES,
   SITE_CONFIG,
+  getEnabledLocales,
   type AnyLocaleCode,
   type Locale,
 } from "@/config/site";
+import type { DateFormat, NumeralSystem } from "@/lib/pdf/types";
 
 export interface LocaleMeta {
   code: AnyLocaleCode;
@@ -12,8 +14,18 @@ export interface LocaleMeta {
   nativeName: string;
   englishName: string;
   dir: "ltr" | "rtl";
-  defaultCalendar: "gregory" | "buddhist" | "japanese" | "roc";
+  defaultCalendar:
+    | "gregory"
+    | "buddhist"
+    | "japanese"
+    | "roc"
+    | "indian"
+    | "islamic-umalqura"
+    | "bangla";
+  defaultDateFormat: DateFormat;
+  defaultNumeralSystem: NumeralSystem;
   currency: string;
+  market: string;
 }
 
 export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
@@ -25,7 +37,10 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "English",
     dir: "ltr",
     defaultCalendar: "gregory",
+    defaultDateFormat: "iso",
+    defaultNumeralSystem: "latin",
     currency: "USD",
+    market: "Global",
   },
   th: {
     code: "th",
@@ -35,47 +50,49 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Thai",
     dir: "ltr",
     defaultCalendar: "buddhist",
+    defaultDateFormat: "th",
+    defaultNumeralSystem: "latin",
     currency: "THB",
+    market: "Thailand",
   },
-  id: {
-    code: "id",
-    bcp47: "id-ID",
-    ogLocale: "id_ID",
-    nativeName: "Bahasa Indonesia",
-    englishName: "Indonesian",
+  hi: {
+    code: "hi",
+    bcp47: "hi-IN",
+    ogLocale: "hi_IN",
+    nativeName: "हिन्दी",
+    englishName: "Hindi",
     dir: "ltr",
     defaultCalendar: "gregory",
-    currency: "IDR",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
+    currency: "INR",
+    market: "India",
   },
-  vi: {
-    code: "vi",
-    bcp47: "vi-VN",
-    ogLocale: "vi_VN",
-    nativeName: "Tiếng Việt",
-    englishName: "Vietnamese",
+  bn: {
+    code: "bn",
+    bcp47: "bn-BD",
+    ogLocale: "bn_BD",
+    nativeName: "বাংলা",
+    englishName: "Bengali",
     dir: "ltr",
     defaultCalendar: "gregory",
-    currency: "VND",
+    defaultDateFormat: "dmy_dash",
+    defaultNumeralSystem: "beng",
+    currency: "BDT",
+    market: "Bangladesh",
   },
-  ms: {
-    code: "ms",
-    bcp47: "ms-MY",
-    ogLocale: "ms_MY",
-    nativeName: "Bahasa Melayu",
-    englishName: "Malay",
-    dir: "ltr",
+  ur: {
+    code: "ur",
+    bcp47: "ur-PK",
+    ogLocale: "ur_PK",
+    nativeName: "اردو",
+    englishName: "Urdu",
+    dir: "rtl",
     defaultCalendar: "gregory",
-    currency: "MYR",
-  },
-  ja: {
-    code: "ja",
-    bcp47: "ja-JP",
-    ogLocale: "ja_JP",
-    nativeName: "日本語",
-    englishName: "Japanese",
-    dir: "ltr",
-    defaultCalendar: "japanese",
-    currency: "JPY",
+    defaultDateFormat: "dmy_dash",
+    defaultNumeralSystem: "latin",
+    currency: "PKR",
+    market: "Pakistan",
   },
   "zh-Hans": {
     code: "zh-Hans",
@@ -85,7 +102,10 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Chinese (Simplified)",
     dir: "ltr",
     defaultCalendar: "gregory",
+    defaultDateFormat: "ymd_cjk",
+    defaultNumeralSystem: "latin",
     currency: "CNY",
+    market: "China",
   },
   "zh-Hant": {
     code: "zh-Hant",
@@ -95,7 +115,23 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Chinese (Traditional)",
     dir: "ltr",
     defaultCalendar: "roc",
+    defaultDateFormat: "roc",
+    defaultNumeralSystem: "latin",
     currency: "TWD",
+    market: "Taiwan / Hong Kong",
+  },
+  ja: {
+    code: "ja",
+    bcp47: "ja-JP",
+    ogLocale: "ja_JP",
+    nativeName: "日本語",
+    englishName: "Japanese",
+    dir: "ltr",
+    defaultCalendar: "japanese",
+    defaultDateFormat: "jp_reiwa",
+    defaultNumeralSystem: "latin",
+    currency: "JPY",
+    market: "Japan",
   },
   ko: {
     code: "ko",
@@ -105,7 +141,75 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Korean",
     dir: "ltr",
     defaultCalendar: "gregory",
+    defaultDateFormat: "kr_dot",
+    defaultNumeralSystem: "latin",
     currency: "KRW",
+    market: "Korea",
+  },
+  id: {
+    code: "id",
+    bcp47: "id-ID",
+    ogLocale: "id_ID",
+    nativeName: "Bahasa Indonesia",
+    englishName: "Indonesian",
+    dir: "ltr",
+    defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
+    currency: "IDR",
+    market: "Indonesia",
+  },
+  vi: {
+    code: "vi",
+    bcp47: "vi-VN",
+    ogLocale: "vi_VN",
+    nativeName: "Tiếng Việt",
+    englishName: "Vietnamese",
+    dir: "ltr",
+    defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
+    currency: "VND",
+    market: "Vietnam",
+  },
+  ms: {
+    code: "ms",
+    bcp47: "ms-MY",
+    ogLocale: "ms_MY",
+    nativeName: "Bahasa Melayu",
+    englishName: "Malay",
+    dir: "ltr",
+    defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
+    currency: "MYR",
+    market: "Malaysia",
+  },
+  ta: {
+    code: "ta",
+    bcp47: "ta-IN",
+    ogLocale: "ta_IN",
+    nativeName: "தமிழ்",
+    englishName: "Tamil",
+    dir: "ltr",
+    defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
+    currency: "INR",
+    market: "India / Singapore",
+  },
+  te: {
+    code: "te",
+    bcp47: "te-IN",
+    ogLocale: "te_IN",
+    nativeName: "తెలుగు",
+    englishName: "Telugu",
+    dir: "ltr",
+    defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
+    currency: "INR",
+    market: "India",
   },
   es: {
     code: "es",
@@ -115,7 +219,10 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Spanish",
     dir: "ltr",
     defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
     currency: "EUR",
+    market: "Global Spanish",
   },
   "pt-BR": {
     code: "pt-BR",
@@ -125,7 +232,10 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Portuguese (Brazil)",
     dir: "ltr",
     defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
     currency: "BRL",
+    market: "Brazil",
   },
   ar: {
     code: "ar",
@@ -134,8 +244,11 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     nativeName: "العربية",
     englishName: "Arabic",
     dir: "rtl",
-    defaultCalendar: "gregory",
+    defaultCalendar: "islamic-umalqura",
+    defaultDateFormat: "dmy_dash",
+    defaultNumeralSystem: "latin",
     currency: "USD",
+    market: "MENA",
   },
   he: {
     code: "he",
@@ -145,16 +258,26 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
     englishName: "Hebrew",
     dir: "rtl",
     defaultCalendar: "gregory",
+    defaultDateFormat: "dmy_slash",
+    defaultNumeralSystem: "latin",
     currency: "ILS",
+    market: "Israel",
   },
 };
 
-export function isEnabledLocale(value: string | undefined | null): value is Locale {
+export function isEnabledLocale(
+  value: string | undefined | null,
+  env?: NodeJS.ProcessEnv
+): value is Locale {
   if (!value) return false;
-  return (ENABLED_LOCALES as readonly string[]).includes(value);
+  return (getEnabledLocales(env) as readonly string[]).includes(value);
 }
 
-export function getLocaleMeta(locale: Locale): LocaleMeta {
+export function isDraftLocale(locale: Locale): boolean {
+  return DRAFT_LOCALES.has(locale);
+}
+
+export function getLocaleMeta(locale: AnyLocaleCode): LocaleMeta {
   return LOCALE_METADATA[locale] ?? LOCALE_METADATA[SITE_CONFIG.defaultLocale];
 }
 
@@ -166,6 +289,7 @@ const CRAWLER_PATTERNS = [
   "slurp",
   "duckduckbot",
   "baiduspider",
+  "yeti", // Naver
   "yandexbot",
   "applebot",
   "sogou",
@@ -192,12 +316,33 @@ export function isSearchCrawler(userAgent: string | null | undefined): boolean {
   return CRAWLER_PATTERNS.some((p) => lower.includes(p));
 }
 
+function mapChineseTag(tag: string): Locale | null {
+  if (
+    tag.includes("hant") ||
+    tag.includes("-tw") ||
+    tag.includes("-hk") ||
+    tag.includes("-mo")
+  ) {
+    return "zh-Hant";
+  }
+  if (
+    tag === "zh" ||
+    tag.includes("hans") ||
+    tag.includes("-cn") ||
+    tag.includes("-sg")
+  ) {
+    return "zh-Hans";
+  }
+  return null;
+}
+
 /**
  * Matches an Accept-Language header or navigator.languages array against
  * enabled locales (highest q-value first). Returns null if no match.
  */
 export function matchAcceptLanguage(
-  acceptLanguage: string | null | undefined
+  acceptLanguage: string | null | undefined,
+  enabledLocales: readonly Locale[] = getEnabledLocales()
 ): Locale | null {
   if (!acceptLanguage) return null;
 
@@ -216,13 +361,20 @@ export function matchAcceptLanguage(
     .sort((a, b) => b.q - a.q);
 
   for (const { tag } of entries) {
+    // Handle Chinese script/region mapping cleanly before generic prefix matching
+    if (tag === "zh" || tag.startsWith("zh-")) {
+      const zhTarget = mapChineseTag(tag);
+      if (zhTarget && enabledLocales.includes(zhTarget)) return zhTarget;
+    }
+
     // Exact match (case-insensitive)
-    for (const loc of ENABLED_LOCALES) {
+    for (const loc of enabledLocales) {
       if (loc.toLowerCase() === tag) return loc;
     }
-    // Base language prefix match (e.g. "th-th" -> "th", "en-gb" -> "en")
+
+    // Base language prefix match (e.g. "th-th" -> "th", "ur-pk" -> "ur", "hi-in" -> "hi")
     const base = tag.split("-")[0];
-    for (const loc of ENABLED_LOCALES) {
+    for (const loc of enabledLocales) {
       if (loc.toLowerCase() === base || loc.toLowerCase().startsWith(`${base}-`)) {
         return loc;
       }
@@ -236,8 +388,9 @@ export function matchAcceptLanguage(
  * Resolves the best locale from an ordered list of browser language tags.
  */
 export function matchNavigatorLanguages(
-  languages: readonly string[] | undefined | null
+  languages: readonly string[] | undefined | null,
+  enabledLocales: readonly Locale[] = getEnabledLocales()
 ): Locale | null {
   if (!languages || languages.length === 0) return null;
-  return matchAcceptLanguage(languages.join(","));
+  return matchAcceptLanguage(languages.join(","), enabledLocales);
 }

@@ -12,10 +12,12 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
+  Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ShareLinkDialog } from "@/components/share/ShareLinkDialog";
 import { formatBangkokDateTime } from "@/lib/pdf/dates";
 
 interface DetailResponse {
@@ -62,6 +64,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
   const [notice, setNotice] = React.useState<string | null>(null);
   const [editingRecId, setEditingRecId] = React.useState<string | null>(null);
   const [editEmail, setEditEmail] = React.useState("");
+  const [shareOpen, setShareOpen] = React.useState(false);
 
   const [reloadTick, setReloadTick] = React.useState(0);
   const triggerReload = React.useCallback(() => {
@@ -160,7 +163,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+        <Loader2 className="h-6 w-6 animate-spin text-avion" />
       </div>
     );
   }
@@ -169,10 +172,10 @@ export function DocumentDetailClient({ id }: { id: string }) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 text-center">
         <AlertCircle className="mx-auto h-10 w-10 text-red-600" />
-        <p className="mt-3 font-bold text-slate-900">{error}</p>
+        <p className="mt-3 font-bold text-ink">{error}</p>
         <Link
           href="/dashboard"
-          className="mt-4 inline-block text-sm font-semibold text-teal-700 underline"
+          className="mt-4 inline-block text-sm font-semibold text-avion underline"
         >
           กลับแดชบอร์ด
         </Link>
@@ -187,20 +190,20 @@ export function DocumentDetailClient({ id }: { id: string }) {
     <main className="mx-auto max-w-4xl px-4 py-8">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>กลับแดชบอร์ด</span>
       </Link>
 
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-air-deep bg-white p-6 shadow-xs">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900">{doc.title}</h1>
+            <h1 className="text-2xl font-bold text-ink">{doc.title}</h1>
             <Badge
               variant={
                 doc.status === "completed"
-                  ? "teal"
+                  ? "avion"
                   : doc.status === "declined"
                     ? "red"
                     : "amber"
@@ -210,7 +213,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
               {doc.status}
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-ink-soft">
             ID: {doc.id} • SHA-256 ต้นฉบับ: {doc.originalSha256.slice(0, 16)}…
           </p>
         </div>
@@ -245,6 +248,16 @@ export function DocumentDetailClient({ id }: { id: string }) {
             <Download className="h-3.5 w-3.5" />
             ประวัติการลงนาม
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="detail-share-btn"
+            onClick={() => setShareOpen(true)}
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            แชร์ลิงก์
+          </Button>
           {active && (
             <Button
               type="button"
@@ -260,7 +273,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
       </div>
 
       {notice && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-air-deep bg-air/40 p-3 text-sm text-ink">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -272,8 +285,8 @@ export function DocumentDetailClient({ id }: { id: string }) {
       )}
 
       {/* Recipients */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-bold text-slate-900">ผู้รับเอกสาร</h2>
+      <section className="mt-6 rounded-2xl border border-air-deep bg-white p-6">
+        <h2 className="text-base font-bold text-ink">ผู้รับเอกสาร</h2>
         <div className="mt-3 space-y-3">
           {recipients.map((r) => {
             const canEdit =
@@ -286,12 +299,12 @@ export function DocumentDetailClient({ id }: { id: string }) {
             return (
               <div
                 key={r.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-air-deep bg-envelope p-3.5"
               >
                 <div>
-                  <p className="font-bold text-slate-900">
+                  <p className="font-bold text-ink">
                     {r.name}{" "}
-                    <span className="text-xs font-normal text-slate-500">
+                    <span className="text-xs font-normal text-ink-soft">
                       ({r.role})
                     </span>
                   </p>
@@ -319,7 +332,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
                       </Button>
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-600">{r.email}</p>
+                    <p className="text-xs text-ink-soft">{r.email}</p>
                   )}
                   {r.declineReason && (
                     <p className="mt-1 text-xs font-semibold text-red-700">
@@ -329,7 +342,7 @@ export function DocumentDetailClient({ id }: { id: string }) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Badge variant={r.status === "signed" || r.status === "approved" ? "teal" : r.status === "declined" ? "red" : "slate"}>
+                  <Badge variant={r.status === "signed" || r.status === "approved" ? "avion" : r.status === "declined" ? "red" : "ink"}>
                     {r.status}
                   </Badge>
                   {canEdit && (
@@ -365,18 +378,18 @@ export function DocumentDetailClient({ id }: { id: string }) {
       </section>
 
       {/* Timeline */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <Clock className="h-4 w-4 text-teal-700" />
+      <section className="mt-6 rounded-2xl border border-air-deep bg-white p-6">
+        <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+          <Clock className="h-4 w-4 text-avion" />
           <span>ประวัติเหตุการณ์ (Timeline)</span>
         </h2>
-        <ol className="mt-4 space-y-3 border-s-2 border-teal-200 ps-4">
+        <ol className="mt-4 space-y-3 border-s-2 border-air-deep ps-4">
           {timeline.map((ev) => (
             <li key={ev.id} className="text-sm">
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-ink">
                 {ev.eventType} {ev.actorEmail ? `— ${ev.actorEmail}` : ""}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-soft">
                 {formatBangkokDateTime(ev.createdAt)}
                 {ev.ip ? ` • IP: ${ev.ip}` : ""}
               </p>
@@ -384,6 +397,18 @@ export function DocumentDetailClient({ id }: { id: string }) {
           ))}
         </ol>
       </section>
+
+      <ShareLinkDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        locale="th"
+        title={doc.title}
+        url={
+          typeof window !== "undefined"
+            ? `${window.location.origin}/dashboard/${doc.id}`
+            : `/dashboard/${doc.id}`
+        }
+      />
     </main>
   );
 }

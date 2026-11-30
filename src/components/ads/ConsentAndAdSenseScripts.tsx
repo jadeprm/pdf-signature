@@ -1,10 +1,15 @@
 import { headers } from "next/headers";
 import Script from "next/script";
+import {
+  CONSENT_STORAGE_KEY,
+  LEGACY_CONSENT_KEYS,
+} from "@/lib/consent/storage";
 
 /**
  * Loads Google Consent Mode v2 defaults BEFORE Google Funding Choices CMP
  * (EEA/UK/CH) and Google AdSense.
  * - Sets all ad/analytics consent defaults to 'denied' before any tag runs.
+ * - Migrates legacy `sealdee_consent_v2` / `pdpa_ad_consent` -> `playdf_consent_v2` once.
  * - Automatically honors Global Privacy Control (navigator.globalPrivacyControl / Sec-GPC: 1).
  * - Uses per-request CSP nonce (zero 'unsafe-inline' in production).
  * - ONLY rendered on published (non-draft) marketing content pages — NEVER in
@@ -29,6 +34,7 @@ export async function ConsentAndAdSenseScripts({
   }
 
   const normalizedPub = pubId.replace(/^ca-/, "");
+  const legacyListJson = JSON.stringify(LEGACY_CONSENT_KEYS);
 
   const consentInit = `
     window.dataLayer = window.dataLayer || [];
@@ -42,7 +48,26 @@ export async function ConsentAndAdSenseScripts({
     });
     try {
       var gpc = ${serverGpc ? "true" : "false"} || navigator.globalPrivacyControl === true;
-      var raw = localStorage.getItem('sealdee_consent_v2') || localStorage.getItem('pdpa_ad_consent');
+      var curKey = ${JSON.stringify(CONSENT_STORAGE_KEY)};
+      var legacyKeys = ${legacyListJson};
+      var raw = localStorage.getItem(curKey);
+      if (!raw) {
+        for (var i = 0; i < legacyKeys.length; i++) {
+          var oldVal = localStorage.getItem(legacyKeys[i]);
+          if (oldVal) {
+            raw = oldVal;
+            localStorage.setItem(curKey, oldVal);
+            break;
+          }
+        }
+      }
+      if (raw) {
+        for (var j = 0; j < legacyKeys.length; j++) {
+          if (localStorage.getItem(legacyKeys[j]) !== null) {
+            localStorage.removeItem(legacyKeys[j]);
+          }
+        }
+      }
       var personalized = false;
       var adStorage = 'denied';
       if (raw) {

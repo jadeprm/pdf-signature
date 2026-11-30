@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T11:26:18.436506Z",
+  "title": "Design System: playdf",
+  "extensions": {
+    "colorMeta": {
+      "air": {
+        "role": "neutral",
+        "displayName": "Air (onionskin)",
+        "canonical": "#dde7f3",
+        "tonalRamp": [
+          "#424549",
+          "#6e747a",
+          "#9ba2aa",
+          "#c7d0db",
+          "#e4ecf5",
+          "#ecf2f8",
+          "#f5f8fb",
+          "#fcfdfe"
+        ]
+      },
+      "air-deep": {
+        "role": "neutral",
+        "displayName": "Air Deep",
+        "canonical": "#c6d6ea",
+        "tonalRamp": [
+          "#3b4046",
+          "#636b75",
+          "#8b96a4",
+          "#b2c1d3",
+          "#d1deee",
+          "#e0e8f3",
+          "#eef3f9",
+          "#f9fbfd"
+        ]
+      },
+      "envelope": {
+        "role": "neutral",
+        "displayName": "Envelope",
+        "canonical": "#f7f9fc",
+        "tonalRamp": [
+          "#4a4b4c",
+          "#7c7c7e",
+          "#adaeb0",
+          "#dee0e3",
+          "#f9fafd",
+          "#fbfcfd",
+          "#fdfdfe",
+          "#fefeff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Postmark Ink",
+        "canonical": "#14213d",
+        "tonalRamp": [
+          "#060a12",
+          "#0a101e",
+          "#0e172b",
+          "#121e37",
+          "#434d64",
+          "#7e8594",
+          "#b8bcc5",
+          "#e8e9ec"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#3a4a68",
+        "tonalRamp": [
+          "#11161f",
+          "#1d2534",
+          "#293449",
+          "#34435e",
+          "#616e86",
+          "#939bac",
+          "#c4c9d2",
+          "#ebedf0"
+        ]
+      },
+      "stamp-red": {
+        "role": "primary",
+        "displayName": "Stamp Red",
+        "canonical": "#c8102e",
+        "tonalRamp": [
+          "#3c050e",
+          "#640817",
+          "#8c0b20",
+          "#b40e29",
+          "#d34058",
+          "#e17c8c",
+          "#eeb7c0",
+          "#fae7ea"
+        ]
+      },
+      "stamp-red-deep": {
+        "role": "primary",
+        "displayName": "Stamp Red Deep",
+        "canonical": "#a00d25",
+        "tonalRamp": [
+          "#30040b",
+          "#500612",
+          "#70091a",
+          "#900c21",
+          "#b33d51",
+          "#cb7a87",
+          "#e2b6be",
+          "#f6e7e9"
+        ]
+      },
+      "avion-blue": {
+        "role": "secondary",
+        "displayName": "Avion Blue",
+        "canonical": "#1d3f8f",
+        "tonalRamp": [
+          "#09132b",
+          "#0e2048",
+          "#142c64",
+          "#1a3981",
+          "#4a65a5",
+          "#8395c1",
+          "#bbc5dd",
+          "#e8ecf4"
+        ]
+      },
+      "avion-blue-deep": {
+        "role": "secondary",
+        "displayName": "Avion Blue Deep",
+        "canonical": "#142f6d",
+        "tonalRamp": [
+          "#060e21",
+          "#0a1836",
+          "#0e214c",
+          "#122a62",
+          "#43598a",
+          "#7e8daf",
+          "#b8c1d3",
+          "#e8eaf0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "H1 only."
+      },
+      "heading": {
+        "displayName": "Heading",
+        "purpose": "Section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, Latin and Thai."
+      },
+      "label": {
+        "displayName": "Postal label",
+        "purpose": "Caps labels on airmail stickers and buttons (Latin)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 1px 2px rgb(20 33 61 / 0.06), 0 12px 32px -20px rgb(20 33 61 / 0.35)",
+        "purpose": "The hero letter sheet only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "State transitions (window drag state)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink button for the main action.",
+      "html": "<button class=\"ds-btn-primary\">Choose a PDF</button>",
+      "css": ".ds-btn-primary{background:var(--ink,#14213d);color:var(--envelope,#f7f9fc);height:48px;padding:0 20px;border:0;border-radius:6px;font:600 16px/1 Anuphan,system-ui,sans-serif;box-shadow:0 1px 2px rgb(20 33 61/.3),0 10px 20px -10px rgb(20 33 61/.6);transition:background .18s cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{background:var(--avion-blue,#1d3f8f)}.ds-btn-primary:focus-visible{outline:2px solid var(--avion-blue,#1d3f8f);outline-offset:3px}"
+    },
+    {
+      "name": "Envelope Window",
+      "kind": "custom",
+      "description": "The drop zone: dashed avion border, recessed; Par Avion stripes while dragging.",
+      "html": "<div class=\"ds-window\"><p>Drop a PDF in the window</p></div>",
+      "css": ".ds-window{padding:28px;border:2px dashed rgb(29 63 143/.45);border-radius:10px;background:linear-gradient(180deg,rgb(221 231 243/.55),rgb(221 231 243/.25));box-shadow:inset 0 2px 6px rgb(20 33 61/.08)}.ds-window p{margin:0;font:700 24px/1.1 'Bricolage Grotesque',sans-serif;color:var(--ink,#14213d)}.ds-window:hover{border-style:solid;border-color:transparent;background:linear-gradient(#f7f9fc,#f7f9fc) padding-box,repeating-linear-gradient(-45deg,#c8102e 0 10px,#f7f9fc 10px 15px,#1d3f8f 15px 25px,#f7f9fc 25px 30px) border-box}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Header links on air.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Sign PDF</a><a href=\"#\">Request Signatures</a><a href=\"#\">Guides</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px;background:var(--air,#dde7f3);padding:12px}.ds-nav a{padding:6px 8px;border-radius:6px;color:var(--ink-soft,#3a4a68);font:600 14px Anuphan,sans-serif;text-decoration:none}.ds-nav a:hover{background:rgb(247 249 252/.7);color:var(--stamp-red,#c8102e)}.ds-nav a:focus-visible{outline:2px solid var(--avion-blue,#1d3f8f);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outline action beside the drop zone.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Request signatures</a>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;background:#fff;color:var(--ink,#14213d);border:1px solid rgb(20 33 61/.25);border-radius:6px;font:600 16px/1 Anuphan,system-ui,sans-serif;text-decoration:none}.ds-btn-secondary:hover{border-color:var(--avion-blue,#1d3f8f);color:var(--avion-blue,#1d3f8f)}.ds-btn-secondary:focus-visible{outline:2px solid var(--avion-blue,#1d3f8f);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Registered mail, plainly done",
+    "overview": "playdf should feel like a well-run post office: official, calm, and easy for anyone to use the first time. The airmail idea survives as an accent: a thin Par Avion edge on the hero sheet, the closing panel and the footer, and the stamp logo.",
+    "keyCharacteristics": [
+      "White page; the hero sits on a pale air-blue band as one white letter sheet with a thin Par Avion edge.",
+      "The primary action (choose a PDF) is visible in the first viewport on every screen size.",
+      "Sentence-case labels, plain words first, metaphor second.",
+      "Stamp red is the logo and the final step only; avion blue carries links and icons."
+    ],
+    "rules": [
+      {
+        "name": "The Thin Edge Rule",
+        "body": "Par Avion stripes are 6px edges on the hero sheet, the closing panel and the footer, nothing more.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is Rare Rule",
+        "body": "Stamp red marks the logo, the last step and errors. It is not a button colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Thai Leading Rule",
+        "body": "Under :lang(th) headings take 1.22 leading and zero tracking.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do put the working action (drop zone) in the first viewport.",
+      "Do write in plain, formal sentence case; explain the metaphor, don't lead with it.",
+      "Do keep \"your file is not uploaded\" visible beside the action."
+    ],
+    "donts": [
+      "Don't frame whole sections in chevrons, or use postmarks small enough that their text cannot be read.",
+      "Don't use stamp red for buttons or body text.",
+      "Don't put a label or eyebrow above a heading.",
+      "Don't use hard offset shadows, gradient text, or icon-tile card grids.",
+      "Don't load ad scripts on any page that shows a document."
+    ]
+  }
+}

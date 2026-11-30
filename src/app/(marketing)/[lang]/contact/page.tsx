@@ -44,10 +44,10 @@ export default async function ContactPage({
       <DraftBanner isDraft={IS_CONTACT_DRAFT} />
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-12">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">
+          <h1 className="text-3xl font-bold text-ink">
             {isTh ? "ติดต่อเรา" : "Contact Us"}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-soft">
             {isTh
               ? "สอบถามการใช้งาน แจ้งปัญหา หรือใช้สิทธิเจ้าของข้อมูลส่วนบุคคล (PDPA)"
               : "Questions, abuse reports, or privacy requests."}

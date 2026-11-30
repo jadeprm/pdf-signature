@@ -57,13 +57,13 @@ export default async function GuideDetailPage({
       <article className="mx-auto max-w-3xl px-4 py-10">
         <Link
           href={`/${locale}/guides`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>{locale === "th" ? "คู่มือทั้งหมด" : "All guides"}</span>
         </Link>
 
-        <div className="mt-6 space-y-5 text-slate-800 leading-relaxed [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-slate-900 [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-5 [&_h3]:text-base [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-teal-700 [&_a]:underline [&_blockquote]:rounded-xl [&_blockquote]:border [&_blockquote]:border-amber-200 [&_blockquote]:bg-amber-50 [&_blockquote]:p-4 [&_blockquote]:text-xs [&_blockquote]:text-amber-950">
+        <div className="mt-6 space-y-5 text-ink leading-relaxed [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-ink [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mt-5 [&_h3]:text-base [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-avion [&_a]:underline [&_blockquote]:rounded-xl [&_blockquote]:border [&_blockquote]:border-amber-200 [&_blockquote]:bg-amber-50 [&_blockquote]:p-4 [&_blockquote]:text-xs [&_blockquote]:text-amber-950">
           <MDXRemote source={doc.content} />
         </div>
 

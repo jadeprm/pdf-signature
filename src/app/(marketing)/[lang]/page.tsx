@@ -1,21 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ShieldCheck,
-  Sparkles,
-  Smartphone,
-  FileSignature,
-  ArrowRight,
-  Mail,
-  CheckCircle2,
-  Calendar,
-  Stamp,
-  HelpCircle,
-  BookOpen,
-  Lock,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Lock, Mail } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { getDictionary, isLocale } from "@/lib/i18n";
+import { getDictionary, isDraftLocale, isLocale } from "@/lib/i18n";
 import {
   buildLocalizedMetadata,
   faqPageJsonLd,
@@ -23,7 +10,7 @@ import {
   webSiteJsonLd,
 } from "@/lib/seo/metadata";
 import { listGuides, PAGE_DRAFT_FLAGS } from "@/lib/content/mdx";
-import { Badge } from "@/components/ui/badge";
+import { EnvelopeDropzone } from "@/components/pdf/EnvelopeDropzone";
 import { DraftBanner } from "@/components/content/DraftBanner";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ConsentAndAdSenseScripts } from "@/components/ads/ConsentAndAdSenseScripts";
@@ -64,71 +51,30 @@ export default async function HomePage({
   const tools = [
     {
       href: `/${locale}/sign-pdf`,
-      icon: <FileSignature className="h-5 w-5" />,
       title: dict.home.toolSelfSignTitle,
       desc: dict.home.toolSelfSignDesc,
     },
     {
       href: `/${locale}/sign-pdf`,
-      icon: <Stamp className="h-5 w-5" />,
       title: dict.home.toolSealTitle,
       desc: dict.home.toolSealDesc,
     },
     {
       href: `/${locale}/request-signatures`,
-      icon: <Mail className="h-5 w-5" />,
       title: dict.home.toolRequestTitle,
       desc: dict.home.toolRequestDesc,
     },
     {
       href: `/${locale}/approve-documents`,
-      icon: <CheckCircle2 className="h-5 w-5" />,
       title: dict.home.toolApproveTitle,
       desc: dict.home.toolApproveDesc,
     },
     {
       href: `/${locale}/add-date-name-pdf`,
-      icon: <Calendar className="h-5 w-5" />,
       title: dict.home.toolDateTitle,
       desc: dict.home.toolDateDesc,
     },
   ];
-
-  const steps = isTh
-    ? [
-        {
-          num: "1",
-          title: "เลือกไฟล์ PDF จากเครื่อง",
-          desc: "ลากไฟล์ PDF ขนาดไม่เกิน 25 MB (สูงสุด 200 หน้า) มาวาง หรือเปิดบนมือถือ ระบบตรวจหัวไฟล์ %PDF- และรองรับหน้าเอกสารที่หมุน 90°/180°/270° พร้อม CropBox อย่างแม่นยำ",
-        },
-        {
-          num: "2",
-          title: "วาด พิมพ์ อัปโหลดลายเซ็น หรือใส่ช่องผู้รับ",
-          desc: "สร้างลายเซ็นได้ 3 แบบ (วาดหมึกดำ/น้ำเงิน, พิมพ์ฟอนต์ลายมือไทย Charm/Mali, อัปโหลดรูปลบพื้นหลังอัตโนมัติ) พร้อมวันที่ พ.ศ./ค.ศ. และช่องข้อความ หรือส่งให้ผู้ลงนาม/ผู้อนุมัติสูงสุด 10 คนทางอีเมล",
-        },
-        {
-          num: "3",
-          title: "ดาวน์โหลดไฟล์ที่ลงนามแล้วทันที",
-          desc: "รวมลายเซ็นและข้อความลงในไฟล์ PDF ใหม่ที่คมชัดโดยไม่แก้ไฟล์ต้นฉบับ สำหรับคำขอทางอีเมล ระบบแนบหน้าประวัติการลงนาม (Audit Trail) พร้อมค่า SHA-256 ให้ครบถ้วน",
-        },
-      ]
-    : [
-        {
-          num: "1",
-          title: "Open your PDF locally or upload for a request",
-          desc: "Drop any PDF up to 25 MB and 200 pages on desktop or phone. Pages rotated 90°, 180°, or 270° with custom CropBox offsets are handled accurately so stamps land exactly where shown.",
-        },
-        {
-          num: "2",
-          title: "Place signatures, seals, dates & text",
-          desc: "Draw with finger or mouse, type in handwriting fonts, upload a signature or red/blue stamp with automatic background cleanup, and insert local calendar dates (Gregorian, Buddhist Era, Japanese Era, ROC, ISO) in any script including Thai, CJK, and Arabic.",
-        },
-        {
-          num: "3",
-          title: "Download signed PDF or collect approvals",
-          desc: "Flatten your fields into a clean new PDF without touching the original. For multi-party workflows, invite up to 10 signers, approvers, or CC recipients and receive the final PDF with a tamper-evident SHA-256 audit trail.",
-        },
-      ];
 
   const comparisonRows = isTh
     ? [
@@ -272,14 +218,112 @@ export default async function HomePage({
         },
       ];
 
+
+  const t = isTh
+    ? {
+        privacyNote: "ไฟล์ของคุณไม่ถูกอัปโหลด ประมวลผลบนเครื่องนี้เท่านั้น",
+        sendCta: "ส่งให้ผู้อื่นลงนาม",
+        sendNote: "ส่งได้สูงสุด 10 คน ผู้รับไม่ต้องสมัครสมาชิก",
+        facts: ["ใช้งานฟรี", "ไม่ต้องสมัครเพื่อเซ็นเอง", "ไม่มีโฆษณาในหน้าเอกสาร"],
+        routeTitle: "ส่งเอกสารให้ผู้อื่นลงนามได้อย่างไร",
+        routeLead:
+          "คำขอลายเซ็นเดินทางเหมือนจดหมายลงทะเบียน แต่ละขั้นตอนถูกบันทึกเวลาไว้ และรวมเป็นหน้าประวัติการลงนามท้ายเอกสาร",
+        routeStops: [
+          { mark: "ส่งออก", title: "อัปโหลดและกำหนดจุดลงนาม", body: "เลือกไฟล์ PDF ระบุผู้ลงนามหรือผู้อนุมัติ และวางช่องลายเซ็นให้แต่ละคน" },
+          { mark: "ลงนาม", title: "ผู้ลงนามได้รับลิงก์ทางอีเมล", body: "เปิดลิงก์แล้วลงนามได้ทันทีบนมือถือหรือคอมพิวเตอร์ ไม่ต้องสมัครสมาชิก" },
+          { mark: "อนุมัติ", title: "ผู้อนุมัติพิจารณาเอกสาร", body: "กดอนุมัติ หรือปฏิเสธพร้อมระบุเหตุผล ตามลำดับที่คุณกำหนดหรือพร้อมกัน" },
+          { mark: "เสร็จสิ้น", title: "ทุกคนได้รับเอกสารฉบับสมบูรณ์", body: "PDF ที่ลงนามครบ พร้อมหน้าประวัติการลงนามและค่า SHA-256" },
+        ],
+        routeLink: "อ่านวิธีส่งขอลายเซ็นโดยละเอียด",
+        ratesTitle: "เลือกวิธีที่เหมาะกับเอกสารของคุณ",
+        ratesLead: "ทั้งสองวิธีใช้งานฟรี และไม่มีโฆษณาในหน้าที่แสดงเอกสารของคุณ",
+        rateFeature: "หัวข้อ",
+        rateLocal: "เซ็นด้วยตัวเอง",
+        rateLocalSub: "ประมวลผลบนเครื่อง",
+        rateAir: "ส่งขอลายเซ็น",
+        rateAirSub: "ทางอีเมล สูงสุด 10 คน",
+        anywhereTitle: "รองรับเอกสารจากทุกประเทศ",
+        anywhereFacts: [
+          { title: "ไฟล์ไม่ออกจากเครื่อง", body: "โหมดเซ็นเองทำงานในเบราว์เซอร์ทั้งหมด หน้าเซ็นไม่มีสคริปต์โฆษณา และไม่มีการส่งไฟล์ผ่านเครือข่าย" },
+          { title: "ภาษาไทยและอักษรอื่นแสดงถูกต้อง", body: "สระและวรรณยุกต์ไม่ลอย ตัวอักษรจีน ญี่ปุ่น และอาหรับคมชัด" },
+          { title: "เอกสารสแกนเอียงก็วางตรง", body: "หน้าที่หมุน 90°, 180°, 270° หรือมี CropBox ลายเซ็นในไฟล์ที่ได้อยู่ตรงกับที่เห็นบนจอ" },
+        ],
+        datesCaption: "รูปแบบวันที่ที่รองรับ",
+        dateRows: [
+          ["พุทธศักราช", "29 พ.ย. 2569"],
+          ["คริสต์ศักราช", "29 Nov 2026"],
+          ["ปีศักราชญี่ปุ่น", "令和8年11月29日"],
+          ["ปีหมินกั๋ว (ไต้หวัน)", "民國115年11月29日"],
+          ["ISO 8601", "2026-11-29"],
+        ],
+        faqTitle: "คำถามที่พบบ่อย",
+        guidesTitle: "คู่มือ",
+        guidesAll: "ดูคู่มือทั้งหมด",
+        toolsTitle: "บริการทั้งหมด",
+        closeTitle: "พร้อมลงนามเอกสารแล้วหรือยัง",
+        closeBody: "เลือกไฟล์ PDF แล้วเริ่มได้ทันที ไม่ต้องสมัคร ไม่ต้องอัปโหลด",
+        closeCta: "เซ็น PDF ตอนนี้",
+      }
+    : {
+        privacyNote: "Your file is not uploaded. It is processed on this device only.",
+        sendCta: "Request signatures",
+        sendNote: "Up to 10 people. Recipients don't need an account.",
+        facts: ["Free to use", "No account needed to sign", "No ads on document pages"],
+        routeTitle: "How a signature request works",
+        routeLead:
+          "A request travels like registered mail. Every step is time-stamped and collected into an audit page attached to the final document.",
+        routeStops: [
+          { mark: "POSTED", title: "Upload and place fields", body: "Choose the PDF, add signers or approvers, and mark where each person signs." },
+          { mark: "SIGNED", title: "Signers get an email link", body: "They open it and sign on any phone or computer. No account needed." },
+          { mark: "APPROVED", title: "Approvers review", body: "They approve, or decline with a reason, in the order you set or all at once." },
+          { mark: "RETURNED", title: "Everyone gets the final PDF", body: "Fully signed, with an audit page and SHA-256 hashes of both files." },
+        ],
+        routeLink: "Read the full guide to signature requests",
+        ratesTitle: "Choose the right way to sign",
+        ratesLead: "Both are free, and no page that shows your document ever carries an ad.",
+        rateFeature: "Topic",
+        rateLocal: "Sign it yourself",
+        rateLocalSub: "Processed on your device",
+        rateAir: "Request signatures",
+        rateAirSub: "By email, up to 10 people",
+        anywhereTitle: "Built for documents from any country",
+        anywhereFacts: [
+          { title: "Your file stays on your device", body: "Self-sign runs entirely in your browser. The editor loads no ad scripts and sends no file over the network." },
+          { title: "Every script displays correctly", body: "Thai marks sit where they belong; Chinese, Japanese and Arabic stay crisp." },
+          { title: "Scanned pages line up", body: "Pages rotated 90°, 180° or 270°, or cropped, still get the signature exactly where you placed it on screen." },
+        ],
+        datesCaption: "Supported date formats",
+        dateRows: [
+          ["Gregorian", "29 Nov 2026"],
+          ["Thai Buddhist Era", "29 พ.ย. 2569"],
+          ["Japanese era", "令和8年11月29日"],
+          ["ROC (Minguo)", "民國115年11月29日"],
+          ["ISO 8601", "2026-11-29"],
+        ],
+        faqTitle: "Frequently asked questions",
+        guidesTitle: "Guides",
+        guidesAll: "All guides",
+        toolsTitle: "All services",
+        closeTitle: "Ready to sign?",
+        closeBody: "Choose a PDF and start now. No account, no upload.",
+        closeCta: "Sign a PDF now",
+      };
+
   const orgLd = organizationJsonLd(locale);
   const webSiteLd = webSiteJsonLd(locale);
   const faqLd = faqPageJsonLd(faqs, locale);
 
+  const sectionTitle =
+    "font-display text-[1.75rem] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[2.25rem]";
+  const sheet =
+    "rounded-lg border border-air-deep bg-white";
+
+  const homeDraft = PAGE_DRAFT_FLAGS.home || isDraftLocale(locale);
+
   return (
     <>
-      <ConsentAndAdSenseScripts enabled={!PAGE_DRAFT_FLAGS.home} />
-      <DraftBanner isDraft={PAGE_DRAFT_FLAGS.home} />
+      <ConsentAndAdSenseScripts enabled={!homeDraft} />
+      <DraftBanner isDraft={homeDraft} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
@@ -293,296 +337,276 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-        {/* Hero */}
-        <section className="mx-auto max-w-3xl text-center">
-          <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-            <Badge variant="teal">{dict.common.freeBadge}</Badge>
-            <Badge variant="slate">{dict.common.localOnlyBadge}</Badge>
+      <main>
+        {/* Hero: a letter sheet with an airmail edge */}
+        <section aria-labelledby="hero-title" className="bg-air/60">
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
+            <div className={`${sheet} overflow-hidden shadow-[0_1px_2px_rgb(20_33_61/0.06),0_12px_32px_-20px_rgb(20_33_61/0.35)]`}>
+              <div aria-hidden="true" className="par-avion h-1.5" />
+              <div className="grid gap-10 px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-14">
+                <div className="lg:col-span-6">
+                  <h1
+                    id="hero-title"
+                    className="font-display text-[2.25rem] font-bold leading-[1.08] tracking-[-0.02em] text-ink text-balance sm:text-5xl lg:text-[3rem]"
+                  >
+                    {dict.home.heroTitle}
+                  </h1>
+                  <p className="mt-5 max-w-[34rem] text-[1.0625rem] leading-relaxed text-ink-soft sm:text-lg">
+                    {dict.home.heroSubtitle}
+                  </p>
+                  <ul className="mt-7 hidden space-y-2.5 lg:block">
+                    {t.facts.map((f) => (
+                      <li key={f} className="flex items-center gap-2.5 text-[0.95rem] text-ink">
+                        <Check className="h-4 w-4 shrink-0 text-avion" aria-hidden="true" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex flex-col gap-5 lg:col-span-6">
+                  <div id="drop" className="scroll-mt-24">
+                    <EnvelopeDropzone locale={locale} />
+                  </div>
+                  <p className="flex items-start gap-2 text-sm text-ink-soft">
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-avion" aria-hidden="true" />
+                    {t.privacyNote}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-air-deep pt-5">
+                    <Link
+                      href={`/${locale}/request-signatures`}
+                      data-testid="hero-request-cta"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-md border border-ink/25 bg-white px-5 text-base font-semibold text-ink transition-colors hover:border-avion hover:text-avion"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>{t.sendCta}</span>
+                    </Link>
+                    <span className="text-sm text-ink-soft">{t.sendNote}</span>
+                  </div>
+                  <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:hidden">
+                    {t.facts.map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-ink">
+                        <Check className="h-4 w-4 shrink-0 text-avion" aria-hidden="true" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl sm:leading-tight">
-            {dict.home.heroTitle}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-            {dict.home.heroSubtitle}
-          </p>
+        <div className="mx-auto max-w-6xl px-4 pb-8">
+          {/* How a request travels: four registered-mail steps */}
+          <section aria-labelledby="route-title" className="mt-16 sm:mt-24">
+            <div className="max-w-2xl">
+              <h2 id="route-title" className={sectionTitle}>
+                {t.routeTitle}
+              </h2>
+              <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-soft">
+                {t.routeLead}
+              </p>
+            </div>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link
-              href={`/${locale}/sign-pdf`}
-              data-testid="hero-self-sign-cta"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 text-base font-semibold text-white shadow-sm hover:bg-teal-800 sm:w-auto"
-            >
-              <FileSignature className="h-5 w-5" />
-              <span>{dict.home.ctaSelfSign}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-            </Link>
+            <ol className="relative mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              <li
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-[12%] top-[24px] hidden border-t border-dashed border-avion/40 lg:block"
+              />
+              {t.routeStops.map((stop, i) => (
+                <li key={stop.mark} className="relative flex flex-col items-start lg:items-center lg:text-center">
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-full border-2 bg-white font-display text-lg font-bold ring-8 ring-white ${i === 3 ? "border-stamp text-stamp" : "border-avion text-avion"}`}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">{stop.mark}</span>
+                  <h3 className="mt-1 text-base font-semibold text-ink">{stop.title}</h3>
+                  <p className="mt-1.5 max-w-[30ch] text-sm leading-relaxed text-ink-soft">{stop.body}</p>
+                </li>
+              ))}
+            </ol>
+
             <Link
               href={`/${locale}/request-signatures`}
-              data-testid="hero-request-cta"
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-base font-semibold text-slate-800 hover:bg-slate-50 sm:w-auto"
+              className="mt-10 inline-flex items-center gap-1.5 font-semibold text-avion underline decoration-avion/30 hover:decoration-avion"
             >
-              <Mail className="h-5 w-5 text-teal-700" />
-              <span>{dict.home.ctaRequest}</span>
+              {t.routeLink}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
-          </div>
-        </section>
+          </section>
 
-        {/* Tool directory */}
-        <section aria-labelledby="tools-heading" className="mt-14">
-          <h2 id="tools-heading" className="sr-only">
-            {isTh ? "เครื่องมือทั้งหมด" : "All PDF signing tools"}
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {tools.map((t, idx) => (
-              <Link
-                key={`${t.href}-${idx}`}
-                href={t.href}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition-colors hover:border-teal-500"
-              >
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                  {t.icon}
-                </div>
-                <h3 className="text-base font-bold text-slate-900">{t.title}</h3>
-                <p className="mt-1.5 text-sm text-slate-600">{t.desc}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* 3-step How It Works */}
-        <section
-          aria-labelledby="how-it-works-heading"
-          className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-        >
-          <h2
-            id="how-it-works-heading"
-            className="text-2xl font-bold text-slate-900"
-          >
-            {isTh
-              ? "วิธีเซ็นเอกสาร PDF ออนไลน์ใน 3 ขั้นตอน"
-              : "How online PDF signing works in 3 steps"}
-          </h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {steps.map((s) => (
-              <div
-                key={s.num}
-                className="rounded-xl border border-slate-100 bg-slate-50 p-5"
-              >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-sm font-bold text-white">
-                  {s.num}
-                </span>
-                <h3 className="mt-3 text-base font-bold text-slate-900">
-                  {s.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {s.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Self-sign vs Request Signatures comparison */}
-        <section
-          aria-labelledby="comparison-heading"
-          className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-        >
-          <h2
-            id="comparison-heading"
-            className="text-2xl font-bold text-slate-900"
-          >
-            {isTh
-              ? "เปรียบเทียบ: เซ็น PDF เอง vs ส่งขอลายเซ็นทางอีเมล"
-              : "Self-Sign vs. Request Signatures — which should you use?"}
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            {isTh
-              ? "เลือกวิธีที่เหมาะกับงานเอกสารของคุณ ทั้งสองโหมดใช้งานฟรีและไม่มีโฆษณาในหน้าทำงาน"
-              : "Choose the workflow that fits your document. Both are free and keep signing workspaces completely ad-free."}
-          </p>
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-start text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-700">
-                  <th className="px-4 py-3">
-                    {isTh ? "คุณสมบัติ" : "Feature"}
-                  </th>
-                  <th className="px-4 py-3 text-teal-800">
-                    {isTh ? "เซ็น PDF เอง (Self-Sign)" : "Self-Sign (Client-Side)"}
-                  </th>
-                  <th className="px-4 py-3 text-slate-900">
-                    {isTh
-                      ? "ส่งขอลายเซ็น / อนุมัติทางอีเมล"
-                      : "Request Signatures & Approvals"}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {comparisonRows.map((row) => (
-                  <tr key={row.aspect}>
-                    <td className="px-4 py-3 font-semibold text-slate-900">
-                      {row.aspect}
-                    </td>
-                    <td className="px-4 py-3 text-slate-700">{row.selfSign}</td>
-                    <td className="px-4 py-3 text-slate-700">{row.request}</td>
+          {/* Comparison */}
+          <section aria-labelledby="rates-title" className="mt-16 sm:mt-24">
+            <h2 id="rates-title" className={sectionTitle}>
+              {t.ratesTitle}
+            </h2>
+            <p className="mt-2 text-[1.0625rem] text-ink-soft">{t.ratesLead}</p>
+            <div className={`${sheet} mt-6 overflow-x-auto`}>
+              <table className="w-full min-w-[640px] border-collapse text-start text-[0.95rem]">
+                <thead>
+                  <tr className="border-b border-air-deep bg-air/50 text-ink">
+                    <th scope="col" className="w-[24%] px-5 py-4 text-start text-sm font-semibold text-ink-soft">
+                      {t.rateFeature}
+                    </th>
+                    <th scope="col" className="px-5 py-4 text-start">
+                      <span className="block font-semibold">{t.rateLocal}</span>
+                      <span className="block text-sm font-normal text-ink-soft">{t.rateLocalSub}</span>
+                    </th>
+                    <th scope="col" className="px-5 py-4 text-start">
+                      <span className="block font-semibold">{t.rateAir}</span>
+                      <span className="block text-sm font-normal text-ink-soft">{t.rateAirSub}</span>
+                    </th>
                   </tr>
+                </thead>
+                <tbody>
+                  {comparisonRows.map((row) => (
+                    <tr key={row.aspect} className="border-b border-air-deep align-top last:border-b-0">
+                      <th scope="row" className="px-5 py-4 text-start font-semibold text-ink">
+                        {row.aspect}
+                      </th>
+                      <td className="px-5 py-4 leading-relaxed text-ink-soft">{row.selfSign}</td>
+                      <td className="px-5 py-4 leading-relaxed text-ink-soft">{row.request}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <AdSlot
+            slotEnvKey="home"
+            format="horizontal"
+            isDraft={PAGE_DRAFT_FLAGS.home}
+            className="mt-16"
+          />
+
+          {/* Documents from any country */}
+          <section aria-labelledby="anywhere-title" className="mt-16 grid gap-10 sm:mt-24 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h2 id="anywhere-title" className={sectionTitle}>
+                {t.anywhereTitle}
+              </h2>
+              <dl className="mt-6 divide-y divide-air-deep border-y border-air-deep">
+                {t.anywhereFacts.map((f) => (
+                  <div key={f.title} className="py-4">
+                    <dt className="font-semibold text-ink">{f.title}</dt>
+                    <dd className="mt-1 max-w-[38rem] leading-relaxed text-ink-soft">{f.body}</dd>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* Core trust features & Privacy explanation */}
-        <section
-          aria-labelledby="privacy-heading"
-          className="mt-12 grid gap-6 md:grid-cols-3"
-        >
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-              <ShieldCheck className="h-6 w-6" />
+              </dl>
             </div>
-            <h2
-              id="privacy-heading"
-              className="text-lg font-bold text-slate-900"
-            >
-              {dict.home.featureLocalTitle}
+            <div className="lg:col-span-5">
+              <table className={`${sheet} w-full border-separate border-spacing-0 overflow-hidden text-[0.95rem]`}>
+                <caption className="pb-3 text-start text-sm font-semibold text-ink-soft">
+                  {t.datesCaption}
+                </caption>
+                <tbody>
+                  {t.dateRows.map(([label, value], i) => (
+                    <tr key={label}>
+                      <th
+                        scope="row"
+                        className={`px-5 py-3.5 text-start font-normal text-ink-soft ${i > 0 ? "border-t border-air-deep" : ""}`}
+                      >
+                        {label}
+                      </th>
+                      <td
+                        className={`px-5 py-3.5 text-end font-semibold tabular-nums text-ink ${i > 0 ? "border-t border-air-deep" : ""}`}
+                      >
+                        {value}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* FAQ */}
+          <section aria-labelledby="faq-title" className="mt-16 sm:mt-24">
+            <h2 id="faq-title" className={sectionTitle}>
+              {t.faqTitle}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {dict.home.featureLocalDesc}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-              <Sparkles className="h-6 w-6" />
-            </div>
-            <h2 className="text-lg font-bold text-slate-900">
-              {dict.home.featureAsianTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {dict.home.featureAsianDesc}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-              <Smartphone className="h-6 w-6" />
-            </div>
-            <h2 className="text-lg font-bold text-slate-900">
-              {dict.home.featureMobileTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {dict.home.featureMobileDesc}
-            </p>
-          </div>
-        </section>
-
-        {/* Detailed Privacy Architecture callout */}
-        <section className="mt-8 rounded-2xl border border-teal-200 bg-teal-50/60 p-6 sm:p-8">
-          <div className="flex items-start gap-3">
-            <Lock className="mt-1 h-6 w-6 shrink-0 text-teal-700" />
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                {isTh
-                  ? "ความเป็นส่วนตัวที่ออกแบบตั้งแต่ระดับโครงสร้าง"
-                  : "Privacy by architecture, not just promises"}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                {isTh
-                  ? "เมื่อคุณเลือกไฟล์ในหน้าเซ็น PDF ระบบจะนำทางแบบเต็มหน้าไปยัง /editor ซึ่งเป็นเส้นทางที่ไม่มีสคริปต์โฆษณาใด ๆ และกำหนด Content-Security-Policy ที่บล็อกการส่งข้อมูลออกภายนอก สำหรับคำขอลายเซ็นทางอีเมล ไฟล์ต้นฉบับและไฟล์ฉบับสมบูรณ์ถูกเก็บในบักเก็ตส่วนตัวแบบเข้ารหัส เข้าถึงได้เฉพาะผ่านลิงก์ชั่วคราวที่ได้รับอนุญาตเท่านั้น และถูกลบอัตโนมัติตามกำหนดเวลา"
-                  : "Picking a PDF on a landing page opens /editor via a full-page navigation so marketing or ad scripts can never persist into the signing workspace, reinforced by a strict route-level Content-Security-Policy. For multi-party email requests, files stay in a private encrypted bucket behind short-TTL signed URLs, are never used to train AI, and are deleted automatically on schedule."}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-teal-800">
-                <Link href={`/${locale}/security`} className="underline">
-                  {dict.footer.security}
-                </Link>
-                <Link href={`/${locale}/privacy`} className="underline">
-                  {dict.footer.privacy}
-                </Link>
-                <Link href={`/${locale}/cookies`} className="underline">
-                  {dict.footer.cookies}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Guides directory */}
-        {guides.length > 0 && (
-          <section
-            aria-labelledby="guides-heading"
-            className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2
-                id="guides-heading"
-                className="flex items-center gap-2 text-xl font-bold text-slate-900"
-              >
-                <BookOpen className="h-5 w-5 text-teal-700" />
-                <span>
-                  {isTh ? "คู่มือและบทความแนะนำ" : "Guides & Tutorials"}
-                </span>
-              </h2>
-              <Link
-                href={`/${locale}/guides`}
-                className="text-sm font-semibold text-teal-700 hover:underline"
-              >
-                {isTh ? "ดูทั้งหมด" : "View all guides"}
-              </Link>
-            </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {guides.map((g) => (
-                <Link
-                  key={g.slug}
-                  href={`/${locale}/guides/${g.slug}`}
-                  className="rounded-xl border border-slate-200 p-4 transition-colors hover:border-teal-500"
-                >
-                  <h3 className="text-sm font-bold text-slate-900">{g.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-slate-600">
-                    {g.description}
-                  </p>
-                </Link>
+            <div className={`${sheet} mt-6 divide-y divide-air-deep px-5 sm:px-8`}>
+              {faqs.map((f) => (
+                <details key={f.question} className="group">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink marker:hidden">
+                    <span>{f.question}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="h-5 w-5 shrink-0 text-avion transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <p className="max-w-[68ch] pb-5 leading-relaxed text-ink-soft">{f.answer}</p>
+                </details>
               ))}
             </div>
           </section>
-        )}
 
-        {/* FAQ */}
-        <section
-          aria-labelledby="home-faq-heading"
-          className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-        >
-          <h2
-            id="home-faq-heading"
-            className="flex items-center gap-2 text-2xl font-bold text-slate-900"
-          >
-            <HelpCircle className="h-6 w-6 text-teal-700" />
-            <span>
-              {isTh ? "คำถามที่พบบ่อย" : "Frequently Asked Questions"}
-            </span>
-          </h2>
-          <div className="mt-5 divide-y divide-slate-200">
-            {faqs.map((item) => (
-              <div key={item.question} className="py-4 first:pt-0 last:pb-0">
-                <h3 className="text-base font-bold text-slate-900">
-                  {item.question}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                  {item.answer}
-                </p>
+          {/* Directory */}
+          <section className="mt-16 grid gap-10 sm:mt-24 lg:grid-cols-2">
+            <nav aria-labelledby="tools-title">
+              <h2 id="tools-title" className="font-display text-xl font-bold text-ink">
+                {t.toolsTitle}
+              </h2>
+              <ul className="mt-4 divide-y divide-air-deep border-y border-air-deep">
+                {tools.map((tool, idx) => (
+                  <li key={`${tool.href}-${idx}`}>
+                    <Link href={tool.href} className="group flex items-center justify-between gap-4 py-3.5">
+                      <span>
+                        <span className="font-semibold text-ink group-hover:text-avion">{tool.title}</span>
+                        <span className="mt-0.5 block text-sm text-ink-soft">{tool.desc}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-avion rtl:rotate-180" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            {guides.length > 0 && (
+              <nav aria-labelledby="guides-title">
+                <div className="flex items-baseline justify-between">
+                  <h2 id="guides-title" className="font-display text-xl font-bold text-ink">
+                    {t.guidesTitle}
+                  </h2>
+                  <Link href={`/${locale}/guides`} className="text-sm font-semibold text-avion hover:underline">
+                    {t.guidesAll}
+                  </Link>
+                </div>
+                <ul className="mt-4 divide-y divide-air-deep border-y border-air-deep">
+                  {guides.slice(0, 6).map((g) => (
+                    <li key={g.slug}>
+                      <Link href={`/${locale}/guides/${g.slug}`} className="group block py-3.5">
+                        <span className="font-semibold text-ink group-hover:text-avion">{g.title}</span>
+                        <span className="mt-0.5 line-clamp-1 block text-sm text-ink-soft">{g.description}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </section>
+
+          {/* Close */}
+          <section className="mt-16 overflow-hidden rounded-lg bg-ink sm:mt-24">
+            <div aria-hidden="true" className="par-avion h-1.5" />
+            <div className="flex flex-col items-start justify-between gap-6 px-6 py-8 sm:flex-row sm:items-center sm:px-10 sm:py-10">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-envelope sm:text-3xl">{t.closeTitle}</h2>
+                <p className="mt-1 text-air">{t.closeBody}</p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Policy-safe below-the-fold ad slot (suppressed while draft === true) */}
-        <AdSlot
-          slotEnvKey="home"
-          format="horizontal"
-          isDraft={PAGE_DRAFT_FLAGS.home}
-        />
+              <Link
+                href={`/${locale}/sign-pdf`}
+                data-testid="hero-self-sign-cta"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-6 text-base font-semibold text-ink transition-colors hover:bg-air"
+              >
+                {t.closeCta}
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+            </div>
+          </section>
+        </div>
       </main>
     </>
   );

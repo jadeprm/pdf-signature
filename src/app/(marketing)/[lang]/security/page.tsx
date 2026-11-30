@@ -38,7 +38,7 @@ export default async function SecurityPage({
 
   const cards = [
     {
-      icon: <ShieldCheck className="h-5 w-5 text-teal-700" />,
+      icon: <ShieldCheck className="h-5 w-5 text-avion" />,
       title: isTh
         ? "เซ็นเองบนเครื่อง 100% (Client-Side)"
         : "100% Client-Side Self-Sign",
@@ -47,7 +47,7 @@ export default async function SecurityPage({
         : "In self-sign mode, files and signatures stay strictly in your browser, generate zero database rows, and run on an ad-free route.",
     },
     {
-      icon: <Lock className="h-5 w-5 text-teal-700" />,
+      icon: <Lock className="h-5 w-5 text-avion" />,
       title: isTh
         ? "จัดเก็บแบบส่วนตัวและเข้ารหัส (Encryption at Rest)"
         : "Private Encrypted Storage",
@@ -56,7 +56,7 @@ export default async function SecurityPage({
         : "Signature-request PDFs upload directly to a private Cloudflare R2 bucket encrypted at rest and are served exclusively via short-TTL authorized presigned URLs.",
     },
     {
-      icon: <KeyRound className="h-5 w-5 text-teal-700" />,
+      icon: <KeyRound className="h-5 w-5 text-avion" />,
       title: isTh
         ? "โทเคนแบบสุ่มใช้ครั้งเดียวและป้องกัน Phishing"
         : "Single-Use Hashed Tokens & Anti-Phishing",
@@ -65,7 +65,7 @@ export default async function SecurityPage({
         : "32-byte random recipient tokens are stored only as SHA-256 hashes, cleared immediately upon action or expiry, with verified sender display and optional email OTP.",
     },
     {
-      icon: <Trash2 className="h-5 w-5 text-teal-700" />,
+      icon: <Trash2 className="h-5 w-5 text-avion" />,
       title: isTh
         ? "ลบไฟล์อัตโนมัติและสิทธิการลบข้อมูล (PDPA)"
         : "Automatic Retention & One-Click Deletion",
@@ -79,10 +79,10 @@ export default async function SecurityPage({
     <>
       <DraftBanner isDraft={PAGE_DRAFT_FLAGS.security} />
       <main className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="text-3xl font-bold text-slate-900">
+        <h1 className="text-3xl font-bold text-ink">
           {isTh ? "ความปลอดภัยของข้อมูล" : "Data Security"}
         </h1>
-        <p className="mt-2 text-slate-600">
+        <p className="mt-2 text-ink-soft">
           {isTh
             ? `แนวทางการออกแบบความปลอดภัยและความเป็นส่วนตัวของ ${SITE_CONFIG.brandName}`
             : `Security and privacy architecture of ${SITE_CONFIG.brandName}.`}
@@ -92,13 +92,13 @@ export default async function SecurityPage({
           {cards.map((c) => (
             <div
               key={c.title}
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+              className="rounded-2xl border border-air-deep bg-white p-6 shadow-xs"
             >
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-air/40">
                 {c.icon}
               </div>
-              <h2 className="text-base font-bold text-slate-900">{c.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <h2 className="text-base font-bold text-ink">{c.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                 {c.body}
               </p>
             </div>

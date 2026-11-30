@@ -38,7 +38,7 @@ interface DraftRecipient {
 }
 
 const RECIPIENT_COLORS = [
-  "#0f766e",
+  "#1d3f8f",
   "#2563eb",
   "#9333ea",
   "#d97706",
@@ -267,6 +267,10 @@ export function NewRequestClient() {
             h: f.h,
             required: f.required !== false,
             dateFormat: f.dateFormat,
+            numeralSystem: f.numeralSystem,
+            label: f.label,
+            groupId: f.groupId,
+            opacity: f.opacity,
           })),
         }),
       });
@@ -300,7 +304,7 @@ export function NewRequestClient() {
   if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+        <Loader2 className="h-6 w-6 animate-spin text-avion" />
       </div>
     );
   }
@@ -308,16 +312,16 @@ export function NewRequestClient() {
   if (!userInfo) {
     return (
       <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold text-ink">
           กรุณาเข้าสู่ระบบก่อนส่งขอลายเซ็น
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-ink-soft">
           ต้องยืนยันอีเมลผู้ส่งเพื่อป้องกันอีเมลหลอกลวง (ผู้รับไม่ต้องสมัครสมาชิก)
         </p>
         <div className="mt-6">
           <Link
             href="/th/login"
-            className="inline-flex h-11 items-center justify-center rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white hover:bg-teal-800"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-ink px-6 text-sm font-semibold text-white hover:bg-avion"
           >
             เข้าสู่ระบบ
           </Link>
@@ -329,24 +333,24 @@ export function NewRequestClient() {
   if (sentDocId) {
     return (
       <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 text-center">
-        <div className="rounded-2xl border border-teal-200 bg-white p-8 shadow-sm">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-teal-700" />
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-air-deep bg-white p-8 shadow-sm">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-avion" />
+          <h1 className="mt-4 text-2xl font-bold text-ink">
             ส่งคำขอลงนามเรียบร้อยแล้ว
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-soft">
             ระบบได้ส่งลิงก์ลงนามเฉพาะบุคคลไปยังอีเมลของผู้รับเรียบร้อยแล้ว
           </p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Link
               href={`/dashboard/${sentDocId}`}
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-ink px-5 text-sm font-semibold text-white hover:bg-avion"
             >
               ติดตามสถานะเอกสาร
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-air-deep bg-white px-5 text-sm font-semibold text-ink hover:bg-envelope"
             >
               กลับหน้าแดชบอร์ด
             </Link>
@@ -360,25 +364,25 @@ export function NewRequestClient() {
     recipients.find((r) => r.id === activeRecId) || recipients[0];
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white px-4 py-3">
+    <div className="min-h-screen bg-envelope">
+      <header className="border-b border-air-deep bg-white px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-teal-700"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-avion"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>แดชบอร์ด</span>
             </Link>
-            <span className="h-4 w-px bg-slate-200" />
-            <h1 className="text-base font-bold text-slate-900">
+            <span className="h-4 w-px bg-air" />
+            <h1 className="text-base font-bold text-ink">
               ส่งขอลายเซ็น / อนุมัติเอกสาร
             </h1>
           </div>
 
           {quota && (
-            <Badge variant="teal" data-testid="quota-badge">
+            <Badge variant="avion" data-testid="quota-badge">
               สิทธิ์คงเหลือ: {quota.dailyRemaining}/{quota.dailyLimit} วันนี้ •{" "}
               {quota.monthlyRemaining}/{quota.monthlyLimit} เดือนนี้
             </Badge>
@@ -387,7 +391,7 @@ export function NewRequestClient() {
       </header>
 
       {/* Stepper */}
-      <div className="border-b border-slate-200 bg-white px-4 py-2.5">
+      <div className="border-b border-air-deep bg-white px-4 py-2.5">
         <div className="mx-auto flex max-w-4xl items-center gap-2 text-xs font-semibold">
           {[
             { n: 1 as const, label: "1. อัปโหลด & รายละเอียด" },
@@ -399,10 +403,10 @@ export function NewRequestClient() {
               className={cn(
                 "rounded-full px-3 py-1",
                 step === s.n
-                  ? "bg-teal-700 text-white"
+                  ? "bg-ink text-white"
                   : step > s.n
-                    ? "bg-teal-50 text-teal-800"
-                    : "bg-slate-100 text-slate-500"
+                    ? "bg-air/40 text-avion-deep"
+                    : "bg-air/45 text-ink-soft"
               )}
             >
               {s.label}
@@ -425,12 +429,12 @@ export function NewRequestClient() {
 
       {step === 1 && (
         <main className="mx-auto max-w-2xl px-4 py-8">
-          <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="space-y-5 rounded-2xl border border-air-deep bg-white p-6 shadow-xs">
             <div>
-              <label className="mb-1.5 block text-sm font-bold text-slate-900">
+              <label className="mb-1.5 block text-sm font-bold text-ink">
                 ไฟล์เอกสาร PDF (สูงสุด 25 MB / 200 หน้า)
               </label>
-              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center hover:border-teal-600">
+              <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-air-deep bg-envelope p-6 text-center hover:border-avion">
                 <input
                   type="file"
                   accept="application/pdf,.pdf"
@@ -443,14 +447,14 @@ export function NewRequestClient() {
                   }}
                 />
                 {uploading ? (
-                  <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+                  <Loader2 className="h-6 w-6 animate-spin text-avion" />
                 ) : (
-                  <Upload className="h-6 w-6 text-teal-700" />
+                  <Upload className="h-6 w-6 text-avion" />
                 )}
-                <span className="mt-2 text-sm font-semibold text-slate-800">
+                <span className="mt-2 text-sm font-semibold text-ink">
                   {pdfName || "เลือกไฟล์ PDF เพื่ออัปโหลดไปยังพื้นที่เก็บข้อมูลส่วนตัว"}
                 </span>
-                <span className="mt-1 text-xs text-slate-500">
+                <span className="mt-1 text-xs text-ink-soft">
                   อัปโหลดตรงสู่พื้นที่จัดเก็บแบบเข้ารหัส • ลบอัตโนมัติตามกำหนดเวลา
                 </span>
               </label>
@@ -459,7 +463,7 @@ export function NewRequestClient() {
             <div>
               <label
                 htmlFor="doc-title"
-                className="mb-1 block text-sm font-bold text-slate-900"
+                className="mb-1 block text-sm font-bold text-ink"
               >
                 ชื่อเอกสาร
               </label>
@@ -476,7 +480,7 @@ export function NewRequestClient() {
             <div>
               <label
                 htmlFor="doc-msg"
-                className="mb-1 block text-sm font-bold text-slate-900"
+                className="mb-1 block text-sm font-bold text-ink"
               >
                 ข้อความถึงผู้รับ (ข้อความธรรมดาเท่านั้น สูงสุด 1,000 ตัวอักษร ไม่อนุญาตลิงก์ภายนอก)
               </label>
@@ -486,14 +490,14 @@ export function NewRequestClient() {
                 onChange={(e) => setMessage(e.target.value)}
                 rows={3}
                 maxLength={1000}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                className="w-full rounded-lg border border-air-deep bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-avion"
                 placeholder="กรุณาตรวจสอบรายละเอียดและลงนามภายในกำหนด"
               />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1 block text-xs font-bold text-ink-soft">
                   วันหมดอายุลิงก์ (1–30 วัน)
                 </label>
                 <Input
@@ -509,7 +513,7 @@ export function NewRequestClient() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
+                <label className="mb-1 block text-xs font-bold text-ink-soft">
                   อีเมลแจ้งเตือนอัตโนมัติ
                 </label>
                 <select
@@ -517,7 +521,7 @@ export function NewRequestClient() {
                   onChange={(e) =>
                     setReminderMode(e.target.value as "off" | "every_3_days")
                   }
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                  className="h-10 w-full rounded-lg border border-air-deep bg-white px-3 text-sm"
                 >
                   <option value="off">ปิดการแจ้งเตือน</option>
                   <option value="every_3_days">ส่งเตือนทุก 3 วัน</option>
@@ -525,12 +529,12 @@ export function NewRequestClient() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-slate-800 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-ink cursor-pointer">
               <input
                 type="checkbox"
                 checked={requireOtp}
                 onChange={(e) => setRequireOtp(e.target.checked)}
-                className="h-4 w-4 accent-teal-700"
+                className="h-4 w-4 accent-avion"
               />
               <span>บังคับยืนยันรหัส OTP ทางอีเมลก่อนเปิดลงนาม</span>
             </label>
@@ -555,10 +559,10 @@ export function NewRequestClient() {
 
       {step === 2 && (
         <main className="mx-auto max-w-3xl px-4 py-8">
-          <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="space-y-5 rounded-2xl border border-air-deep bg-white p-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                <Users className="h-5 w-5 text-teal-700" />
+              <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
+                <Users className="h-5 w-5 text-avion" />
                 <span>รายชื่อผู้รับ (สูงสุด {SITE_CONFIG.maxRecipients} คน)</span>
               </h2>
               <div className="flex items-center gap-2">
@@ -597,8 +601,8 @@ export function NewRequestClient() {
                 className={cn(
                   "rounded-lg border px-3.5 py-2 text-xs font-semibold cursor-pointer",
                   orderMode === "parallel"
-                    ? "border-teal-600 bg-teal-50 text-teal-900"
-                    : "border-slate-200 bg-white text-slate-700"
+                    ? "border-avion bg-air/40 text-ink"
+                    : "border-air-deep bg-white text-ink-soft"
                 )}
               >
                 ส่งพร้อมกันทุกคน (Parallel)
@@ -609,8 +613,8 @@ export function NewRequestClient() {
                 className={cn(
                   "rounded-lg border px-3.5 py-2 text-xs font-semibold cursor-pointer",
                   orderMode === "sequential"
-                    ? "border-teal-600 bg-teal-50 text-teal-900"
-                    : "border-slate-200 bg-white text-slate-700"
+                    ? "border-avion bg-air/40 text-ink"
+                    : "border-air-deep bg-white text-ink-soft"
                 )}
               >
                 ส่งตามลำดับคิว (Sequential)
@@ -621,7 +625,7 @@ export function NewRequestClient() {
               {recipients.map((rec, idx) => (
                 <div
                   key={rec.id}
-                  className="grid items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:grid-cols-12"
+                  className="grid items-center gap-2 rounded-xl border border-air-deep bg-envelope/70 p-3 sm:grid-cols-12"
                 >
                   <div className="flex items-center gap-2 sm:col-span-1">
                     <span
@@ -629,7 +633,7 @@ export function NewRequestClient() {
                       style={{ backgroundColor: rec.color }}
                     />
                     {orderMode === "sequential" && (
-                      <span className="text-xs font-bold text-slate-600">
+                      <span className="text-xs font-bold text-ink-soft">
                         #{idx + 1}
                       </span>
                     )}
@@ -677,7 +681,7 @@ export function NewRequestClient() {
                           )
                         )
                       }
-                      className="h-10 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold"
+                      className="h-10 flex-1 rounded-lg border border-air-deep bg-white px-2 text-xs font-semibold"
                     >
                       <option value="signer">ผู้ลงนาม (Signer)</option>
                       <option value="approver">ผู้อนุมัติ (Approver)</option>
@@ -691,7 +695,7 @@ export function NewRequestClient() {
                           aria-label="Move up"
                           disabled={idx === 0}
                           onClick={() => moveRecipient(idx, -1)}
-                          className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                          className="p-0.5 text-ink-soft hover:text-ink disabled:opacity-30 cursor-pointer"
                         >
                           <ArrowUp className="h-3.5 w-3.5" />
                         </button>
@@ -700,7 +704,7 @@ export function NewRequestClient() {
                           aria-label="Move down"
                           disabled={idx === recipients.length - 1}
                           onClick={() => moveRecipient(idx, 1)}
-                          className="p-0.5 text-slate-500 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
+                          className="p-0.5 text-ink-soft hover:text-ink disabled:opacity-30 cursor-pointer"
                         >
                           <ArrowDown className="h-3.5 w-3.5" />
                         </button>
@@ -712,7 +716,7 @@ export function NewRequestClient() {
                         type="button"
                         aria-label="Remove recipient"
                         onClick={() => removeRecipient(rec.id)}
-                        className="rounded p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                        className="rounded p-1.5 text-ink-soft/70 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -746,10 +750,10 @@ export function NewRequestClient() {
       {step === 3 && pdfBytes && (
         <div className="flex flex-col">
           {/* Recipient color selector + send controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-air-deep bg-white px-4 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1 text-xs font-bold text-slate-600">
-                <FileSignature className="h-4 w-4 text-teal-700" />
+              <span className="flex items-center gap-1 text-xs font-bold text-ink-soft">
+                <FileSignature className="h-4 w-4 text-avion" />
                 วางช่องสำหรับ:
               </span>
               {recipients
@@ -766,8 +770,8 @@ export function NewRequestClient() {
                       className={cn(
                         "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer",
                         activeRecId === r.id
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-300 bg-white text-slate-700"
+                          ? "border-ink bg-ink text-envelope"
+                          : "border-air-deep bg-white text-ink-soft"
                       )}
                     >
                       <span
@@ -822,6 +826,13 @@ export function NewRequestClient() {
                   }
                 : undefined
             }
+            allRecipients={recipients
+              .filter((r) => r.role !== "cc")
+              .map((r) => ({
+                id: r.id,
+                label: r.name || r.email,
+                color: r.color,
+              }))}
             hideDownload
           />
         </div>

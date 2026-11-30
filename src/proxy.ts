@@ -30,17 +30,17 @@ export function proxy(request: NextRequest) {
   // Never auto-redirect search crawlers based on Accept-Language
   const ua = request.headers.get("user-agent");
   if (isSearchCrawler(ua)) {
-    response.headers.set("x-sealdee-crawler", "1");
+    response.headers.set("x-playdf-crawler", "1");
   } else {
     const suggested = matchAcceptLanguage(request.headers.get("accept-language"));
     if (suggested) {
-      response.headers.set("x-sealdee-suggested-locale", suggested);
+      response.headers.set("x-playdf-suggested-locale", suggested);
     }
   }
 
   // Forward Global Privacy Control signal
   if (request.headers.get("sec-gpc") === "1") {
-    response.headers.set("x-sealdee-gpc", "1");
+    response.headers.set("x-playdf-gpc", "1");
   }
 
   return response;

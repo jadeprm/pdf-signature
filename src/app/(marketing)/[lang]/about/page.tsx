@@ -41,8 +41,8 @@ export default async function AboutPage({
   return (
     <>
       <DraftBanner isDraft={IS_ABOUT_DRAFT} />
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-slate-700 leading-relaxed">
-        <h1 className="text-3xl font-bold text-slate-900">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-ink-soft leading-relaxed">
+        <h1 className="text-3xl font-bold text-ink">
           {isTh ? `เกี่ยวกับ ${SITE_CONFIG.brandName}` : `About ${SITE_CONFIG.brandName}`}
         </h1>
         <p>

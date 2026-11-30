@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { getLocaleMeta } from "@/lib/i18n/locales";
+import { getLocaleMeta, isDraftLocale } from "@/lib/i18n/locales";
 
 export function buildLocalizedMetadata(options: {
   locale: Locale;
@@ -24,6 +24,7 @@ export function buildLocalizedMetadata(options: {
   languages["x-default"] = `${base}/${SITE_CONFIG.defaultLocale}${cleanSub}`;
 
   const meta = getLocaleMeta(options.locale);
+  const effectiveDraft = Boolean(options.isDraft) || isDraftLocale(options.locale);
 
   return {
     title: options.title,
@@ -40,7 +41,7 @@ export function buildLocalizedMetadata(options: {
       locale: meta.ogLocale,
       type: "website",
     },
-    ...(options.isDraft ? { robots: { index: false, follow: true } } : {}),
+    ...(effectiveDraft ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -108,6 +109,28 @@ export function faqPageJsonLd(
         "@type": "Answer",
         text: item.answer,
       },
+    })),
+  };
+}
+
+export function howToJsonLd(options: {
+  name: string;
+  description: string;
+  steps: Array<{ name: string; text: string }>;
+  locale?: Locale;
+}) {
+  const meta = getLocaleMeta(options.locale ?? SITE_CONFIG.defaultLocale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: options.name,
+    description: options.description,
+    inLanguage: meta.bcp47,
+    step: options.steps.map((s, idx) => ({
+      "@type": "HowToStep",
+      position: idx + 1,
+      name: s.name,
+      text: s.text,
     })),
   };
 }

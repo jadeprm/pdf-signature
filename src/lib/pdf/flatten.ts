@@ -1,6 +1,6 @@
 "use client";
 
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { boxToPdf } from "./coords";
 import { formatFieldDate } from "./dates";
@@ -15,8 +15,8 @@ import type { PdfField } from "./types";
  * Flattens all placed fields into a fresh copy of the original PDF entirely
  * inside the browser. The original Uint8Array is never mutated.
  *
- * Thai & mixed-script text fields are rendered to 3x transparent PNGs via
- * Canvas so Thai tone marks and vowels shape accurately.
+ * Complex-script text fields (Thai, Devanagari, Bengali, Urdu RTL, CJK) are
+ * rendered to 3x transparent PNGs via Canvas so diacritics & shaping stay accurate.
  */
 export async function flattenPdfClient(
   originalBytes: Uint8Array,
@@ -33,7 +33,11 @@ export async function flattenPdfClient(
     if (pageIndex < 0 || pageIndex >= pages.length) continue;
     const page = pages[pageIndex];
 
-    if (field.kind === "signature" || field.kind === "initials") {
+    if (
+      field.kind === "signature" ||
+      field.kind === "initials" ||
+      field.kind === "seal"
+    ) {
       if (!field.imageDataUrl) continue;
       const pngBytes = dataUrlToBytes(field.imageDataUrl);
       const image = await pdf.embedPng(pngBytes);
@@ -41,7 +45,44 @@ export async function flattenPdfClient(
         width: image.width,
         height: image.height,
       });
-      page.drawImage(image, rect);
+      const opacity =
+        field.kind === "seal"
+          ? Math.max(0.2, Math.min(1, field.opacity ?? 0.9))
+          : 1;
+      page.drawImage(image, { ...rect, opacity });
+      continue;
+    }
+
+    if (field.kind === "thumb") {
+      // Empty labelled box for physical thumb impression after printing (no biometric capture)
+      const rect = boxToPdf(page, field);
+      page.drawRectangle({
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        borderColor: rgb(0.08, 0.13, 0.24),
+        borderWidth: 1,
+        borderDashArray: [3, 2],
+      });
+      const caption = (field.label || field.value || "Thumb Impression").trim();
+      if (caption) {
+        const labelH = Math.min(18, Math.max(10, rect.height * 0.24));
+        const pngBytes = await renderTextToPngBytes({
+          text: caption,
+          widthPt: Math.max(20, rect.width - 6),
+          heightPt: labelH,
+          align: "center",
+          color: "#3a4a68",
+        });
+        const image = await pdf.embedPng(pngBytes);
+        page.drawImage(image, {
+          x: rect.x + 3,
+          y: rect.y + 3,
+          width: Math.max(20, rect.width - 6),
+          height: labelH,
+        });
+      }
       continue;
     }
 
@@ -63,10 +104,11 @@ export async function flattenPdfClient(
       continue;
     }
 
-    // name, date, text — always render to 3x canvas PNG for consistent Thai + preview fidelity
+    // name, date, text, place — always render to 3x canvas PNG for consistent complex-script fidelity
     const textValue =
       field.kind === "date"
-        ? field.value?.trim() || formatFieldDate(field.dateFormat ?? "th")
+        ? field.value?.trim() ||
+          formatFieldDate(field.dateFormat ?? "th", new Date(), { numerals: field.numeralSystem })
         : field.value?.trim() || "";
     if (!textValue) continue;
 

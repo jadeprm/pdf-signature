@@ -13,7 +13,7 @@ test.describe("Internationalization, locale suggestion & RTL pseudo-locale", () 
     await page.getByTestId("locale-switcher").click();
     await expect(page).toHaveURL(/\/th$/);
     const cookies = await context.cookies();
-    const localeCookie = cookies.find((c) => c.name === "sealdee_locale");
+    const localeCookie = cookies.find((c) => c.name === "playdf_locale");
     expect(localeCookie?.value).toBe("th");
 
     // Visiting root again honors the user's saved locale choice

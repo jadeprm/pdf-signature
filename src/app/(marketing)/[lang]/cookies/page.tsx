@@ -41,8 +41,8 @@ export default async function CookiesPage({
   return (
     <>
       <DraftBanner isDraft={IS_COOKIES_DRAFT} />
-      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-slate-700">
-        <h1 className="text-3xl font-bold text-slate-900">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-12 text-sm leading-relaxed text-ink-soft">
+        <h1 className="text-3xl font-bold text-ink">
           {isTh ? "นโยบายคุกกี้" : "Cookie Policy"}
         </h1>
         <p>

@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.0.0] — `playdf` Brand Rollout, 7 Asian Locales, Country Features & Local SEO
+- **Part A — Brand Rollout (`playdf`):**
+  - Rolled out `DESIGN.md` tokens (`ink`, `avion`, `air`, `air-deep`, `envelope`, `stamp`, `white`) across all app, dashboard, signing, login, admin, error, 404, and marketing tool surfaces in Operate-mode quiet (with a 6px `.par-avion` trust bar at the top of `/s/[token]`).
+  - Rebranded React Email templates with hosted `public/brand/playdf-mark.png`, 6px Par Avion top bar, ink/avion palette, and prominent verified sender email.
+  - Migrated consent keys (`sealdee_consent_v2` → `playdf_consent_v2` one-time migration deleting old keys), custom events (`playdf:*`), proxy headers (`x-playdf-*`), and locale cookie (`playdf_locale` with `sealdee_locale` fallback).
+  - Removed all leftover legacy brand strings outside historical `CHANGELOG.md` entries and enforced CI leak checks.
+- **Part B — 7 Asian Draft Locales (`hi`, `bn`, `ur` RTL, `zh-Hans`, `zh-Hant`, `ja`, `ko`):**
+  - Added per-locale feature flag (`NEXT_PUBLIC_LOCALES_ENABLED`, default `en,th`), per-locale sitemaps (`/sitemaps/[locale]`), hreflang alternates, and crawler-safe `Accept-Language` banner (including Naver `Yeti` & Baidu).
+  - Added conditional self-hosted fonts for Devanagari, Bengali, and Urdu (Nastaliq headings + Naskh body) and pure system font stacks for CJK, with full RTL logical CSS (`dir="rtl"` on `ur`, strictly `dir="ltr"` on PDF canvases).
+  - Added native numerals (`deva`, `beng`, `arabext`), regional calendars (`indian`, approximate `hijri_umalqura`/`hijri_civil`, `cn_lunar`, `kr_dangi`, `jp_reiwa`, `roc`, `th`), and Bangladesh's revised Bangla calendar (Bangabda), plus server-side complex-script text-to-PNG shaping (`@napi-rs/canvas`) for PDF flattening and audit trails.
+- **Part C — Country Features & DB Migration (`drizzle/0001_country_fields.sql`):**
+  - Added `place`, `seal` (with red/blue/auto ink isolation & opacity), and `thumb` (print-only labelled box, zero biometric capture) field kinds and multi-script auto-suggest across EN/TH/HI/BN/UR/ZH/JA/KO.
+  - Built 100% on-device South Asian attestation workflows (`/attest`): India Self-Attest + manual Aadhaar blackout helper (zero OCR, zero upload), Pakistan bilingual EN/UR CNIC layout, and Bangladesh `"সত্যায়িত"` NID layout.
+  - Built East Asian seal workflows: personal name-seal generator (`認印`, Chinese square personal seal without 篆书, Korean `도장`), contiguous cross-page seal slicing (`骑缝章`/`割印`/`간인`) with right-edge preview, and Japan `決裁欄`/`稟議` approval stamp box groups bound sequentially in `/dashboard/new`.
+  - Added zero-SDK per-market messaging share dialog (WhatsApp, LINE, WeChat on-device QR, KakaoTalk plain link, Telegram, imo).
+- **Part D — Local SEO (All `draft: true` Pending Native & Legal Review):**
+  - Added keyword research for all 9 locales (`content/keywords/*.md`), search engine verification meta tags (Google, Naver, Baidu), per-locale RSS 2.0 feeds (`/[lang]/guides/rss.xml`), 31 country tool landing pages (`/[lang]/tools/[slug]`), 11 client-side fill-and-sign templates (`/[lang]/templates/[slug]`), and 21 original local guides across the 7 new Asian locales.
+
 ## [1.1.0] — Launch-Readiness Fix Pass (P0, P1, P2)
 - **P0 (Launch Blockers):**
   - Added Zod server env validation (`src/lib/env.ts`, `src/instrumentation.ts`), `GET /api/health` (`{ ok, db, storage, email }`), clean `401`/`503` error boundaries on `/api/auth/*` and `/api/documents`, exclusive Dashboard error vs empty state, and server-side `/dashboard*` & `/admin*` redirects to `/<locale>/login?next=...` (same-origin validated).
