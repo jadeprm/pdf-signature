@@ -10,6 +10,10 @@ import {
   trimCanvasToPngDataUrl,
 } from "@/lib/signature/image-clean";
 import {
+  cleanSealCanvasToPngDataUrl,
+  type SealInkMode,
+} from "@/lib/signature/seal-clean";
+import {
   deleteSignatureFromDevice,
   listSavedSignatures,
   saveSignatureToDevice,
@@ -63,7 +67,7 @@ const SIGNATURE_FONTS: SignatureFontOption[] = [
 interface SignatureModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  kind: "signature" | "initials";
+  kind: "signature" | "initials" | "seal";
   locale: Locale;
   onSelect: (sig: { dataUrl: string; width: number; height: number }) => void;
 }
@@ -76,8 +80,13 @@ export function SignatureModal({
   onSelect,
 }: SignatureModalProps) {
   const dict = getDictionary(locale);
-  const [tab, setTab] = React.useState<"draw" | "type" | "upload">("draw");
+  const [tab, setTab] = React.useState<"draw" | "type" | "upload">(
+    kind === "seal" ? "upload" : "draw"
+  );
   const [inkColor, setInkColor] = React.useState<InkColor>("#111827");
+  const [sealInkMode, setSealInkMode] = React.useState<SealInkMode>("auto");
+  const [sealThreshold, setSealThreshold] = React.useState<number>(220);
+  const [sealOpacity, setSealOpacity] = React.useState<number>(0.92);
   const [typedText, setTypedText] = React.useState("");
   const [selectedFontId, setSelectedFontId] = React.useState("charm");
   const [uploadedSig, setUploadedSig] = React.useState<{
@@ -89,16 +98,41 @@ export function SignatureModal({
   const [error, setError] = React.useState<string | null>(null);
 
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const rawSealCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const padRef = React.useRef<SignaturePad | null>(null);
   const uploadInputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (!open) return;
     void listSavedSignatures(kind).then((list) => {
+      setTab(kind === "seal" ? "upload" : "draw");
       setError(null);
       setSavedList(list);
     });
   }, [open, kind]);
+
+  const reprocessUploadedSeal = React.useCallback(
+    (inkMode: SealInkMode, threshold: number, opacity: number) => {
+      const c = rawSealCanvasRef.current;
+      if (!c) return;
+      const cleaned = cleanSealCanvasToPngDataUrl(c, {
+        inkMode,
+        threshold,
+        opacity,
+      });
+      if (cleaned.empty) {
+        setError(dict.sigModal.emptyWarning);
+        return;
+      }
+      setError(null);
+      setUploadedSig({
+        dataUrl: cleaned.dataUrl,
+        width: cleaned.width,
+        height: cleaned.height,
+      });
+    },
+    [dict.sigModal.emptyWarning]
+  );
 
   // Dynamically load signature_pad only when modal opens on draw tab
   React.useEffect(() => {
@@ -178,6 +212,24 @@ export function SignatureModal({
       const ctx = c.getContext("2d");
       if (!ctx) return;
       ctx.drawImage(img, 0, 0, c.width, c.height);
+      if (kind === "seal") {
+        rawSealCanvasRef.current = c;
+        const cleaned = cleanSealCanvasToPngDataUrl(c, {
+          inkMode: sealInkMode,
+          threshold: sealThreshold,
+          opacity: sealOpacity,
+        });
+        if (cleaned.empty) {
+          setError(dict.sigModal.emptyWarning);
+          return;
+        }
+        setUploadedSig({
+          dataUrl: cleaned.dataUrl,
+          width: cleaned.width,
+          height: cleaned.height,
+        });
+        return;
+      }
       const cleaned = trimCanvasToPngDataUrl(c, {
         removeWhite: true,
         targetScale: c.width < 500 ? 3 : 1,
@@ -300,9 +352,11 @@ export function SignatureModal({
       <DialogContent closeLabel={dict.common.close}>
         <DialogHeader>
           <DialogTitle>
-            {kind === "initials"
-              ? dict.sigModal.titleInitials
-              : dict.sigModal.titleSignature}
+            {kind === "seal"
+              ? dict.sealModal.title
+              : kind === "initials"
+                ? dict.sigModal.titleInitials
+                : dict.sigModal.titleSignature}
           </DialogTitle>
           <DialogDescription>{dict.common.localOnlyBadge}</DialogDescription>
         </DialogHeader>
@@ -446,8 +500,81 @@ export function SignatureModal({
 
           <TabsContent value="upload">
             <p className="mb-3 text-xs text-ink-soft">
-              {dict.sigModal.uploadHint}
+              {kind === "seal" ? dict.sealModal.uploadHint : dict.sigModal.uploadHint}
             </p>
+            {kind === "seal" && (
+              <div className="mb-3 space-y-2.5 rounded-xl border border-air-deep bg-envelope p-3">
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-ink-soft">
+                    {dict.sealModal.inkModeLabel}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "auto", label: dict.sealModal.inkAuto },
+                        { id: "red", label: dict.sealModal.inkRed },
+                        { id: "blue", label: dict.sealModal.inkBlue },
+                        { id: "black", label: dict.sealModal.inkBlack },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-testid={`seal-ink-${opt.id}`}
+                        onClick={() => {
+                          setSealInkMode(opt.id);
+                          reprocessUploadedSeal(opt.id, sealThreshold, sealOpacity);
+                        }}
+                        className={cn(
+                          "rounded-full border px-2.5 py-1 text-xs font-semibold cursor-pointer",
+                          sealInkMode === opt.id
+                            ? "border-avion bg-ink text-envelope"
+                            : "border-air-deep bg-white text-ink-soft"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-xs text-ink-soft">
+                    <span className="font-semibold">
+                      {dict.sealModal.thresholdLabel}: {sealThreshold}
+                    </span>
+                    <input
+                      type="range"
+                      min={150}
+                      max={245}
+                      value={sealThreshold}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        setSealThreshold(v);
+                        reprocessUploadedSeal(sealInkMode, v, sealOpacity);
+                      }}
+                      className="mt-1 w-full accent-avion"
+                    />
+                  </label>
+                  <label className="block text-xs text-ink-soft">
+                    <span className="font-semibold">
+                      {dict.sealModal.opacityLabel}: {Math.round(sealOpacity * 100)}%
+                    </span>
+                    <input
+                      type="range"
+                      min={30}
+                      max={100}
+                      value={Math.round(sealOpacity * 100)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value) / 100;
+                        setSealOpacity(v);
+                        reprocessUploadedSeal(sealInkMode, sealThreshold, v);
+                      }}
+                      className="mt-1 w-full accent-avion"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
             <input
               ref={uploadInputRef}
               type="file"
@@ -494,7 +621,7 @@ export function SignatureModal({
         {savedList.length > 0 && (
           <div className="mt-4 border-t border-air-deep pt-3">
             <p className="mb-2 text-xs font-semibold text-ink-soft">
-              {dict.editor.savedSignatures}
+              {kind === "seal" ? dict.editor.savedSeals : dict.editor.savedSignatures}
             </p>
             <div className="flex flex-wrap gap-2">
               {savedList.slice(0, 6).map((item) => (
@@ -549,7 +676,7 @@ export function SignatureModal({
             data-testid="sig-confirm-btn"
           >
             <Check className="h-4 w-4" />
-            {dict.sigModal.useThis}
+            {kind === "seal" ? dict.sealModal.useSeal : dict.sigModal.useThis}
           </Button>
         </div>
       </DialogContent>

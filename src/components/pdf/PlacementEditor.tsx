@@ -9,6 +9,9 @@ import {
   User,
   CheckSquare,
   FileSignature,
+  Stamp,
+  MapPin,
+  Fingerprint,
   ZoomIn,
   ZoomOut,
   Maximize2,
@@ -29,11 +32,12 @@ import {
   Upload,
 } from "lucide-react";
 import type { Locale } from "@/config/site";
-import { getDictionary, tMessage } from "@/lib/i18n";
+import { getDictionary, getLocaleMeta, tMessage } from "@/lib/i18n";
 import type {
   DateFormat,
   FieldKind,
   GhostBox,
+  NumeralSystem,
   PdfField,
 } from "@/lib/pdf/types";
 import {
@@ -41,7 +45,7 @@ import {
   sigBoxSize,
   type SnapGuide,
 } from "@/lib/pdf/coords";
-import { formatFieldDate } from "@/lib/pdf/dates";
+import { formatFieldDate, isApproximateCalendar } from "@/lib/pdf/dates";
 import {
   destroyPdfDocument,
   getPdfDocument,
@@ -87,6 +91,47 @@ function makeId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+const PLACE_LABELS: Record<Locale, string> = {
+  en: "Place",
+  th: "สถานที่",
+  hi: "स्थान (Place)",
+  bn: "স্থান (Place)",
+  ur: "مقام (Place)",
+  "zh-Hans": "地点",
+  "zh-Hant": "地點",
+  ja: "場所",
+  ko: "장소",
+};
+
+const THUMB_LABELS: Record<Locale, string> = {
+  en: "Thumb Box",
+  th: "ช่องพิมพ์นิ้วมือ",
+  hi: "अंगूठे का निशान",
+  bn: "বৃদ্ধাঙ্গুলির ছাপ",
+  ur: "انگوٹھے کا نشان",
+  "zh-Hans": "手印框（打印用）",
+  "zh-Hant": "手印框（列印用）",
+  ja: "拇印枠（印刷用）",
+  ko: "지장 칸 (인쇄용)",
+};
+
+const DATE_FORMAT_OPTIONS: Array<{ id: DateFormat; label: string }> = [
+  { id: "dmy_slash", label: "DD/MM/YYYY (India / Intl)" },
+  { id: "dmy_dash", label: "DD-MM-YYYY (PK / BD)" },
+  { id: "th", label: "พ.ศ. (Thai Buddhist)" },
+  { id: "iso", label: "ISO YYYY-MM-DD" },
+  { id: "ymd_cjk", label: "YYYY年M月D日 (CN / TW)" },
+  { id: "jp_reiwa", label: "令和 (Japanese Reiwa)" },
+  { id: "roc", label: "民國 (ROC Minguo)" },
+  { id: "kr_dot", label: "YYYY. M. D. (Korea)" },
+  { id: "indian_saka", label: "Indian National (Saka)" },
+  { id: "hijri_umalqura", label: "Hijri Umm al-Qura (approx.)" },
+  { id: "hijri_civil", label: "Hijri Civil (approx.)" },
+  { id: "bangla", label: "Bangla / Bangabda (BD)" },
+  { id: "cn_lunar", label: "Chinese Lunar" },
+  { id: "kr_dangi", label: "Korean Dangi" },
+];
+
 function defaultBoxSize(
   kind: FieldKind,
   pageAspect: number,
@@ -98,7 +143,17 @@ function defaultBoxSize(
   if (kind === "initials") {
     return sigBoxSize(sig?.width, sig?.height, pageAspect, 0.11);
   }
+  if (kind === "seal") {
+    return sigBoxSize(sig?.width ?? 1, sig?.height ?? 1, pageAspect, 0.12);
+  }
+  if (kind === "thumb") {
+    const w = 0.13;
+    return { w, h: Math.max(0.08, w * 1.15 * pageAspect) };
+  }
   if (kind === "date") {
+    return { w: 0.2, h: Math.max(0.032, 0.2 * 0.22 * pageAspect) };
+  }
+  if (kind === "place") {
     return { w: 0.2, h: Math.max(0.032, 0.2 * 0.22 * pageAspect) };
   }
   if (kind === "name") {
@@ -219,15 +274,16 @@ export function PlacementEditor({
   const [initialsAsset, setInitialsAsset] = React.useState<SigAsset | null>(
     null
   );
+  const [sealAsset, setSealAsset] = React.useState<SigAsset | null>(null);
   const [sigModalOpen, setSigModalOpen] = React.useState(false);
   const [sigModalKind, setSigModalKind] = React.useState<
-    "signature" | "initials"
+    "signature" | "initials" | "seal"
   >("signature");
   const [pendingPlacement, setPendingPlacement] = React.useState<{
     x: number;
     y: number;
     page: number;
-    kind: "signature" | "initials";
+    kind: "signature" | "initials" | "seal";
     w?: number;
   } | null>(null);
 
@@ -256,6 +312,15 @@ export function PlacementEditor({
     void listSavedSignatures("initials").then((list) => {
       if (list[0]) {
         setInitialsAsset({
+          dataUrl: list[0].dataUrl,
+          width: list[0].width,
+          height: list[0].height,
+        });
+      }
+    });
+    void listSavedSignatures("seal").then((list) => {
+      if (list[0]) {
+        setSealAsset({
           dataUrl: list[0].dataUrl,
           width: list[0].width,
           height: list[0].height,
@@ -368,12 +433,14 @@ export function PlacementEditor({
           ? overrideAsset ?? signatureAsset
           : kind === "initials"
             ? overrideAsset ?? initialsAsset
-            : null;
+            : kind === "seal"
+              ? overrideAsset ?? sealAsset
+              : null;
 
-      // In self-sign mode (no recipient), prompt to create signature/initials first if missing
+      // In self-sign mode (no recipient), prompt to create signature/initials/seal first if missing
       if (
         !activeRecipient &&
-        (kind === "signature" || kind === "initials") &&
+        (kind === "signature" || kind === "initials" || kind === "seal") &&
         !asset
       ) {
         setPendingPlacement({
@@ -389,12 +456,18 @@ export function PlacementEditor({
       }
 
       const sz =
-        (kind === "signature" || kind === "initials") && preferredWidth
+        (kind === "signature" || kind === "initials" || kind === "seal") &&
+        preferredWidth
           ? sigBoxSize(asset?.width, asset?.height, pageAspect, preferredWidth)
           : defaultBoxSize(kind, pageAspect, asset);
 
       const x = Math.max(0, Math.min(1 - sz.w, centerX - sz.w / 2));
       const y = Math.max(0, Math.min(1 - sz.h, centerY - sz.h / 2));
+      const locMeta = getLocaleMeta(locale);
+      const defaultDateFmt: DateFormat =
+        locale === "th" ? "th" : (locMeta.defaultDateFormat as DateFormat) || "iso";
+      const defaultNumSys: NumeralSystem =
+        (locMeta.defaultNumeralSystem as NumeralSystem) || "latin";
 
       const field: PdfField = {
         id: makeId("fld"),
@@ -404,21 +477,22 @@ export function PlacementEditor({
         y,
         w: sz.w,
         h: sz.h,
-        required: true,
+        required: kind === "thumb" ? false : true,
         recipientId: activeRecipient?.id,
         recipientLabel: activeRecipient?.label,
         recipientColor: activeRecipient?.color,
-        dateFormat: kind === "date" ? (locale === "th" ? "th" : "iso") : undefined,
+        dateFormat: kind === "date" ? defaultDateFmt : undefined,
+        numeralSystem: kind === "date" ? defaultNumSys : undefined,
+        opacity: kind === "seal" ? 0.9 : undefined,
+        label: kind === "thumb" ? THUMB_LABELS[locale] ?? "Thumb Impression" : undefined,
         value:
           kind === "date"
-            ? formatFieldDate(locale === "th" ? "th" : "iso")
+            ? formatFieldDate(defaultDateFmt, new Date(), { numerals: defaultNumSys })
             : kind === "checkbox"
               ? "true"
-              : kind === "name"
+              : kind === "name" || kind === "text" || kind === "place"
                 ? ""
-                : kind === "text"
-                  ? ""
-                  : undefined,
+                : undefined,
         imageDataUrl: asset?.dataUrl,
         imageWidth: asset?.width,
         imageHeight: asset?.height,
@@ -434,6 +508,7 @@ export function PlacementEditor({
       initialsAsset,
       locale,
       pageAspect,
+      sealAsset,
       signatureAsset,
     ]
   );
@@ -460,7 +535,11 @@ export function PlacementEditor({
         ? "name"
         : ghost.kind === "date"
           ? "date"
-          : "signature";
+          : ghost.kind === "seal"
+            ? "seal"
+            : ghost.kind === "place"
+              ? "place"
+              : "signature";
     createFieldAt(
       targetKind,
       ghost.x + ghost.w / 2,
@@ -479,8 +558,10 @@ export function PlacementEditor({
     setMobileSheetOpen(false);
     if (sigModalKind === "signature") {
       setSignatureAsset(asset);
-    } else {
+    } else if (sigModalKind === "initials") {
       setInitialsAsset(asset);
+    } else {
+      setSealAsset(asset);
     }
     if (pendingPlacement) {
       const p = pendingPlacement;
@@ -609,6 +690,7 @@ export function PlacementEditor({
     const keepAspect =
       field.kind === "signature" ||
       field.kind === "initials" ||
+      field.kind === "seal" ||
       field.kind === "checkbox";
     const snapshotBefore = fields;
 
@@ -743,6 +825,11 @@ export function PlacementEditor({
       icon: <PenTool className="h-4 w-4" />,
     },
     {
+      kind: "seal",
+      label: dict.editor.fieldSeal,
+      icon: <Stamp className="h-4 w-4" />,
+    },
+    {
       kind: "name",
       label: dict.editor.fieldName,
       icon: <User className="h-4 w-4" />,
@@ -753,6 +840,11 @@ export function PlacementEditor({
       icon: <Calendar className="h-4 w-4" />,
     },
     {
+      kind: "place",
+      label: PLACE_LABELS[locale] ?? "Place",
+      icon: <MapPin className="h-4 w-4" />,
+    },
+    {
       kind: "text",
       label: dict.editor.fieldText,
       icon: <Type className="h-4 w-4" />,
@@ -761,6 +853,11 @@ export function PlacementEditor({
       kind: "checkbox",
       label: dict.editor.fieldCheckbox,
       icon: <CheckSquare className="h-4 w-4" />,
+    },
+    {
+      kind: "thumb",
+      label: THUMB_LABELS[locale] ?? "Thumb Box",
+      icon: <Fingerprint className="h-4 w-4" />,
     },
   ];
 
@@ -857,6 +954,24 @@ export function PlacementEditor({
                 : dict.editor.createInitials}
             </Button>
           </div>
+
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-air-deep pt-2.5">
+            <span className="text-xs font-bold text-ink-soft">
+              {dict.editor.fieldSeal}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="open-seal-modal-btn"
+              onClick={() => {
+                setSigModalKind("seal");
+                setSigModalOpen(true);
+              }}
+            >
+              {sealAsset ? dict.editor.editSeal : dict.editor.createSeal}
+            </Button>
+          </div>
         </div>
       )}
 
@@ -868,18 +983,56 @@ export function PlacementEditor({
           </p>
 
           {(selectedField.kind === "name" ||
-            selectedField.kind === "text") && (
+            selectedField.kind === "text" ||
+            selectedField.kind === "place") && (
             <Input
               value={selectedField.value ?? ""}
               onChange={(e) => updateSelectedField({ value: e.target.value })}
               placeholder={
                 selectedField.kind === "name"
                   ? dict.editor.namePlaceholder
-                  : dict.editor.textPlaceholder
+                  : selectedField.kind === "place"
+                    ? PLACE_LABELS[locale] ?? "Place"
+                    : dict.editor.textPlaceholder
               }
               data-testid="selected-field-text-input"
               maxLength={200}
             />
+          )}
+
+          {selectedField.kind === "seal" && (
+            <div className="space-y-2">
+              <label className="block text-xs font-semibold text-ink-soft">
+                {dict.editor.opacityLabel}:{" "}
+                {Math.round((selectedField.opacity ?? 0.9) * 100)}%
+                <input
+                  type="range"
+                  min={25}
+                  max={100}
+                  value={Math.round((selectedField.opacity ?? 0.9) * 100)}
+                  onChange={(e) =>
+                    updateSelectedField({
+                      opacity: Number(e.target.value) / 100,
+                    })
+                  }
+                  className="mt-1 w-full accent-avion"
+                />
+              </label>
+            </div>
+          )}
+
+          {selectedField.kind === "thumb" && (
+            <div className="space-y-1.5">
+              <Input
+                value={selectedField.label ?? THUMB_LABELS[locale] ?? "Thumb Impression"}
+                onChange={(e) => updateSelectedField({ label: e.target.value })}
+                data-testid="selected-thumb-label-input"
+                maxLength={120}
+              />
+              <p className="text-[11px] text-ink-soft">
+                Print-only empty box — no biometric data is captured or stored.
+              </p>
+            </div>
           )}
 
           {selectedField.kind === "date" && (
@@ -896,7 +1049,11 @@ export function PlacementEditor({
                     onClick={() =>
                       updateSelectedField({
                         dateFormat: fmt,
-                        value: formatFieldDate(fmt),
+                        value: formatFieldDate(
+                          fmt,
+                          new Date(),
+                          { numerals: selectedField.numeralSystem }
+                        ),
                       })
                     }
                     className={cn(
@@ -910,6 +1067,68 @@ export function PlacementEditor({
                   </button>
                 ))}
               </div>
+              <select
+                aria-label={dict.editor.dateFormatLabel}
+                data-testid="date-format-select"
+                value={selectedField.dateFormat ?? "th"}
+                onChange={(e) => {
+                  const fmt = e.target.value as DateFormat;
+                  updateSelectedField({
+                    dateFormat: fmt,
+                    value: formatFieldDate(
+                      fmt,
+                      new Date(),
+                      { numerals: selectedField.numeralSystem }
+                    ),
+                  });
+                }}
+                className="w-full rounded-lg border border-air-deep bg-white px-2.5 py-1.5 text-xs font-medium text-ink"
+              >
+                {DATE_FORMAT_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <div className="flex flex-wrap gap-1">
+                {(
+                  [
+                    { id: "latin", label: "0-9" },
+                    { id: "deva", label: "०-९" },
+                    { id: "beng", label: "০-৯" },
+                    { id: "arabext", label: "۰-۹" },
+                  ] as const
+                ).map((num) => (
+                  <button
+                    key={num.id}
+                    type="button"
+                    data-testid={`numeral-${num.id}`}
+                    onClick={() =>
+                      updateSelectedField({
+                        numeralSystem: num.id,
+                        value: formatFieldDate(
+                          selectedField.dateFormat ?? "th",
+                          new Date(),
+                          { numerals: num.id }
+                        ),
+                      })
+                    }
+                    className={cn(
+                      "rounded border px-2 py-1 text-[11px] font-semibold cursor-pointer",
+                      (selectedField.numeralSystem ?? "latin") === num.id
+                        ? "border-avion bg-ink text-white"
+                        : "border-air-deep bg-white text-ink-soft"
+                    )}
+                  >
+                    {num.label}
+                  </button>
+                ))}
+              </div>
+              {isApproximateCalendar(selectedField.dateFormat ?? "th") && (
+                <p className="text-[11px] text-ink-soft">
+                  Approximate Hijri date — local moon-sighting may differ by ±1 day.
+                </p>
+              )}
               <Input
                 value={selectedField.value ?? ""}
                 onChange={(e) => updateSelectedField({ value: e.target.value })}
@@ -1324,7 +1543,8 @@ export function PlacementEditor({
 
                     {/* Field visual content */}
                     {(field.kind === "signature" ||
-                      field.kind === "initials") && (
+                      field.kind === "initials" ||
+                      field.kind === "seal") && (
                       <>
                         {field.imageDataUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -1332,14 +1552,22 @@ export function PlacementEditor({
                             src={field.imageDataUrl}
                             alt={field.kind}
                             draggable={false}
+                            style={
+                              field.kind === "seal"
+                                ? { opacity: field.opacity ?? 0.9 }
+                                : undefined
+                            }
                             className="pointer-events-none h-full w-full object-contain p-0.5"
                           />
                         ) : (
                           <span className="truncate px-1 text-xs font-semibold text-avion-deep">
-                            {field.recipientLabel ||
-                              (field.kind === "initials"
-                                ? dict.editor.fieldInitials
-                                : dict.editor.fieldSignature)}
+                            {field.label ||
+                              field.recipientLabel ||
+                              (field.kind === "seal"
+                                ? dict.editor.fieldSeal
+                                : field.kind === "initials"
+                                  ? dict.editor.fieldInitials
+                                  : dict.editor.fieldSignature)}
                           </span>
                         )}
                       </>
@@ -1347,15 +1575,30 @@ export function PlacementEditor({
 
                     {(field.kind === "name" ||
                       field.kind === "text" ||
+                      field.kind === "place" ||
                       field.kind === "date") && (
                       <span className="pointer-events-none w-full truncate px-1.5 text-xs font-medium text-ink sm:text-sm">
                         {field.value ||
                           (field.kind === "name"
                             ? dict.editor.namePlaceholder
-                            : field.kind === "date"
-                              ? formatFieldDate(field.dateFormat ?? "th")
-                              : dict.editor.textPlaceholder)}
+                            : field.kind === "place"
+                              ? PLACE_LABELS[locale] ?? "Place"
+                              : field.kind === "date"
+                                ? formatFieldDate(
+                                    field.dateFormat ?? "th",
+                                    new Date(),
+                                    { numerals: field.numeralSystem }
+                                  )
+                                : dict.editor.textPlaceholder)}
                       </span>
+                    )}
+
+                    {field.kind === "thumb" && (
+                      <div className="pointer-events-none flex h-full w-full flex-col items-center justify-end border border-dashed border-ink/50 p-1 text-center">
+                        <span className="truncate text-[10px] font-semibold text-ink-soft">
+                          {field.label || THUMB_LABELS[locale] || "Thumb Impression"}
+                        </span>
+                      </div>
                     )}
 
                     {field.kind === "checkbox" && (

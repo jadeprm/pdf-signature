@@ -93,7 +93,7 @@ export async function clearPendingPdf(): Promise<void> {
 }
 
 export async function listSavedSignatures(
-  kind?: "signature" | "initials"
+  kind?: "signature" | "initials" | "seal"
 ): Promise<SavedSignature[]> {
   try {
     const db = await openDb();

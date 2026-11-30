@@ -421,6 +421,10 @@ export function formatFieldDate(
   }
 }
 
+export function isApproximateCalendar(format: DateFormat): boolean {
+  return format === "hijri_umalqura" || format === "hijri_civil";
+}
+
 /**
  * Formats a full Bangkok timestamp for audit logs: "27 พ.ย. 2569 18:47:33 (Asia/Bangkok)".
  */

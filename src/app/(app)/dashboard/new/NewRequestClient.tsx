@@ -267,6 +267,10 @@ export function NewRequestClient() {
             h: f.h,
             required: f.required !== false,
             dateFormat: f.dateFormat,
+            numeralSystem: f.numeralSystem,
+            label: f.label,
+            groupId: f.groupId,
+            opacity: f.opacity,
           })),
         }),
       });

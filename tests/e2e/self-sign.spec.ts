@@ -46,7 +46,7 @@ test.describe("Self-sign PDF (client-side only)", () => {
 
     await page.goto("/th/sign-pdf", { waitUntil: "networkidle" });
     await expect(
-      page.getByText("ไฟล์ไม่ออกจากเครื่องของคุณ").first()
+      page.getByText(/ไม่ถูกอัปโหลด|ไม่ออกจากเครื่อง/).first()
     ).toBeVisible();
 
     if (process.env.CAPTURE_WALKTHROUGH_DIR) {

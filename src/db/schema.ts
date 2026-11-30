@@ -223,9 +223,16 @@ export const fields = pgTable(
     h: real("h").notNull(),
     required: boolean("required").notNull().default(true),
     dateFormat: text("date_format"),
-    /** Plain text value for name/date/text/checkbox (<= 1000 chars, never data URLs) */
+    numeralSystem: varchar("numeral_system", { length: 16 }),
+    /** Optional short label for thumb print box or Japan 決裁欄 role caption */
+    label: varchar("label", { length: 120 }),
+    /** Optional group ID linking approval box groups or cross-page seal slices */
+    groupId: varchar("group_id", { length: 64 }),
+    /** Optional opacity 0.2..1.0 for seal/stamp overlays */
+    opacity: real("opacity"),
+    /** Plain text value for name/date/text/place/checkbox (<= 1000 chars, never data URLs) */
     valueText: varchar("value_text", { length: 1000 }),
-    /** R2 object key for signature/initials PNG (never inline bytes/base64) */
+    /** R2 object key for signature/initials/seal PNG (never inline bytes/base64) */
     valueKey: varchar("value_key", { length: 512 }),
     valueSizeBytes: integer("value_size_bytes"),
     valueSha256: varchar("value_sha256", { length: 64 }),
@@ -237,11 +244,19 @@ export const fields = pgTable(
     index("fields_document_id_idx").on(t.documentId),
     check(
       "fields_kind_check",
-      sql`${t.kind} IN ('signature','initials','name','date','text','checkbox')`
+      sql`${t.kind} IN ('signature','initials','name','date','text','checkbox','place','seal','thumb')`
     ),
     check(
       "fields_date_format_check",
-      sql`${t.dateFormat} IS NULL OR ${t.dateFormat} IN ('th','iso')`
+      sql`${t.dateFormat} IS NULL OR ${t.dateFormat} IN ('th','iso','dmy_slash','dmy_dash','ymd_cjk','jp_reiwa','roc','kr_dot','indian_saka','hijri_umalqura','hijri_civil','cn_lunar','kr_dangi','bangla')`
+    ),
+    check(
+      "fields_numeral_system_check",
+      sql`${t.numeralSystem} IS NULL OR ${t.numeralSystem} IN ('latin','deva','beng','arabext')`
+    ),
+    check(
+      "fields_opacity_check",
+      sql`${t.opacity} IS NULL OR (${t.opacity} >= 0.2 AND ${t.opacity} <= 1.0)`
     ),
     check(
       "fields_value_no_data_url",

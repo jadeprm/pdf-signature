@@ -20,6 +20,7 @@ import {
   renderPdfPageToCanvas,
 } from "@/lib/pdf/pdfjs";
 import { formatFieldDate } from "@/lib/pdf/dates";
+import type { DateFormat, FieldKind, NumeralSystem } from "@/lib/pdf/types";
 import { SignatureModal } from "@/components/pdf/SignatureModal";
 import {
   Dialog,
@@ -35,14 +36,18 @@ import { cn } from "@/lib/utils";
 
 interface AssignedField {
   id: string;
-  kind: "signature" | "initials" | "name" | "date" | "text" | "checkbox";
+  kind: FieldKind;
   page: number;
   x: number;
   y: number;
   w: number;
   h: number;
   required: boolean;
-  dateFormat: "th" | "iso" | null;
+  dateFormat: DateFormat | null;
+  numeralSystem?: NumeralSystem | null;
+  label?: string | null;
+  groupId?: string | null;
+  opacity?: number | null;
 }
 
 interface SigningViewData {
@@ -87,7 +92,7 @@ export function SignTokenClient({ token }: { token: string }) {
   const [activeFieldId, setActiveFieldId] = React.useState<string | null>(null);
   const [sigModalOpen, setSigModalOpen] = React.useState(false);
   const [sigModalKind, setSigModalKind] = React.useState<
-    "signature" | "initials"
+    "signature" | "initials" | "seal"
   >("signature");
 
   // Consent, submit, decline, abuse report
@@ -136,12 +141,16 @@ export function SignTokenClient({ token }: { token: string }) {
         for (const f of view.fields) {
           if (f.kind === "date") {
             initText[f.id] = formatFieldDate(
-              f.dateFormat === "iso" ? "iso" : "th"
+              f.dateFormat ?? "th",
+              new Date(),
+              { numerals: f.numeralSystem ?? "latin" }
             );
           } else if (f.kind === "name") {
             initText[f.id] = view.recipient.name;
           } else if (f.kind === "checkbox") {
             initText[f.id] = "true";
+          } else if (f.kind === "thumb") {
+            initText[f.id] = f.label || "Thumb Impression";
           }
         }
         setTextValues((prev) => ({ ...initText, ...prev }));
@@ -182,10 +191,10 @@ export function SignTokenClient({ token }: { token: string }) {
   }, [pdfBytes, currentPage]);
 
   const isFieldFilled = (f: AssignedField): boolean => {
-    if (f.kind === "signature" || f.kind === "initials") {
+    if (f.kind === "signature" || f.kind === "initials" || f.kind === "seal") {
       return Boolean(sigValues[f.id]?.dataUrl);
     }
-    if (f.kind === "checkbox") return true;
+    if (f.kind === "checkbox" || f.kind === "thumb") return true;
     return Boolean((textValues[f.id] || "").trim());
   };
 
@@ -200,7 +209,11 @@ export function SignTokenClient({ token }: { token: string }) {
     if (!target) return;
     setCurrentPage(target.page);
     setActiveFieldId(target.id);
-    if (target.kind === "signature" || target.kind === "initials") {
+    if (
+      target.kind === "signature" ||
+      target.kind === "initials" ||
+      target.kind === "seal"
+    ) {
       setSigModalKind(target.kind);
       setSigModalOpen(true);
     }
@@ -519,7 +532,11 @@ export function SignTokenClient({ token }: { token: string }) {
                 data-testid={`sign-field-${f.kind}`}
                 onClick={() => {
                   setActiveFieldId(f.id);
-                  if (f.kind === "signature" || f.kind === "initials") {
+                  if (
+                    f.kind === "signature" ||
+                    f.kind === "initials" ||
+                    f.kind === "seal"
+                  ) {
                     setSigModalKind(f.kind);
                     setSigModalOpen(true);
                   } else if (f.kind === "checkbox") {
@@ -543,18 +560,28 @@ export function SignTokenClient({ token }: { token: string }) {
                   active && "ring-2 ring-avion/50"
                 )}
               >
-                {(f.kind === "signature" || f.kind === "initials") && (
+                {(f.kind === "signature" ||
+                  f.kind === "initials" ||
+                  f.kind === "seal") && (
                   <>
                     {sigValues[f.id]?.dataUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={sigValues[f.id].dataUrl}
                         alt={f.kind}
+                        style={
+                          f.kind === "seal"
+                            ? { opacity: f.opacity ?? 0.9 }
+                            : undefined
+                        }
                         className="h-full w-full object-contain p-0.5"
                       />
                     ) : (
                       <span className="px-1 text-xs font-bold text-amber-900">
-                        แตะเพื่อ{f.kind === "initials" ? "ใส่ชื่อย่อ" : "เซ็นชื่อ"}
+                        {f.label ||
+                          (f.kind === "seal"
+                            ? "แตะเพื่อประทับตรา"
+                            : `แตะเพื่อ${f.kind === "initials" ? "ใส่ชื่อย่อ" : "เซ็นชื่อ"}`)}
                       </span>
                     )}
                   </>
@@ -562,6 +589,7 @@ export function SignTokenClient({ token }: { token: string }) {
 
                 {(f.kind === "name" ||
                   f.kind === "text" ||
+                  f.kind === "place" ||
                   f.kind === "date") && (
                   <input
                     value={textValues[f.id] || ""}
@@ -577,10 +605,18 @@ export function SignTokenClient({ token }: { token: string }) {
                         ? "ชื่อ-นามสกุล"
                         : f.kind === "date"
                           ? "วันที่"
-                          : "พิมพ์ข้อความ"
+                          : f.kind === "place"
+                            ? "สถานที่ / Place"
+                            : "พิมพ์ข้อความ"
                     }
                     className="h-full w-full bg-transparent px-1.5 text-xs font-medium text-ink focus:outline-none sm:text-sm"
                   />
+                )}
+
+                {f.kind === "thumb" && (
+                  <span className="px-1 text-[10px] font-semibold text-ink-soft">
+                    {f.label || "Thumb Impression"}
+                  </span>
                 )}
 
                 {f.kind === "checkbox" && (
