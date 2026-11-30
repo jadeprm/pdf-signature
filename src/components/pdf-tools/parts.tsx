@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/lib/i18n";
 import { renderPdfPageToCanvas } from "@/lib/pdf/pdfjs";
 import { looksLikePdf } from "@/lib/pdf/validate";
+import { detectImageMime } from "@/lib/pdf-tools/images-to-pdf";
 import type { ToolFile } from "@/lib/pdf-tools/handoff";
 import { TOOL_MAX_BYTES } from "@/lib/pdf-tools/registry";
 
@@ -21,9 +22,13 @@ export function formatBytes(n: number, locale: string): string {
   return `${nf.format(v)} ${units[u]}`;
 }
 
-export function downloadBytes(bytes: Uint8Array, filename: string) {
+export function downloadBytes(
+  bytes: Uint8Array,
+  filename: string,
+  mime = "application/pdf"
+) {
   const url = URL.createObjectURL(
-    new Blob([bytes as BlobPart], { type: "application/pdf" })
+    new Blob([bytes as BlobPart], { type: mime })
   );
   const a = document.createElement("a");
   a.href = url;
@@ -35,7 +40,7 @@ export function downloadBytes(bytes: Uint8Array, filename: string) {
 }
 
 export function baseName(name: string): string {
-  return name.replace(/\.pdf$/i, "") || "document";
+  return name.replace(/\.(pdf|png|jpe?g)$/i, "") || "document";
 }
 
 export function PrivacyLine({ text }: { text: string }) {
@@ -50,11 +55,13 @@ export function PrivacyLine({ text }: { text: string }) {
 /** Inline file picker with drag and drop. Reads files locally only. */
 export function ToolFilePicker({
   multi,
+  accept = "pdf",
   dict,
   onFiles,
   compact = false,
 }: {
   multi: boolean;
+  accept?: "pdf" | "images";
   dict: Dictionary["tools"];
   onFiles: (files: ToolFile[]) => void;
   compact?: boolean;
@@ -76,7 +83,12 @@ export function ToolFilePicker({
         continue;
       }
       const bytes = new Uint8Array(await f.arrayBuffer());
-      if (!looksLikePdf(bytes)) {
+      if (accept === "images") {
+        if (!detectImageMime(bytes)) {
+          setError(dict.errorNotImage);
+          continue;
+        }
+      } else if (!looksLikePdf(bytes)) {
         setError(dict.errorNotPdf);
         continue;
       }
@@ -85,6 +97,14 @@ export function ToolFilePicker({
     setBusy(false);
     if (out.length) onFiles(out);
   };
+
+  const buttonLabel = compact
+    ? dict.addMore
+    : accept === "images"
+      ? dict.chooseImages
+      : multi
+        ? dict.chooseFiles
+        : dict.chooseFile;
 
   return (
     <div>
@@ -117,13 +137,13 @@ export function ToolFilePicker({
           ) : (
             <FileUp className="h-4 w-4" aria-hidden />
           )}
-          {compact ? dict.addMore : multi ? dict.chooseFiles : dict.chooseFile}
+          {buttonLabel}
         </button>
         {!compact && <span className="text-sm text-ink-soft">{dict.dropHere}</span>}
         <input
           ref={inputRef}
           type="file"
-          accept="application/pdf,.pdf"
+          accept={accept === "images" ? "image/jpeg,image/png,.jpg,.jpeg,.png" : "application/pdf,.pdf"}
           multiple={multi}
           className="sr-only"
           data-testid="tool-file-input"

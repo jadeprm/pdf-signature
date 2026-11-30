@@ -4,7 +4,14 @@ import type { Dictionary } from "@/lib/i18n";
  * Single source of truth for on-device PDF tools. Drives the hub grid,
  * header menu, landing pages, sitemap, and `/editor/[tool]` routing.
  */
-export type ToolId = "compress" | "merge" | "split" | "rotate" | "organize";
+export type ToolId =
+  | "compress"
+  | "merge"
+  | "split"
+  | "rotate"
+  | "organize"
+  | "pdf-to-images"
+  | "images-to-pdf";
 
 export interface ToolDef {
   id: ToolId;
@@ -14,6 +21,8 @@ export interface ToolDef {
   workspacePath: string;
   /** Accepts more than one input file */
   multi: boolean;
+  /** Input file type (default `"pdf"`) */
+  accept?: "pdf" | "images";
   nameKey: keyof Dictionary["tools"];
   descKey: keyof Dictionary["tools"];
   sitemapPriority: number;
@@ -64,6 +73,25 @@ export const TOOLS: readonly ToolDef[] = [
     nameKey: "organizeName",
     descKey: "organizeDesc",
     sitemapPriority: 0.8,
+  },
+  {
+    id: "pdf-to-images",
+    landingSubpath: "/pdf-to-images",
+    workspacePath: "/editor/pdf-to-images",
+    multi: false,
+    nameKey: "pdfToImagesName",
+    descKey: "pdfToImagesDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "images-to-pdf",
+    landingSubpath: "/images-to-pdf",
+    workspacePath: "/editor/images-to-pdf",
+    multi: true,
+    accept: "images",
+    nameKey: "imagesToPdfName",
+    descKey: "imagesToPdfDesc",
+    sitemapPriority: 0.85,
   },
 ] as const;
 

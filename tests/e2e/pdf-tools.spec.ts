@@ -1,6 +1,17 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
+import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument, rgb } from "pdf-lib";
+
+function makeTestImage(w: number, h: number, format: "png" | "jpeg"): Buffer {
+  const c = createCanvas(w, h);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = format === "png" ? "#1e40af" : "#b91c1c";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(10, 10, Math.max(10, w - 20), Math.max(10, h - 20));
+  return format === "png" ? c.toBuffer("image/png") : c.toBuffer("image/jpeg", 85);
+}
 
 async function makePdf(pageSizes: Array<[number, number]>): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -129,6 +140,44 @@ test.describe("Phase 2 — On-device PDF tools (compress, merge, split, rotate, 
     const orgOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").click());
     expect(orgOut.doc.getPageCount()).toBe(2);
     expect(orgOut.doc.getPages().map((p) => Math.round(p.getWidth()))).toEqual([300, 500]);
+
+    // 6. PDF to images (2 pages -> 72 DPI JPG -> downloadable ZIP with PK magic)
+    await page.goto("/editor/pdf-to-images?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "slides.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf2,
+    });
+    await page.getByTestId("img-dpi-72").click();
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const zipDlPromise = page.waitForEvent("download");
+    await page.getByTestId("tool-download-zip").click();
+    const zipDl = await zipDlPromise;
+    expect(zipDl.suggestedFilename()).toBe("slides-jpeg-72dpi.zip");
+    const zipPath = await zipDl.path();
+    const zipBytes = fs.readFileSync(zipPath!);
+    expect(zipBytes[0]).toBe(0x50); // 'P'
+    expect(zipBytes[1]).toBe(0x4b); // 'K'
+    expect(zipBytes[2]).toBe(0x03);
+    expect(zipBytes[3]).toBe(0x04);
+
+    // 7. Images to PDF (PNG portrait + JPEG landscape -> 2-page A4 PDF)
+    const pngBuf = makeTestImage(160, 240, "png");
+    const jpgBuf = makeTestImage(240, 160, "jpeg");
+    await page.goto("/editor/images-to-pdf?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles([
+      { name: "photo1.png", mimeType: "image/png", buffer: pngBuf },
+      { name: "photo2.jpg", mimeType: "image/jpeg", buffer: jpgBuf },
+    ]);
+    await expect(page.getByTestId("images-list").locator("li")).toHaveCount(2);
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const imgPdfOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").click());
+    expect(imgPdfOut.filename).toBe("photo1.pdf");
+    expect(imgPdfOut.doc.getPageCount()).toBe(2);
+    expect(Math.round(imgPdfOut.doc.getPage(0).getWidth())).toBe(595);
+    expect(Math.round(imgPdfOut.doc.getPage(1).getWidth())).toBe(842);
 
     expect(leaks).toEqual([]);
   });

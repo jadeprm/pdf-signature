@@ -337,5 +337,18 @@ export interface Dictionary {
     moveLeft: string;
     moveRight: string;
     unsupportedBrowser: string;
+    pdfToImagesName: string;
+    pdfToImagesDesc: string;
+    imagesToPdfName: string;
+    imagesToPdfDesc: string;
+    chooseImages: string;
+    errorNotImage: string;
+    convertAction: string;
+    downloadZip: string;
+    dpiLabel: string;
+    formatLabel: string;
+    pageSizeLabel: string;
+    marginLabel: string;
+    orientationLabel: string;
   };
 }

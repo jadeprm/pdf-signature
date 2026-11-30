@@ -8,6 +8,7 @@ import {
   splitPdf,
   type OrganizeItem,
 } from "./page-ops";
+import { imagesToPdf, type ImagesToPdfOptions } from "./images-to-pdf";
 
 /**
  * Runs heavy PDF work off the main thread. Receives file bytes by transfer
@@ -18,7 +19,8 @@ export type ToolJob =
   | { op: "merge"; inputs: Uint8Array[] }
   | { op: "split"; input: Uint8Array; groups: number[][] }
   | { op: "rotate"; input: Uint8Array; delta: number; pages?: number[] }
-  | { op: "organize"; input: Uint8Array; items: OrganizeItem[] };
+  | { op: "organize"; input: Uint8Array; items: OrganizeItem[] }
+  | { op: "imagesToPdf"; inputs: Uint8Array[]; options: ImagesToPdfOptions };
 
 export type WorkerOut =
   | { type: "progress"; id: number; done: number; total: number }
@@ -59,6 +61,14 @@ ctx.onmessage = async (ev: MessageEvent<{ id: number; job: ToolJob }>) => {
         break;
       case "organize":
         outputs = [await organizePdf(job.input, job.items)];
+        break;
+      case "imagesToPdf":
+        outputs = [
+          await imagesToPdf(
+            job.inputs.map((bytes) => ({ bytes })),
+            job.options
+          ),
+        ];
         break;
     }
     // Copy so we can transfer even when an output aliases the input buffer.

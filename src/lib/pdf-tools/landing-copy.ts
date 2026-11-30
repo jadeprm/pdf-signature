@@ -104,6 +104,34 @@ const EN: Record<ToolId, ToolLandingCopy> = {
       { q: "Is the original file changed?", a: "No. You download a new PDF. The original on your device stays as it was." },
     ],
   },
+  "pdf-to-images": {
+    steps: [
+      "Choose a PDF. Every page renders inside your browser tab.",
+      "Pick JPG or PNG and a resolution (72, 150 or 300 DPI).",
+      "Download individual page images or every page together as a ZIP archive.",
+    ],
+    sections: [
+      { heading: "Sharp exports at the DPI you need", body: "72 DPI is compact for messaging apps, 150 DPI suits screens and documents, and 300 DPI keeps fine print crisp for printing." },
+      { heading: "Private by design", body: "Rendering and ZIP packaging happen strictly on your device. Nothing is uploaded." },
+    ],
+    faqs: [
+      { q: "JPG or PNG — which should I choose?", a: "Choose JPG for smaller photos and scans, or PNG for sharp diagrams and text without compression artifacts." },
+    ],
+  },
+  "images-to-pdf": {
+    steps: [
+      "Choose one or more JPG or PNG photos and put them in order.",
+      "Pick A4, US Letter or fit-to-image, along with margins and orientation.",
+      "Convert and download a single PDF, or go straight to sign it.",
+    ],
+    sections: [
+      { heading: "Phone photos stay upright", body: "EXIF orientation tags from phone cameras are respected automatically so portrait and landscape shots land the right way up." },
+      { heading: "Private by design", body: "Your photos are combined into a PDF locally in your browser and never uploaded." },
+    ],
+    faqs: [
+      { q: "Which image formats work?", a: "JPG/JPEG and PNG files are supported directly on-device." },
+    ],
+  },
 };
 
 const TH: Record<ToolId, ToolLandingCopy> = {
@@ -161,6 +189,34 @@ const TH: Record<ToolId, ToolLandingCopy> = {
       { heading: "ความเป็นส่วนตัว", body: "การแก้ไขทำในเบราว์เซอร์ ไม่มีการอัปโหลด" },
     ],
     faqs: [{ q: "ไฟล์ต้นฉบับถูกเปลี่ยนไหม", a: "ไม่ คุณจะได้ PDF ไฟล์ใหม่ ไฟล์เดิมในเครื่องยังเหมือนเดิม" }],
+  },
+  "pdf-to-images": {
+    steps: [
+      "เลือกไฟล์ PDF ทุกหน้าจะถูกเรนเดอร์บนเบราว์เซอร์ของคุณเท่านั้น",
+      "เลือกไฟล์ JPG หรือ PNG และความละเอียด (72, 150 หรือ 300 DPI)",
+      "ดาวน์โหลดทีละหน้า หรือดาวน์โหลดทั้งหมดเป็นไฟล์ ZIP ในคลิกเดียว",
+    ],
+    sections: [
+      { heading: "เลือกความละเอียดให้เหมาะกับงาน", body: "72 DPI เหมาะส่งแชต, 150 DPI เหมาะดูบนหน้าจอ, และ 300 DPI คมชัดสำหรับงานพิมพ์" },
+      { heading: "ความเป็นส่วนตัว", body: "การแปลงรูปและสร้างไฟล์ ZIP ทำงานบนอุปกรณ์ของคุณทั้งหมด ไม่มีการอัปโหลด" },
+    ],
+    faqs: [
+      { q: "ควรเลือก JPG หรือ PNG", a: "JPG ไฟล์เล็กเหมาะกับภาพสแกนและภาพถ่าย ส่วน PNG คมชัดเหมาะกับข้อความและแผนภาพ" },
+    ],
+  },
+  "images-to-pdf": {
+    steps: [
+      "เลือกรูปภาพ JPG หรือ PNG ตั้งแต่ 1 รูปขึ้นไป แล้วเรียงลำดับ",
+      "เลือกขนาดหน้า A4, US Letter หรือพอดีรูป พร้อมขอบหน้าและแนวกระดาษ",
+      "กดแปลงเพื่อดาวน์โหลด PDF ไฟล์เดียว หรือส่งไปเซ็นต่อทันที",
+    ],
+    sections: [
+      { heading: "ภาพจากมือถือไม่ตะแคง", body: "ระบบอ่านค่า EXIF orientation ของภาพถ่ายให้อัตโนมัติ เพื่อให้รูปตั้งตรงตามจริง" },
+      { heading: "ความเป็นส่วนตัว", body: "รูปภาพทั้งหมดถูกรวมเป็น PDF ในเบราว์เซอร์ของคุณ ไม่ถูกอัปโหลดไปยังเซิร์ฟเวอร์" },
+    ],
+    faqs: [
+      { q: "รองรับไฟล์ภาพแบบใดบ้าง", a: "รองรับ JPG/JPEG และ PNG บนอุปกรณ์โดยตรง" },
+    ],
   },
 };
 

@@ -27,7 +27,12 @@ export function ToolHandoffPicker({ tool, locale }: { tool: ToolDef; locale: Loc
 
   return (
     <div>
-      <ToolFilePicker multi={tool.multi} dict={t} onFiles={(f) => void onFiles(f)} />
+      <ToolFilePicker
+        multi={tool.multi}
+        accept={tool.accept}
+        dict={t}
+        onFiles={(f) => void onFiles(f)}
+      />
       {failed && (
         <p role="alert" className="mt-2 text-sm">
           <a className="font-semibold text-avion underline" href={`${tool.workspacePath}?lang=${locale}`}>

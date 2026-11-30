@@ -29,6 +29,13 @@ import { runToolJob, ToolJobError } from "@/lib/pdf-tools/run-job";
 import type { ToolJob } from "@/lib/pdf-tools/tools.worker";
 import type { CompressLevel, CompressStats } from "@/lib/pdf-tools/compress";
 import { everyN, parseRanges, type OrganizeItem } from "@/lib/pdf-tools/page-ops";
+import { buildStoreZip } from "@/lib/pdf-tools/zip";
+import {
+  renderPdfToImagesClient,
+  type PdfExportDpi,
+  type PdfExportImageFormat,
+} from "@/lib/pdf-tools/pdf-to-images";
+import type { ImageOrientation, ImagePageSize } from "@/lib/pdf-tools/images-to-pdf";
 import {
   PageThumb,
   PrivacyLine,
@@ -41,8 +48,9 @@ import {
 type T = Dictionary["tools"];
 
 interface Result {
-  files: Array<{ name: string; bytes: Uint8Array }>;
+  files: Array<{ name: string; bytes: Uint8Array; mime?: string }>;
   compress?: CompressStats;
+  zipName?: string;
 }
 
 function errorText(t: T, code: string): string {
@@ -164,7 +172,7 @@ export function ToolWorkspace({ tool, initialLang }: { tool: ToolDef; initialLan
             onSign={signResult}
           />
         ) : files.length === 0 ? (
-          <ToolFilePicker multi={tool.multi} dict={t} onFiles={setFiles} />
+          <ToolFilePicker multi={tool.multi} accept={tool.accept} dict={t} onFiles={setFiles} />
         ) : (
           <div className={cn(busy && "pointer-events-none opacity-60")}>
             {tool.id === "compress" && <CompressPanel t={t} locale={locale} file={files[0]} run={run} />}
@@ -172,6 +180,36 @@ export function ToolWorkspace({ tool, initialLang }: { tool: ToolDef; initialLan
             {tool.id === "split" && <SplitPanel t={t} file={files[0]} run={run} />}
             {tool.id === "rotate" && <RotatePanel t={t} file={files[0]} run={run} />}
             {tool.id === "organize" && <OrganizePanel t={t} file={files[0]} run={run} />}
+            {tool.id === "pdf-to-images" && (
+              <PdfToImagesPanel
+                t={t}
+                locale={locale}
+                file={files[0]}
+                onStart={() => {
+                  setBusy(true);
+                  setError(null);
+                  setProgress(0);
+                }}
+                onProgress={(d, tot) => setProgress(tot ? Math.round((d / tot) * 100) : null)}
+                onDone={(res) => {
+                  setResult(res);
+                  setBusy(false);
+                }}
+                onError={(code) => {
+                  setError(errorText(t, code));
+                  setBusy(false);
+                }}
+              />
+            )}
+            {tool.id === "images-to-pdf" && (
+              <ImagesToPdfPanel
+                t={t}
+                locale={locale}
+                files={files}
+                setFiles={setFiles}
+                run={run}
+              />
+            )}
             <button
               type="button"
               onClick={reset}
@@ -216,7 +254,16 @@ function ResultCard({
 }) {
   const s = result.compress;
   const pct = s && !s.keptOriginal ? Math.max(0, Math.round((1 - s.outputBytes / s.originalBytes) * 100)) : 0;
-  const downloadAll = () => result.files.forEach((f, i) => setTimeout(() => downloadBytes(f.bytes, f.name), i * 250));
+  const downloadAll = () =>
+    result.files.forEach((f, i) =>
+      setTimeout(() => downloadBytes(f.bytes, f.name, f.mime ?? "application/pdf"), i * 250)
+    );
+  const downloadZip = () => {
+    const zipBytes = buildStoreZip(
+      result.files.map((f) => ({ name: f.name, bytes: f.bytes }))
+    );
+    downloadBytes(zipBytes, result.zipName ?? "playdf-pages.zip", "application/zip");
+  };
 
   return (
     <div className="rounded-[8px] border border-air-deep bg-envelope p-5" data-testid="tool-result">
@@ -233,27 +280,38 @@ function ResultCard({
         </dl>
       )}
       <ul className="mt-4 flex flex-col gap-2">
-        {result.files.map((f, i) => (
-          <li key={i} className="flex flex-wrap items-center gap-2">
-            <Button onClick={() => downloadBytes(f.bytes, f.name)} data-testid="tool-download">
-              <Download className="h-4 w-4" aria-hidden />
-              {result.files.length > 1 ? f.name : t.download}
-            </Button>
-            {result.files.length === 1 && (
-              <Button variant="outline" onClick={() => onSign(f.bytes, f.name)}>
-                <PenLine className="h-4 w-4" aria-hidden />
-                {t.signResult}
+        {result.files.map((f, i) => {
+          const isPdf = (f.mime ?? "application/pdf") === "application/pdf";
+          return (
+            <li key={i} className="flex flex-wrap items-center gap-2">
+              <Button onClick={() => downloadBytes(f.bytes, f.name, f.mime ?? "application/pdf")} data-testid="tool-download">
+                <Download className="h-4 w-4" aria-hidden />
+                {result.files.length > 1 ? f.name : t.download}
               </Button>
-            )}
-            <span className="text-xs tabular-nums text-ink-soft">{formatBytes(f.bytes.byteLength, locale)}</span>
-          </li>
-        ))}
+              {result.files.length === 1 && isPdf && (
+                <Button variant="outline" onClick={() => onSign(f.bytes, f.name)}>
+                  <PenLine className="h-4 w-4" aria-hidden />
+                  {t.signResult}
+                </Button>
+              )}
+              <span className="text-xs tabular-nums text-ink-soft">{formatBytes(f.bytes.byteLength, locale)}</span>
+            </li>
+          );
+        })}
       </ul>
       {result.files.length > 1 && (
-        <Button variant="secondary" className="mt-3" onClick={downloadAll}>
-          <Download className="h-4 w-4" aria-hidden />
-          {formatIcu(t.downloadAll, { count: result.files.length }, locale)}
-        </Button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {result.zipName && (
+            <Button variant="default" onClick={downloadZip} data-testid="tool-download-zip">
+              <Download className="h-4 w-4" aria-hidden />
+              {t.downloadZip}
+            </Button>
+          )}
+          <Button variant="secondary" onClick={downloadAll}>
+            <Download className="h-4 w-4" aria-hidden />
+            {formatIcu(t.downloadAll, { count: result.files.length }, locale)}
+          </Button>
+        </div>
       )}
       <button
         type="button"
@@ -599,6 +657,231 @@ function OrganizePanelReady({
           {t.applyAction}
         </Button>
       </div>
+    </div>
+  );
+}
+
+function PdfToImagesPanel({
+  t,
+  locale,
+  file,
+  onStart,
+  onProgress,
+  onDone,
+  onError,
+}: {
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  onStart: () => void;
+  onProgress: (done: number, total: number) => void;
+  onDone: (res: Result) => void;
+  onError: (code: string) => void;
+}) {
+  const [format, setFormat] = React.useState<PdfExportImageFormat>("jpeg");
+  const [dpi, setDpi] = React.useState<PdfExportDpi>(150);
+
+  const go = async () => {
+    onStart();
+    try {
+      const stem = baseName(file.name);
+      const imgs = await renderPdfToImagesClient(file.bytes, stem, {
+        format,
+        dpi,
+        onProgress,
+      });
+      onDone({
+        files: imgs.map((im) => ({ name: im.name, bytes: im.bytes, mime: im.mime })),
+        zipName: imgs.length > 1 ? `${stem}-${format}-${dpi}dpi.zip` : undefined,
+      });
+    } catch (e) {
+      onError(/password/i.test(String(e)) ? "PDF_ENCRYPTED" : "PROCESS_FAILED");
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm font-semibold text-ink">
+        {file.name}{" "}
+        <span className="font-normal text-ink-soft">
+          · {formatBytes(file.bytes.byteLength, locale)}
+        </span>
+      </p>
+      <div className="flex flex-wrap gap-6">
+        <div>
+          <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.formatLabel}</p>
+          <div className="flex gap-2">
+            {(["jpeg", "png"] as const).map((fmt) => (
+              <Button
+                key={fmt}
+                size="sm"
+                variant={format === fmt ? "default" : "outline"}
+                data-testid={`img-fmt-${fmt}`}
+                onClick={() => setFormat(fmt)}
+              >
+                {fmt === "jpeg" ? "JPG" : "PNG"}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.dpiLabel}</p>
+          <div className="flex gap-2">
+            {([72, 150, 300] as const).map((d) => (
+              <Button
+                key={d}
+                size="sm"
+                variant={dpi === d ? "default" : "outline"}
+                data-testid={`img-dpi-${d}`}
+                onClick={() => setDpi(d)}
+              >
+                {d} DPI
+              </Button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <Button size="lg" data-testid="tool-run" onClick={() => void go()}>
+        {t.convertAction}
+      </Button>
+    </div>
+  );
+}
+
+function ImagesToPdfPanel({
+  t,
+  locale,
+  files,
+  setFiles,
+  run,
+}: {
+  t: T;
+  locale: Locale;
+  files: ToolFile[];
+  setFiles: React.Dispatch<React.SetStateAction<ToolFile[]>>;
+  run: RunFn;
+}) {
+  const [pageSize, setPageSize] = React.useState<ImagePageSize>("a4");
+  const [marginPt, setMarginPt] = React.useState<number>(24);
+  const [orientation, setOrientation] = React.useState<ImageOrientation>("auto");
+
+  const move = (i: number, d: number) =>
+    setFiles((prev) => {
+      const next = [...prev];
+      const j = i + d;
+      if (j < 0 || j >= next.length) return prev;
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+
+  return (
+    <div className="space-y-4">
+      <ol className="flex flex-col gap-2" data-testid="images-list">
+        {files.map((f, i) => (
+          <li
+            key={`${f.name}-${i}`}
+            className="flex items-center gap-3 rounded-[6px] border border-air-deep bg-white p-2"
+          >
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+              {i + 1}. {f.name}
+              <span className="ms-2 font-normal text-ink-soft">
+                {formatBytes(f.bytes.byteLength, locale)}
+              </span>
+            </span>
+            <Button size="icon" variant="ghost" aria-label={t.moveUp} onClick={() => move(i, -1)} disabled={i === 0}>
+              <ArrowUp className="h-4 w-4" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label={t.moveDown} onClick={() => move(i, 1)} disabled={i === files.length - 1}>
+              <ArrowDown className="h-4 w-4" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label={t.remove} onClick={() => setFiles((p) => p.filter((_, k) => k !== i))}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </li>
+        ))}
+      </ol>
+
+      <ToolFilePicker
+        multi
+        compact
+        accept="images"
+        dict={t}
+        onFiles={(more) => setFiles((p) => [...p, ...more])}
+      />
+
+      <div className="flex flex-wrap gap-6 pt-1">
+        <div>
+          <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.pageSizeLabel}</p>
+          <div className="flex gap-1.5">
+            {(
+              [
+                { id: "a4", label: "A4" },
+                { id: "letter", label: "Letter" },
+                { id: "fit", label: "Fit" },
+              ] as const
+            ).map((opt) => (
+              <Button
+                key={opt.id}
+                size="sm"
+                variant={pageSize === opt.id ? "default" : "outline"}
+                data-testid={`img-size-${opt.id}`}
+                onClick={() => setPageSize(opt.id)}
+              >
+                {opt.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.marginLabel}</p>
+          <div className="flex gap-1.5">
+            {[0, 24, 48].map((m) => (
+              <Button
+                key={m}
+                size="sm"
+                variant={marginPt === m ? "default" : "outline"}
+                onClick={() => setMarginPt(m)}
+              >
+                {m === 0 ? "0" : `${m} pt`}
+              </Button>
+            ))}
+          </div>
+        </div>
+        {pageSize !== "fit" && (
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.orientationLabel}</p>
+            <div className="flex gap-1.5">
+              {(["auto", "portrait", "landscape"] as const).map((o) => (
+                <Button
+                  key={o}
+                  size="sm"
+                  variant={orientation === o ? "default" : "outline"}
+                  onClick={() => setOrientation(o)}
+                >
+                  {o}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <Button
+        size="lg"
+        data-testid="tool-run"
+        onClick={() =>
+          void run(
+            {
+              op: "imagesToPdf",
+              inputs: files.map((f) => f.bytes),
+              options: { pageSize, marginPt, orientation },
+            },
+            [`${baseName(files[0].name)}.pdf`]
+          )
+        }
+      >
+        {t.convertAction}
+      </Button>
     </div>
   );
 }
