@@ -1,0 +1,73 @@
+/// <reference lib="webworker" />
+import { compressPdf, type CompressLevel } from "./compress";
+import { browserCodec } from "./browser-codec";
+import {
+  mergePdfs,
+  organizePdf,
+  rotatePages,
+  splitPdf,
+  type OrganizeItem,
+} from "./page-ops";
+
+/**
+ * Runs heavy PDF work off the main thread. Receives file bytes by transfer
+ * and posts results back by transfer; makes no network requests.
+ */
+export type ToolJob =
+  | { op: "compress"; input: Uint8Array; level: CompressLevel }
+  | { op: "merge"; inputs: Uint8Array[] }
+  | { op: "split"; input: Uint8Array; groups: number[][] }
+  | { op: "rotate"; input: Uint8Array; delta: number; pages?: number[] }
+  | { op: "organize"; input: Uint8Array; items: OrganizeItem[] };
+
+export type WorkerOut =
+  | { type: "progress"; id: number; done: number; total: number }
+  | { type: "done"; id: number; outputs: Uint8Array[]; stats?: unknown }
+  | { type: "error"; id: number; code: string };
+
+const ctx = self as unknown as DedicatedWorkerGlobalScope;
+
+function errorCode(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/encrypt/i.test(msg)) return "PDF_ENCRYPTED";
+  if (msg === "RANGE_INVALID" || msg === "NO_PAGES" || msg === "NO_INPUT") return msg;
+  return "PROCESS_FAILED";
+}
+
+ctx.onmessage = async (ev: MessageEvent<{ id: number; job: ToolJob }>) => {
+  const { id, job } = ev.data;
+  try {
+    let outputs: Uint8Array[];
+    let stats: unknown;
+    switch (job.op) {
+      case "compress": {
+        const r = await compressPdf(job.input, job.level, browserCodec, (done, total) =>
+          ctx.postMessage({ type: "progress", id, done, total } satisfies WorkerOut)
+        );
+        outputs = [r.bytes];
+        stats = r.stats;
+        break;
+      }
+      case "merge":
+        outputs = [await mergePdfs(job.inputs)];
+        break;
+      case "split":
+        outputs = await splitPdf(job.input, job.groups);
+        break;
+      case "rotate":
+        outputs = [await rotatePages(job.input, job.delta, job.pages)];
+        break;
+      case "organize":
+        outputs = [await organizePdf(job.input, job.items)];
+        break;
+    }
+    // Copy so we can transfer even when an output aliases the input buffer.
+    const owned = outputs.map((o) => o.slice());
+    ctx.postMessage(
+      { type: "done", id, outputs: owned, stats } satisfies WorkerOut,
+      owned.map((o) => o.buffer as ArrayBuffer)
+    );
+  } catch (err) {
+    ctx.postMessage({ type: "error", id, code: errorCode(err) } satisfies WorkerOut);
+  }
+};

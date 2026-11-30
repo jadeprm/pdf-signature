@@ -1,0 +1,604 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  CheckCircle2,
+  Copy,
+  Download,
+  FilePlus2,
+  Loader2,
+  PenLine,
+  RotateCcw,
+  RotateCw,
+  Trash2,
+} from "lucide-react";
+import type { Locale } from "@/config/site";
+import { formatIcu, getDictionary, getLocaleMeta, type Dictionary } from "@/lib/i18n";
+import { LocaleFontLoader } from "@/components/layout/LocaleFontLoader";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { getPdfDocument } from "@/lib/pdf/pdfjs";
+import { savePendingPdf } from "@/lib/storage/idb";
+import { takePendingToolFiles, type ToolFile } from "@/lib/pdf-tools/handoff";
+import { TOOLS_HUB_SUBPATH, type ToolDef } from "@/lib/pdf-tools/registry";
+import { runToolJob, ToolJobError } from "@/lib/pdf-tools/run-job";
+import type { ToolJob } from "@/lib/pdf-tools/tools.worker";
+import type { CompressLevel, CompressStats } from "@/lib/pdf-tools/compress";
+import { everyN, parseRanges, type OrganizeItem } from "@/lib/pdf-tools/page-ops";
+import {
+  PageThumb,
+  PrivacyLine,
+  ToolFilePicker,
+  baseName,
+  downloadBytes,
+  formatBytes,
+} from "./parts";
+
+type T = Dictionary["tools"];
+
+interface Result {
+  files: Array<{ name: string; bytes: Uint8Array }>;
+  compress?: CompressStats;
+}
+
+function errorText(t: T, code: string): string {
+  if (code === "PDF_ENCRYPTED") return t.errorEncrypted;
+  if (code === "RANGE_INVALID") return t.errorRange;
+  if (code === "NO_INPUT") return t.mergeNeedTwo;
+  return t.errorGeneric;
+}
+
+function usePageCount(bytes: Uint8Array | undefined) {
+  const [count, setCount] = React.useState<number | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (!bytes) return;
+    let alive = true;
+    getPdfDocument(bytes)
+      .then((d) => alive && setCount(d.numPages))
+      .catch((e: unknown) =>
+        alive &&
+        setError(/password/i.test(String((e as Error)?.name ?? e)) ? "PDF_ENCRYPTED" : "PROCESS_FAILED")
+      );
+    return () => {
+      alive = false;
+    };
+  }, [bytes]);
+  return { count, error };
+}
+
+export function ToolWorkspace({ tool, initialLang }: { tool: ToolDef; initialLang: Locale }) {
+  const locale = initialLang;
+  const meta = getLocaleMeta(locale);
+  const dict = getDictionary(locale);
+  const t = dict.tools;
+
+  const [loading, setLoading] = React.useState(true);
+  const [files, setFiles] = React.useState<ToolFile[]>([]);
+  const [busy, setBusy] = React.useState(false);
+  const [progress, setProgress] = React.useState<number | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [result, setResult] = React.useState<Result | null>(null);
+
+  React.useEffect(() => {
+    let alive = true;
+    void takePendingToolFiles(tool.id).then((f) => {
+      if (!alive) return;
+      if (f?.length) setFiles(f);
+      setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tool.id]);
+
+  const run = async (job: ToolJob, names: string[]) => {
+    setBusy(true);
+    setError(null);
+    setProgress(null);
+    try {
+      const { promise } = runToolJob(job, (done, total) =>
+        setProgress(total ? Math.round((done / total) * 100) : null)
+      );
+      const out = await promise;
+      setResult({
+        files: out.outputs.map((bytes, i) => ({ name: names[i] ?? names[0], bytes })),
+        compress: tool.id === "compress" ? (out.stats as CompressStats) : undefined,
+      });
+    } catch (e) {
+      setError(errorText(t, e instanceof ToolJobError ? e.code : "PROCESS_FAILED"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reset = () => {
+    setFiles([]);
+    setResult(null);
+    setError(null);
+  };
+
+  const signResult = async (bytes: Uint8Array, name: string) => {
+    if (await savePendingPdf(name, bytes)) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/editor?lang=${locale}`);
+    }
+  };
+
+  const name = t[tool.nameKey];
+
+  return (
+    <main lang={locale} dir={meta.dir} className="mx-auto min-h-screen max-w-5xl bg-white px-4 py-8">
+      <LocaleFontLoader locale={locale} />
+      <Link
+        href={`/${locale}${TOOLS_HUB_SUBPATH}`}
+        className="mb-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
+      >
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
+        <span>{dict.nav.pdfTools}</span>
+      </Link>
+      <h1 className="text-2xl font-bold text-ink sm:text-3xl" data-testid="tool-title">
+        {name}
+      </h1>
+      <p className="mt-1.5 text-sm text-ink-soft">{t[tool.descKey]}</p>
+      <div className="mt-3">
+        <PrivacyLine text={t.privacyLine} />
+      </div>
+
+      <section className="mt-6">
+        {loading ? (
+          <div className="flex items-center gap-2 text-sm text-ink-soft">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {dict.common.loading}
+          </div>
+        ) : result ? (
+          <ResultCard
+            t={t}
+            locale={locale}
+            result={result}
+            originalBytes={files.reduce((s, f) => s + f.bytes.byteLength, 0)}
+            onReset={reset}
+            onSign={signResult}
+          />
+        ) : files.length === 0 ? (
+          <ToolFilePicker multi={tool.multi} dict={t} onFiles={setFiles} />
+        ) : (
+          <div className={cn(busy && "pointer-events-none opacity-60")}>
+            {tool.id === "compress" && <CompressPanel t={t} locale={locale} file={files[0]} run={run} />}
+            {tool.id === "merge" && <MergePanel t={t} locale={locale} files={files} setFiles={setFiles} run={run} />}
+            {tool.id === "split" && <SplitPanel t={t} file={files[0]} run={run} />}
+            {tool.id === "rotate" && <RotatePanel t={t} file={files[0]} run={run} />}
+            {tool.id === "organize" && <OrganizePanel t={t} file={files[0]} run={run} />}
+            <button
+              type="button"
+              onClick={reset}
+              className="mt-4 text-sm font-semibold text-ink-soft underline-offset-2 hover:text-avion hover:underline"
+            >
+              {t.startOver}
+            </button>
+          </div>
+        )}
+
+        {busy && (
+          <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-ink" role="status" data-testid="tool-busy">
+            <Loader2 className="h-4 w-4 animate-spin text-avion" aria-hidden />
+            {t.processing}
+            {progress !== null && <span className="tabular-nums">{progress}%</span>}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-4 text-sm font-semibold text-stamp-deep" data-testid="tool-error">
+            {error}
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function ResultCard({
+  t,
+  locale,
+  result,
+  originalBytes,
+  onReset,
+  onSign,
+}: {
+  t: T;
+  locale: Locale;
+  result: Result;
+  originalBytes: number;
+  onReset: () => void;
+  onSign: (bytes: Uint8Array, name: string) => void;
+}) {
+  const s = result.compress;
+  const pct = s && !s.keptOriginal ? Math.max(0, Math.round((1 - s.outputBytes / s.originalBytes) * 100)) : 0;
+  const downloadAll = () => result.files.forEach((f, i) => setTimeout(() => downloadBytes(f.bytes, f.name), i * 250));
+
+  return (
+    <div className="rounded-[8px] border border-air-deep bg-envelope p-5" data-testid="tool-result">
+      <div className="flex items-center gap-2 text-base font-bold text-ink">
+        <CheckCircle2 className="h-5 w-5 text-avion" aria-hidden />
+        {s ? (s.keptOriginal ? t.noSaving : formatIcu(t.savedPercent, { percent: pct }, locale)) : t.download}
+      </div>
+      {s && (
+        <dl className="mt-3 grid max-w-xs grid-cols-2 gap-y-1 text-sm">
+          <dt className="text-ink-soft">{t.sizeBefore}</dt>
+          <dd className="font-semibold tabular-nums text-ink" data-testid="size-before">{formatBytes(s.originalBytes || originalBytes, locale)}</dd>
+          <dt className="text-ink-soft">{t.sizeAfter}</dt>
+          <dd className="font-semibold tabular-nums text-ink" data-testid="size-after">{formatBytes(s.outputBytes, locale)}</dd>
+        </dl>
+      )}
+      <ul className="mt-4 flex flex-col gap-2">
+        {result.files.map((f, i) => (
+          <li key={i} className="flex flex-wrap items-center gap-2">
+            <Button onClick={() => downloadBytes(f.bytes, f.name)} data-testid="tool-download">
+              <Download className="h-4 w-4" aria-hidden />
+              {result.files.length > 1 ? f.name : t.download}
+            </Button>
+            {result.files.length === 1 && (
+              <Button variant="outline" onClick={() => onSign(f.bytes, f.name)}>
+                <PenLine className="h-4 w-4" aria-hidden />
+                {t.signResult}
+              </Button>
+            )}
+            <span className="text-xs tabular-nums text-ink-soft">{formatBytes(f.bytes.byteLength, locale)}</span>
+          </li>
+        ))}
+      </ul>
+      {result.files.length > 1 && (
+        <Button variant="secondary" className="mt-3" onClick={downloadAll}>
+          <Download className="h-4 w-4" aria-hidden />
+          {formatIcu(t.downloadAll, { count: result.files.length }, locale)}
+        </Button>
+      )}
+      <button
+        type="button"
+        onClick={onReset}
+        className="mt-4 block text-sm font-semibold text-ink-soft hover:text-avion hover:underline"
+      >
+        {t.startOver}
+      </button>
+    </div>
+  );
+}
+
+type RunFn = (job: ToolJob, names: string[]) => Promise<void>;
+
+function CompressPanel({ t, locale, file, run }: { t: T; locale: Locale; file: ToolFile; run: RunFn }) {
+  const [level, setLevel] = React.useState<CompressLevel>("balanced");
+  const options: Array<{ id: CompressLevel; label: string; hint: string }> = [
+    { id: "light", label: t.levelLight, hint: t.levelLightHint },
+    { id: "balanced", label: t.levelBalanced, hint: t.levelBalancedHint },
+    { id: "strong", label: t.levelStrong, hint: t.levelStrongHint },
+  ];
+  return (
+    <div>
+      <p className="text-sm font-semibold text-ink">
+        {file.name} <span className="font-normal text-ink-soft">· {formatBytes(file.bytes.byteLength, locale)}</span>
+      </p>
+      <fieldset className="mt-4 grid gap-2 sm:grid-cols-3">
+        {options.map((o) => (
+          <label
+            key={o.id}
+            className={cn(
+              "cursor-pointer rounded-[6px] border bg-white p-3 text-sm",
+              level === o.id ? "border-avion ring-2 ring-avion/30" : "border-air-deep"
+            )}
+          >
+            <input
+              type="radio"
+              name="level"
+              value={o.id}
+              checked={level === o.id}
+              onChange={() => setLevel(o.id)}
+              className="sr-only"
+              data-testid={`level-${o.id}`}
+            />
+            <span className="block font-bold text-ink">{o.label}</span>
+            <span className="block text-xs text-ink-soft">{o.hint}</span>
+          </label>
+        ))}
+      </fieldset>
+      <Button
+        size="lg"
+        className="mt-5"
+        data-testid="tool-run"
+        onClick={() =>
+          void run({ op: "compress", input: file.bytes, level }, [`${baseName(file.name)}-compressed.pdf`])
+        }
+      >
+        {t.compressAction}
+      </Button>
+    </div>
+  );
+}
+
+function MergePanel({
+  t,
+  locale,
+  files,
+  setFiles,
+  run,
+}: {
+  t: T;
+  locale: Locale;
+  files: ToolFile[];
+  setFiles: React.Dispatch<React.SetStateAction<ToolFile[]>>;
+  run: RunFn;
+}) {
+  const move = (i: number, d: number) =>
+    setFiles((prev) => {
+      const next = [...prev];
+      const j = i + d;
+      if (j < 0 || j >= next.length) return prev;
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+  return (
+    <div>
+      <ol className="flex flex-col gap-2" data-testid="merge-list">
+        {files.map((f, i) => (
+          <li key={`${f.name}-${i}`} className="flex items-center gap-3 rounded-[6px] border border-air-deep bg-white p-2">
+            <PageThumb bytes={f.bytes} pageNumber={1} width={48} />
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+              {i + 1}. {f.name}
+              <span className="ms-2 font-normal text-ink-soft">{formatBytes(f.bytes.byteLength, locale)}</span>
+            </span>
+            <Button size="icon" variant="ghost" aria-label={t.moveUp} onClick={() => move(i, -1)} disabled={i === 0}>
+              <ArrowUp className="h-4 w-4" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label={t.moveDown} onClick={() => move(i, 1)} disabled={i === files.length - 1}>
+              <ArrowDown className="h-4 w-4" />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label={t.remove} onClick={() => setFiles((p) => p.filter((_, k) => k !== i))}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3">
+        <ToolFilePicker multi compact dict={t} onFiles={(more) => setFiles((p) => [...p, ...more])} />
+      </div>
+      {files.length < 2 && <p className="mt-2 text-sm text-ink-soft">{t.mergeNeedTwo}</p>}
+      <Button
+        size="lg"
+        className="mt-5"
+        data-testid="tool-run"
+        disabled={files.length < 2}
+        onClick={() => void run({ op: "merge", inputs: files.map((f) => f.bytes) }, [`${baseName(files[0].name)}-merged.pdf`])}
+      >
+        {t.mergeAction}
+      </Button>
+    </div>
+  );
+}
+
+function SplitPanel({ t, file, run }: { t: T; file: ToolFile; run: RunFn }) {
+  const { count, error } = usePageCount(file.bytes);
+  const [mode, setMode] = React.useState<"ranges" | "every">("ranges");
+  const [ranges, setRanges] = React.useState("1-");
+  const [n, setN] = React.useState(1);
+  const [localErr, setLocalErr] = React.useState<string | null>(null);
+  if (error) return <p role="alert" className="text-sm font-semibold text-stamp-deep">{errorText(t, error)}</p>;
+  if (!count) return <Loader2 className="h-5 w-5 animate-spin text-avion" />;
+
+  const go = () => {
+    setLocalErr(null);
+    try {
+      const groups = mode === "ranges" ? parseRanges(ranges, count) : everyN(count, n);
+      const stem = baseName(file.name);
+      const names = groups.map((g) => `${stem}-p${g[0] + 1}${g.length > 1 ? `-${g[g.length - 1] + 1}` : ""}.pdf`);
+      void run({ op: "split", input: file.bytes, groups }, names);
+    } catch {
+      setLocalErr(t.errorRange);
+    }
+  };
+
+  return (
+    <div>
+      <p className="text-sm font-semibold text-ink">{file.name} <span className="font-normal text-ink-soft">· {count}</span></p>
+      <div className="mt-4 flex flex-wrap gap-2" role="radiogroup">
+        {(["ranges", "every"] as const).map((m) => (
+          <Button key={m} variant={mode === m ? "default" : "outline"} size="sm" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}>
+            {m === "ranges" ? t.splitModeRanges : t.splitModeEvery}
+          </Button>
+        ))}
+      </div>
+      {mode === "ranges" ? (
+        <label className="mt-4 block max-w-md text-sm font-semibold text-ink">
+          {t.splitRangesLabel}
+          <input
+            dir="ltr"
+            value={ranges}
+            onChange={(e) => setRanges(e.target.value)}
+            data-testid="split-ranges"
+            className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+          />
+          <span className="mt-1 block text-xs font-normal text-ink-soft">{t.splitRangesHint}</span>
+        </label>
+      ) : (
+        <label className="mt-4 block max-w-[12rem] text-sm font-semibold text-ink">
+          {t.splitEveryLabel}
+          <input
+            type="number"
+            min={1}
+            max={count}
+            value={n}
+            onChange={(e) => setN(Math.max(1, Number(e.target.value) || 1))}
+            data-testid="split-every"
+            className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+          />
+        </label>
+      )}
+      {localErr && <p role="alert" className="mt-2 text-sm font-semibold text-stamp-deep">{localErr}</p>}
+      <Button size="lg" className="mt-5" data-testid="tool-run" onClick={go}>
+        {t.splitAction}
+      </Button>
+    </div>
+  );
+}
+
+function RotatePanel({ t, file, run }: { t: T; file: ToolFile; run: RunFn }) {
+  const { count, error } = usePageCount(file.bytes);
+  if (error) return <p role="alert" className="text-sm font-semibold text-stamp-deep">{errorText(t, error)}</p>;
+  if (!count) return <Loader2 className="h-5 w-5 animate-spin text-avion" />;
+  return <RotatePanelReady key={count} t={t} file={file} count={count} run={run} />;
+}
+
+function RotatePanelReady({
+  t,
+  file,
+  count,
+  run,
+}: {
+  t: T;
+  file: ToolFile;
+  count: number;
+  run: RunFn;
+}) {
+  const [angles, setAngles] = React.useState<number[]>(() => new Array<number>(count).fill(0));
+
+  const all = (d: number) => setAngles((a) => a.map((x) => (x + d + 360) % 360));
+  const apply = () => {
+    // One organize pass applies per-page rotations without changing order.
+    const items: OrganizeItem[] = angles.map((r, i) => ({ kind: "page", index: i, rotate: r }));
+    void run({ op: "organize", input: file.bytes, items }, [`${baseName(file.name)}-rotated.pdf`]);
+  };
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => all(270)} data-testid="rotate-all-left">
+          <RotateCcw className="h-4 w-4" aria-hidden /> {t.rotateLeft}
+        </Button>
+        <Button variant="outline" onClick={() => all(90)} data-testid="rotate-all-right">
+          <RotateCw className="h-4 w-4" aria-hidden /> {t.rotateRight}
+        </Button>
+      </div>
+      <p className="mt-2 text-xs text-ink-soft">{t.rotateAllHint}</p>
+      <ul className="mt-4 flex flex-wrap gap-3">
+        {angles.map((r, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              onClick={() => setAngles((a) => a.map((x, k) => (k === i ? (x + 90) % 360 : x)))}
+              className="flex flex-col items-center gap-1 rounded-[6px] p-1 hover:bg-air/50 focus-visible:ring-2 focus-visible:ring-avion"
+              aria-label={`${t.rotatePage} ${i + 1}`}
+            >
+              <PageThumb bytes={file.bytes} pageNumber={i + 1} rotate={r} width={110} />
+              <span className="text-xs tabular-nums text-ink-soft">{i + 1}{r ? ` · ${r}°` : ""}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Button size="lg" className="mt-5" data-testid="tool-run" onClick={apply}>
+        {t.applyAction}
+      </Button>
+    </div>
+  );
+}
+
+type OrgItem = (OrganizeItem & { key: string });
+
+function OrganizePanel({ t, file, run }: { t: T; file: ToolFile; run: RunFn }) {
+  const { count, error } = usePageCount(file.bytes);
+  if (error) return <p role="alert" className="text-sm font-semibold text-stamp-deep">{errorText(t, error)}</p>;
+  if (!count) return <Loader2 className="h-5 w-5 animate-spin text-avion" />;
+  return <OrganizePanelReady key={count} t={t} file={file} count={count} run={run} />;
+}
+
+function OrganizePanelReady({
+  t,
+  file,
+  count,
+  run,
+}: {
+  t: T;
+  file: ToolFile;
+  count: number;
+  run: RunFn;
+}) {
+  const [items, setItems] = React.useState<OrgItem[]>(() =>
+    Array.from({ length: count }, (_, i) => ({ kind: "page", index: i, rotate: 0, key: `p${i}` }))
+  );
+  const keySeq = React.useRef(0);
+
+  const nk = () => `k${++keySeq.current}`;
+  const update = (i: number, fn: (list: OrgItem[]) => OrgItem[]) => setItems((l) => fn([...l]));
+  const move = (i: number, d: number) =>
+    update(i, (l) => {
+      const j = i + d;
+      if (j < 0 || j >= l.length) return l;
+      [l[i], l[j]] = [l[j], l[i]];
+      return l;
+    });
+
+  return (
+    <div>
+      <ul className="flex flex-wrap gap-3" data-testid="organize-grid">
+        {items.map((it, i) => (
+          <li key={it.key} className="flex flex-col items-center gap-1 rounded-[6px] border border-air-deep bg-envelope p-1.5">
+            {it.kind === "page" ? (
+              <PageThumb bytes={file.bytes} pageNumber={it.index + 1} rotate={it.rotate ?? 0} width={100} />
+            ) : (
+              <div className="flex items-center justify-center rounded-[3px] border border-dashed border-air-deep bg-white" style={{ width: 100, height: 141 }} />
+            )}
+            <span className="text-xs tabular-nums text-ink-soft">{i + 1}</span>
+            <div className="flex gap-0.5">
+              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t.moveLeft} onClick={() => move(i, -1)} disabled={i === 0}>
+                <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+              </Button>
+              {it.kind === "page" && (
+                <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t.rotatePage}
+                  onClick={() => update(i, (l) => { l[i] = { ...it, rotate: ((it.rotate ?? 0) + 90) % 360 }; return l; })}>
+                  <RotateCw className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t.duplicatePage}
+                onClick={() => update(i, (l) => { l.splice(i + 1, 0, { ...it, key: nk() }); return l; })}>
+                <Copy className="h-3.5 w-3.5" />
+              </Button>
+              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t.deletePage} data-testid="organize-delete"
+                onClick={() => update(i, (l) => { l.splice(i, 1); return l; })} disabled={items.length === 1}>
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+              <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t.moveRight} onClick={() => move(i, 1)} disabled={i === items.length - 1}>
+                <ArrowLeft className="h-3.5 w-3.5 rotate-180 rtl:rotate-0" />
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setItems((l) => [...l, { kind: "blank", key: nk() }])}>
+          <FilePlus2 className="h-4 w-4" aria-hidden /> {t.addBlank}
+        </Button>
+        <Button
+          size="lg"
+          data-testid="tool-run"
+          onClick={() =>
+            void run(
+              {
+                op: "organize",
+                input: file.bytes,
+                items: items.map(
+                  (it): OrganizeItem =>
+                    it.kind === "blank"
+                      ? { kind: "blank" }
+                      : { kind: "page", index: it.index, rotate: it.rotate }
+                ),
+              },
+              [`${baseName(file.name)}-organized.pdf`]
+            )
+          }
+        >
+          {t.applyAction}
+        </Button>
+      </div>
+    </div>
+  );
+}
