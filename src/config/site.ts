@@ -21,7 +21,13 @@ export type Locale = (typeof ALL_SUPPORTED_LOCALES)[number];
  * Locales with complete UI dictionaries currently checked in.
  * Expanded cleanly in Phases 3 & 4 as each language dictionary lands.
  */
-export const DICTIONARY_LOCALES = ["en", "th"] as const satisfies readonly Locale[];
+export const DICTIONARY_LOCALES = [
+  "en",
+  "th",
+  "hi",
+  "bn",
+  "ur",
+] as const satisfies readonly Locale[];
 export type DictionaryLocale = (typeof DICTIONARY_LOCALES)[number];
 
 /**
@@ -44,9 +50,13 @@ export const DRAFT_LOCALES: ReadonlySet<Locale> = new Set<Locale>([
  * - Comma-separated list (e.g. `"en,th,hi,bn,ur"`): enables those supported locales (+ `"en"`).
  */
 export function getEnabledLocales(
-  env: NodeJS.ProcessEnv = process.env
+  env?: NodeJS.ProcessEnv
 ): readonly Locale[] {
-  const raw = env.NEXT_PUBLIC_LOCALES_ENABLED?.trim();
+  // Direct `process.env.NEXT_PUBLIC_LOCALES_ENABLED` access ensures Next.js inlines
+  // the flag into client bundles so SSR and client hydration always match.
+  const raw = (
+    env ? env.NEXT_PUBLIC_LOCALES_ENABLED : process.env.NEXT_PUBLIC_LOCALES_ENABLED
+  )?.trim();
   const available = new Set<string>(DICTIONARY_LOCALES);
 
   if (!raw) {

@@ -5,7 +5,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import type { Locale } from "@/config/site";
-import { getDictionary, resolveLocale } from "@/lib/i18n";
+import { getDictionary, getLocaleMeta, resolveLocale } from "@/lib/i18n";
+import { LocaleFontLoader } from "@/components/layout/LocaleFontLoader";
 import { clearPendingPdf, loadPendingPdf } from "@/lib/storage/idb";
 import { PdfDropzone } from "@/components/pdf/PdfDropzone";
 
@@ -17,6 +18,7 @@ const PlacementEditor = dynamic(
 
 export function EditorClient({ initialLang }: { initialLang?: string }) {
   const locale: Locale = resolveLocale(initialLang);
+  const meta = getLocaleMeta(locale);
   const dict = getDictionary(locale);
 
   const [loading, setLoading] = React.useState(true);
@@ -57,7 +59,12 @@ export function EditorClient({ initialLang }: { initialLang?: string }) {
 
   if (!pdfFile) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center bg-white px-4 py-10">
+      <main
+        lang={locale}
+        dir={meta.dir}
+        className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center bg-white px-4 py-10"
+      >
+        <LocaleFontLoader locale={locale} />
         <Link
           href={`/${locale}/sign-pdf`}
           className="mb-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-avion"
@@ -90,11 +97,14 @@ export function EditorClient({ initialLang }: { initialLang?: string }) {
   }
 
   return (
-    <PlacementEditor
-      locale={locale}
-      pdfName={pdfFile.name}
-      pdfBytes={pdfFile.bytes}
-      onChangePdf={handleChangePdf}
-    />
+    <div lang={locale} dir={meta.dir}>
+      <LocaleFontLoader locale={locale} />
+      <PlacementEditor
+        locale={locale}
+        pdfName={pdfFile.name}
+        pdfBytes={pdfFile.bytes}
+        onChangePdf={handleChangePdf}
+      />
+    </div>
   );
 }

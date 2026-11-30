@@ -267,7 +267,7 @@ export const LOCALE_METADATA: Record<AnyLocaleCode, LocaleMeta> = {
 
 export function isEnabledLocale(
   value: string | undefined | null,
-  env: NodeJS.ProcessEnv = process.env
+  env?: NodeJS.ProcessEnv
 ): value is Locale {
   if (!value) return false;
   return (getEnabledLocales(env) as readonly string[]).includes(value);

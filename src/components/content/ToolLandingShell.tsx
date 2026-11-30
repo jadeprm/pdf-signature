@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldCheck, CheckCircle2, HelpCircle, ArrowRight } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
+import { isDraftLocale } from "@/lib/i18n/locales";
 import { DraftBanner } from "./DraftBanner";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { ConsentAndAdSenseScripts } from "@/components/ads/ConsentAndAdSenseScripts";
@@ -37,7 +38,9 @@ export function ToolLandingShell({
     ...content.sections.flatMap((s) => [...s.paragraphs, ...(s.bullets ?? [])]),
     ...content.faqs.flatMap((f) => [f.q, f.a]),
   ].join("\n");
-  const isDraft = effectiveIsDraft(content.isDraft, hasReviewMarkers(allCopy));
+  const isDraft =
+    isDraftLocale(locale) ||
+    effectiveIsDraft(content.isDraft, hasReviewMarkers(allCopy));
 
   const safeSections = content.sections.map((sec) => ({
     heading: formatCopyRespectingMarkers(sec.heading),

@@ -46,6 +46,7 @@ export function LocaleSwitcher({ locale }: { locale: Locale }) {
       <Globe className="h-3.5 w-3.5 shrink-0" />
       <select
         aria-label="Select language"
+        data-testid="locale-switcher"
         value={locale}
         onChange={(e) => switchTo(e.target.value as Locale)}
         className="bg-transparent text-xs font-semibold outline-none cursor-pointer"

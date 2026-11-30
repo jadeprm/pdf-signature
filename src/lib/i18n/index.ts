@@ -1,6 +1,9 @@
 import { SITE_CONFIG, type Locale } from "@/config/site";
 import { en } from "./en";
 import { th } from "./th";
+import { hi } from "./hi";
+import { bn } from "./bn";
+import { ur } from "./ur";
 import { formatIcu, type IcuValues } from "./icu";
 import { isEnabledLocale, getLocaleMeta } from "./locales";
 import type { Dictionary } from "./types";
@@ -8,6 +11,9 @@ import type { Dictionary } from "./types";
 const DICTIONARIES: Partial<Record<Locale, Dictionary>> & { en: Dictionary } = {
   en,
   th,
+  hi,
+  bn,
+  ur,
 };
 
 export function isLocale(value: string | undefined | null): value is Locale {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Check, ChevronDown, Lock, Mail } from "lucide-react";
 import { SITE_CONFIG, type Locale } from "@/config/site";
-import { getDictionary, isLocale } from "@/lib/i18n";
+import { getDictionary, isDraftLocale, isLocale } from "@/lib/i18n";
 import {
   buildLocalizedMetadata,
   faqPageJsonLd,
@@ -318,10 +318,12 @@ export default async function HomePage({
   const sheet =
     "rounded-lg border border-air-deep bg-white";
 
+  const homeDraft = PAGE_DRAFT_FLAGS.home || isDraftLocale(locale);
+
   return (
     <>
-      <ConsentAndAdSenseScripts enabled={!PAGE_DRAFT_FLAGS.home} />
-      <DraftBanner isDraft={PAGE_DRAFT_FLAGS.home} />
+      <ConsentAndAdSenseScripts enabled={!homeDraft} />
+      <DraftBanner isDraft={homeDraft} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
