@@ -826,6 +826,13 @@ export function NewRequestClient() {
                   }
                 : undefined
             }
+            allRecipients={recipients
+              .filter((r) => r.role !== "cc")
+              .map((r) => ({
+                id: r.id,
+                label: r.name || r.email,
+                color: r.color,
+              }))}
             hideDownload
           />
         </div>

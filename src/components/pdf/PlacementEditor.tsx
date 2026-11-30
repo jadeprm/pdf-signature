@@ -46,6 +46,11 @@ import {
   type SnapGuide,
 } from "@/lib/pdf/coords";
 import { formatFieldDate, isApproximateCalendar } from "@/lib/pdf/dates";
+import { buildCrossPageSealFieldsClient } from "@/lib/pdf/cross-page-seal";
+import {
+  ApprovalBoxGroupTool,
+  type ApprovalBoxRecipientBinding,
+} from "@/components/pdf/ApprovalBoxGroupTool";
 import {
   destroyPdfDocument,
   getPdfDocument,
@@ -75,6 +80,8 @@ interface PlacementEditorProps {
     label: string;
     color: string;
   };
+  /** Optional full recipient list for Japan 決裁欄 sequential box binding */
+  allRecipients?: ApprovalBoxRecipientBinding[];
   /** Hide self-sign download CTA when embedded inside multi-recipient composer */
   hideDownload?: boolean;
 }
@@ -174,6 +181,7 @@ export function PlacementEditor({
   externalFields,
   onFieldsChange,
   activeRecipient,
+  allRecipients,
   hideDownload = false,
 }: PlacementEditorProps) {
   const dict = getDictionary(locale);
@@ -293,6 +301,25 @@ export function PlacementEditor({
   const [downloadMsg, setDownloadMsg] = React.useState<string | null>(null);
   const [downloadErr, setDownloadErr] = React.useState<string | null>(null);
   const [snapGuides, setSnapGuides] = React.useState<SnapGuide[]>([]);
+  const [crossSealPreview, setCrossSealPreview] = React.useState<PdfField[]>([]);
+
+  const handleApplyCrossPageSeal = async (mode: "cross_page" | "split_two") => {
+    if (!sealAsset) {
+      setSigModalKind("seal");
+      setSigModalOpen(true);
+      return;
+    }
+    if (pageCount < 2) return;
+    const slices = await buildCrossPageSealFieldsClient({
+      sealDataUrl: sealAsset.dataUrl,
+      pageCount,
+      pageAspect,
+      mode,
+      startPage: mode === "split_two" ? Math.min(currentPage, pageCount - 1) : 1,
+    });
+    commitFields([...fields, ...slices]);
+    setCrossSealPreview(slices);
+  };
 
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const stageRef = React.useRef<HTMLDivElement>(null);
@@ -972,8 +999,75 @@ export function PlacementEditor({
               {sealAsset ? dict.editor.editSeal : dict.editor.createSeal}
             </Button>
           </div>
+
+          {pageCount > 1 && (
+            <div className="mt-3 space-y-2 border-t border-air-deep pt-2.5">
+              <p className="text-[11px] font-bold text-ink-soft">
+                Cross-page seal (骑缝章 / 割印 / 간인)
+              </p>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid="apply-cross-page-seal-btn"
+                  onClick={() => void handleApplyCrossPageSeal("cross_page")}
+                >
+                  骑缝章 / 간인 ({pageCount}p)
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-testid="apply-wariin-seal-btn"
+                  onClick={() => void handleApplyCrossPageSeal("split_two")}
+                >
+                  割印 (2p split)
+                </Button>
+              </div>
+              {crossSealPreview.length > 0 && (
+                <div
+                  data-testid="cross-seal-edge-preview"
+                  className="rounded-lg border border-air-deep bg-white p-2"
+                >
+                  <p className="mb-1 text-[10px] font-semibold text-ink-soft">
+                    Right-edge alignment preview ({crossSealPreview.length} slices):
+                  </p>
+                  <div className="flex items-center justify-center gap-0.5 overflow-x-auto py-1">
+                    {crossSealPreview.map((sl) => (
+                      <div
+                        key={sl.id}
+                        className="flex flex-col items-center border-e border-air-deep pe-0.5 last:border-e-0"
+                      >
+                        {sl.imageDataUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={sl.imageDataUrl}
+                            alt={`Page ${sl.page} slice`}
+                            className="h-10 w-auto object-contain"
+                          />
+                        )}
+                        <span className="text-[9px] text-ink-soft">p{sl.page}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
+
+      {/* Japan 決裁欄 / 稟議 approval stamp box group */}
+      <ApprovalBoxGroupTool
+        currentPage={currentPage}
+        pageAspect={pageAspect}
+        recipients={allRecipients}
+        onInsertFields={(boxes) => {
+          commitFields([...fields, ...boxes]);
+          if (boxes[0]) setSelectedId(boxes[0].id);
+        }}
+      />
 
       {/* Selected field properties */}
       {selectedField && (
