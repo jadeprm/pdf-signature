@@ -28,6 +28,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           aria-label="Primary"
           className="hidden items-center gap-1 text-sm font-semibold text-ink-soft md:flex"
         >
+          <Link href={`/${locale}/pdf-tools`} className={navLink}>
+            {dict.nav.pdfTools}
+          </Link>
           <Link href={`/${locale}/sign-pdf`} className={navLink}>
             {dict.nav.signPdf}
           </Link>

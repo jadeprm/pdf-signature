@@ -9,7 +9,7 @@ export type FieldKind =
   | "seal"
   | "thumb";
 
-export type NumeralSystem = "latin" | "deva" | "beng" | "arabext";
+export type NumeralSystem = "latin" | "thai" | "deva" | "beng" | "arabext";
 
 export type DateFormat =
   | "th"

@@ -10,7 +10,13 @@ test.describe("Internationalization, locale suggestion & RTL pseudo-locale", () 
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
     // Switch to Thai via switcher and verify cookie persistence
-    await page.getByTestId("locale-switcher").click();
+    // 2 locales = toggle button; > 2 locales (e.g. NEXT_PUBLIC_LOCALES_ENABLED=all) = <select>
+    const switcher = page.getByTestId("locale-switcher");
+    if ((await switcher.evaluate((el) => el.tagName)) === "SELECT") {
+      await switcher.selectOption("th");
+    } else {
+      await switcher.click();
+    }
     await expect(page).toHaveURL(/\/th$/);
     const cookies = await context.cookies();
     const localeCookie = cookies.find((c) => c.name === "playdf_locale");

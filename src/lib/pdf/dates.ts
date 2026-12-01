@@ -16,6 +16,7 @@ const TH_SHORT_MONTHS = [
 ] as const;
 
 const DIGIT_MAPS: Record<Exclude<NumeralSystem, "latin">, readonly string[]> = {
+  thai: ["๐", "๑", "๒", "๓", "๔", "๕", "๖", "๗", "๘", "๙"],
   deva: ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"],
   beng: ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"],
   arabext: ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"],

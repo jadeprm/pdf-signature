@@ -24,6 +24,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </div>
           </div>
           <div className="flex max-w-2xl flex-wrap gap-x-5 gap-y-2 text-sm text-air">
+            <Link href={`/${locale}/pdf-tools`} className="underline-offset-4 hover:text-envelope hover:underline">
+              {dict.nav.pdfTools}
+            </Link>
             <Link href={`/${locale}/sign-pdf`} className="underline-offset-4 hover:text-envelope hover:underline">
               {dict.nav.signPdf}
             </Link>

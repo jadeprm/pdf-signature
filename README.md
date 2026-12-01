@@ -1,10 +1,38 @@
-# playdf — Free Public PDF Sign & Approve Website
+# playdf — Free On-Device PDF Toolkit & Signing Website
 
-Standalone, international-first (`en` default + `th`), ad-supported public web application for:
-1. **Self-sign PDF (100% client-side, no account):** Unlimited free signing directly in the browser. Zero PDF/signature bytes leave the device, zero database rows are created, and zero ad scripts run on `/editor`.
-2. **Multi-recipient signature & approval requests:** Email invitations (up to 10 recipients: `signer`, `approver`, `cc`), parallel or sequential order, optional email OTP, guided signing on `/s/[token]` (no account, no ads), server-side PDF flattening with Thai-safe audit trail page, owner dashboard, and automatic retention cleanup.
+Standalone, international-first (`en` default + `th`, plus 7 draft Asian locales), ad-supported public web application for:
+1. **On-device PDF tools suite (14 tools + self-sign, 100% in-browser, no account):** Compress, merge, split, rotate, organize pages, PDF to images (ZIP), images to PDF, watermark (complex-script safe), localized page numbers (5 numeral systems), AES-256 protect, password unlock, OCR to searchable PDF (`eng` + `tha`), PDF to Word (`.docx`), PDF to Excel (`.xlsx`), and self-sign. Zero file bytes leave the device, zero database rows are created, and zero ad scripts run on `/editor*`.
+2. **Multi-recipient signature & approval requests:** Email invitations (up to 10 recipients: `signer`, `approver`, `cc`), parallel or sequential order, optional email OTP, guided signing on `/s/[token]` (no account, no ads), server-side PDF flattening with complex-script audit trail page, owner dashboard, and automatic retention cleanup.
 
 Brand and domain are controlled via config constants in [`src/config/site.ts`](src/config/site.ts) (`BRAND_NAME` default `"playdf"` and `BRAND_DOMAIN` default `"playdf.app"`).
+
+---
+
+## On-Device PDF Tools Suite
+
+All tools are registered in [`src/lib/pdf-tools/registry.ts`](src/lib/pdf-tools/registry.ts), listed on `/[lang]/pdf-tools`, have localized landing pages (`draft: true` via `TOOL_LANDING_DRAFT` in [`src/lib/pdf-tools/landing-copy.ts`](src/lib/pdf-tools/landing-copy.ts) until reviewed), and run inside ad-free `/editor/<tool>` workspaces (limit: 150 MB / 2,000 pages):
+
+| Tool | Landing Route | Workspace Route | Engine & Notes |
+| --- | --- | --- | --- |
+| Compress PDF | `/[lang]/compress-pdf` | `/editor/compress` | Pure TS + `pdf-lib` + `OffscreenCanvas` (Light 200 DPI / Balanced 150 DPI / Strong 96 DPI; preserves text/vectors/`/Rotate`/`CropBox`) |
+| Merge PDF | `/[lang]/merge-pdf` | `/editor/merge` | Pure `pdf-lib` page copy (no re-rendering) |
+| Split PDF | `/[lang]/split-pdf` | `/editor/split` | Page ranges (`1-3, 5, 8-` incl. CJK/Arabic separators) or every N pages |
+| Rotate PDF | `/[lang]/rotate-pdf` | `/editor/rotate` | Per-page or bulk ±90° `/Rotate` update |
+| Organize pages | `/[lang]/organize-pdf` | `/editor/organize` | Reorder, delete, duplicate, rotate, insert blank pages |
+| PDF to images | `/[lang]/pdf-to-images` | `/editor/pdf-to-images` | `pdf.js` 72/150/300 DPI JPG/PNG + zero-dep STORE ZIP (`zip.ts`) |
+| Images to PDF | `/[lang]/images-to-pdf` | `/editor/images-to-pdf` | JPG/PNG → PDF with EXIF orientation parser, A4/Letter/Fit, margins |
+| Watermark PDF | `/[lang]/watermark-pdf` | `/editor/watermark` | Text (browser canvas PNG embed for complex scripts) or image stamp, opacity, angle, 6 positions incl. tile, page ranges |
+| Page numbers | `/[lang]/page-numbers-pdf` | `/editor/page-numbers` | 6 positions, format presets, start number, 5 numeral scripts (`latin`, `thai`, `deva`, `beng`, `arabext`) |
+| Protect PDF | `/[lang]/protect-pdf` | `/editor/protect` | `@neslinesli93/qpdf-wasm` (ISC / qpdf Apache-2.0), AES-256 encryption, print/copy toggles |
+| Unlock PDF | `/[lang]/unlock-pdf` | `/editor/unlock` | `@neslinesli93/qpdf-wasm`, always requires valid password (never bypasses encryption) |
+| OCR PDF | `/[lang]/ocr-pdf` | `/editor/ocr` | `tesseract.js` (Apache-2.0) with self-hosted `eng` & `tha` traineddata under `public/ocr/lang/`; outputs searchable PDF + `.txt` |
+| PDF to Word | `/[lang]/pdf-to-word` | `/editor/pdf-to-word` | Zero-dep OOXML `.docx` builder (`ooxml.ts` + `zip.ts`) via `pdf.js` text extraction (limited fidelity on complex/scanned layouts) |
+| PDF to Excel | `/[lang]/pdf-to-excel` | `/editor/pdf-to-excel` | Zero-dep OOXML `.xlsx` builder (`ooxml.ts` + `zip.ts`), 1 sheet per page, numeric cell typing (limited fidelity on complex/scanned tables) |
+
+### Privacy, CSP & Out-of-Scope Notes
+- **Zero uploads & strict CSP:** `/editor/*` enforces `connect-src 'self' blob:`, `worker-src 'self' blob:`, `'wasm-unsafe-eval'` in production `script-src`, and zero ad origins. Picking a file on a landing page hands bytes over through IndexedDB (`playdf-tools-v1`) and performs a full navigation (`window.location.assign`) so no marketing script survives into `/editor/*`.
+- **Self-hosted WASM/OCR assets:** `npm run postinstall` (`scripts/copy-tool-assets.mjs`) copies `pdf.worker.min.mjs`, `qpdf.wasm`, `tesseract.js` worker, and LSTM WASM cores into `public/`. `public/ocr/lang/{eng,tha}.traineddata.gz` are committed so OCR never contacts external CDNs.
+- **Why Word/Excel → PDF is out of scope:** Faithful Office-to-PDF layout rendering requires a full office layout engine (e.g. headless LibreOffice or multi-hundred-MB WASM) and cannot run reliably in a fast, private browser tab; users should use their word processor/spreadsheet app's built-in **Export / Print to PDF**.
 
 ---
 

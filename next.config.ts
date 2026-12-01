@@ -36,10 +36,34 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: GLOBAL_SECURITY_HEADERS,
       },
+      {
+        source: "/ocr/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; worker-src 'self' blob:",
+          },
+        ],
+      },
+      {
+        source: "/qpdf/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:",
+          },
+        ],
+      },
     ];
   },
   turbopack: {
     root: path.resolve(__dirname),
+    resolveAlias: {
+      fs: { browser: "./src/lib/pdf-tools/empty-browser-stub.ts" },
+      path: { browser: "./src/lib/pdf-tools/empty-browser-stub.ts" },
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

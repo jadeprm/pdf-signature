@@ -48,6 +48,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|pdf\\.worker\\.min\\.mjs|\\.well-known/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|pdf\\.worker\\.min\\.mjs|qpdf/|ocr/|\\.well-known/).*)",
   ],
 };
