@@ -49,6 +49,9 @@ import {
 } from "@/lib/pdf-tools/page-numbers";
 import { renderTextToPngBytes } from "@/lib/pdf/text-canvas";
 import type { NumeralSystem } from "@/lib/pdf/types";
+import { ocrPdfClient, type OcrLang } from "@/lib/pdf-tools/ocr";
+import { DOCX_MIME, XLSX_MIME } from "@/lib/pdf-tools/ooxml";
+import { pdfToDocxClient, pdfToXlsxClient } from "@/lib/pdf-tools/pdf-extract";
 import {
   PageThumb,
   PrivacyLine,
@@ -236,6 +239,49 @@ export function ToolWorkspace({ tool, initialLang }: { tool: ToolDef; initialLan
             )}
             {tool.id === "unlock" && (
               <UnlockPanel t={t} locale={locale} file={files[0]} run={run} />
+            )}
+            {tool.id === "ocr" && (
+              <OcrPanel
+                t={t}
+                locale={locale}
+                file={files[0]}
+                onStart={() => {
+                  setBusy(true);
+                  setError(null);
+                  setProgress(0);
+                }}
+                onProgress={(d, tot) => setProgress(tot ? Math.round((d / tot) * 100) : null)}
+                onDone={(res) => {
+                  setResult(res);
+                  setBusy(false);
+                }}
+                onError={(code) => {
+                  setError(errorText(t, code));
+                  setBusy(false);
+                }}
+              />
+            )}
+            {(tool.id === "pdf-to-word" || tool.id === "pdf-to-excel") && (
+              <ExtractOfficePanel
+                kind={tool.id === "pdf-to-word" ? "word" : "excel"}
+                t={t}
+                locale={locale}
+                file={files[0]}
+                onStart={() => {
+                  setBusy(true);
+                  setError(null);
+                  setProgress(0);
+                }}
+                onProgress={(d, tot) => setProgress(tot ? Math.round((d / tot) * 100) : null)}
+                onDone={(res) => {
+                  setResult(res);
+                  setBusy(false);
+                }}
+                onError={(code) => {
+                  setError(errorText(t, code));
+                  setBusy(false);
+                }}
+              />
             )}
             <button
               type="button"
@@ -1489,6 +1535,141 @@ function UnlockPanel({
 
       <Button size="lg" data-testid="tool-run" onClick={go}>
         {t.unlockAction}
+      </Button>
+    </div>
+  );
+}
+
+const OCR_LANG_OPTIONS: ReadonlyArray<{ id: OcrLang; label: string }> = [
+  { id: "eng", label: "English (eng)" },
+  { id: "tha", label: "ไทย (tha)" },
+  { id: "eng+tha", label: "English + ไทย" },
+];
+
+function OcrPanel({
+  t,
+  locale,
+  file,
+  onStart,
+  onProgress,
+  onDone,
+  onError,
+}: {
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  onStart: () => void;
+  onProgress: (done: number, total: number) => void;
+  onDone: (res: Result) => void;
+  onError: (code: string) => void;
+}) {
+  const [lang, setLang] = React.useState<OcrLang>(locale === "th" ? "tha" : "eng");
+
+  const go = async () => {
+    onStart();
+    try {
+      const stem = baseName(file.name);
+      const out = await ocrPdfClient(file.bytes, stem, { lang, dpi: 150, onProgress });
+      const textBytes = new TextEncoder().encode(out.text);
+      const files: Result["files"] = [
+        { name: `${stem}-ocr.pdf`, bytes: out.pdfBytes, mime: "application/pdf" },
+      ];
+      if (textBytes.byteLength > 0) {
+        files.push({
+          name: `${stem}-ocr.txt`,
+          bytes: textBytes,
+          mime: "text/plain;charset=utf-8",
+        });
+      }
+      onDone({ files });
+    } catch (e) {
+      onError(/password/i.test(String(e)) ? "PDF_ENCRYPTED" : "PROCESS_FAILED");
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm font-semibold text-ink">
+        {file.name}{" "}
+        <span className="font-normal text-ink-soft">
+          · {formatBytes(file.bytes.byteLength, locale)}
+        </span>
+      </p>
+      <div>
+        <p className="mb-1.5 text-xs font-semibold text-ink-soft">{t.ocrLangLabel}</p>
+        <div className="flex flex-wrap gap-2">
+          {OCR_LANG_OPTIONS.map((opt) => (
+            <Button
+              key={opt.id}
+              size="sm"
+              variant={lang === opt.id ? "default" : "outline"}
+              data-testid={`ocr-lang-${opt.id}`}
+              onClick={() => setLang(opt.id)}
+            >
+              {opt.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+      <Button size="lg" data-testid="tool-run" onClick={() => void go()}>
+        {t.ocrAction}
+      </Button>
+    </div>
+  );
+}
+
+function ExtractOfficePanel({
+  kind,
+  t,
+  locale,
+  file,
+  onStart,
+  onProgress,
+  onDone,
+  onError,
+}: {
+  kind: "word" | "excel";
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  onStart: () => void;
+  onProgress: (done: number, total: number) => void;
+  onDone: (res: Result) => void;
+  onError: (code: string) => void;
+}) {
+  const go = async () => {
+    onStart();
+    try {
+      const stem = baseName(file.name);
+      if (kind === "word") {
+        const out = await pdfToDocxClient(file.bytes, onProgress);
+        onDone({
+          files: [{ name: `${stem}.docx`, bytes: out.bytes, mime: DOCX_MIME }],
+        });
+      } else {
+        const out = await pdfToXlsxClient(file.bytes, onProgress);
+        onDone({
+          files: [{ name: `${stem}.xlsx`, bytes: out.bytes, mime: XLSX_MIME }],
+        });
+      }
+    } catch (e) {
+      onError(/password/i.test(String(e)) ? "PDF_ENCRYPTED" : "PROCESS_FAILED");
+    }
+  };
+
+  return (
+    <div className="max-w-xl space-y-4">
+      <p className="text-sm font-semibold text-ink">
+        {file.name}{" "}
+        <span className="font-normal text-ink-soft">
+          · {formatBytes(file.bytes.byteLength, locale)}
+        </span>
+      </p>
+      <p className="rounded-[6px] border border-air-deep bg-air/40 p-3 text-xs text-ink-soft">
+        {t.extractFidelityNote}
+      </p>
+      <Button size="lg" data-testid="tool-run" onClick={() => void go()}>
+        {t.convertAction}
       </Button>
     </div>
   );

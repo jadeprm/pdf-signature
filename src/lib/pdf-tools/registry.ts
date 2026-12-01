@@ -15,7 +15,10 @@ export type ToolId =
   | "watermark"
   | "page-numbers"
   | "protect"
-  | "unlock";
+  | "unlock"
+  | "ocr"
+  | "pdf-to-word"
+  | "pdf-to-excel";
 
 export interface ToolDef {
   id: ToolId;
@@ -131,6 +134,33 @@ export const TOOLS: readonly ToolDef[] = [
     multi: false,
     nameKey: "unlockName",
     descKey: "unlockDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "ocr",
+    landingSubpath: "/ocr-pdf",
+    workspacePath: "/editor/ocr",
+    multi: false,
+    nameKey: "ocrName",
+    descKey: "ocrDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "pdf-to-word",
+    landingSubpath: "/pdf-to-word",
+    workspacePath: "/editor/pdf-to-word",
+    multi: false,
+    nameKey: "pdfToWordName",
+    descKey: "pdfToWordDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "pdf-to-excel",
+    landingSubpath: "/pdf-to-excel",
+    workspacePath: "/editor/pdf-to-excel",
+    multi: false,
+    nameKey: "pdfToExcelName",
+    descKey: "pdfToExcelDesc",
     sitemapPriority: 0.85,
   },
 ] as const;

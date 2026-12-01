@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import { createCanvas } from "@napi-rs/canvas";
-import { PDFDocument, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 function makeTestImage(w: number, h: number, format: "png" | "jpeg"): Buffer {
   const c = createCanvas(w, h);
@@ -29,6 +29,9 @@ function attachPrivacyGuard(page: Page) {
     if (/googlesyndication|adsbygoogle|doubleclick|fundingchoicesmessages/i.test(url)) {
       leaks.push(`AD_HOST ${url}`);
     }
+    if (/cdn\.jsdelivr\.net|unpkg\.com|tessdata\.projectnaptha\.com/i.test(url)) {
+      leaks.push(`EXTERNAL_CDN ${url}`);
+    }
     const body = req.postDataBuffer();
     if (body && body.includes(Buffer.from("%PDF"))) {
       leaks.push(`PDF_UPLOAD ${req.method()} ${url}`);
@@ -53,9 +56,10 @@ async function readDownloadPdf(page: Page, trigger: () => Promise<void>): Promis
 }
 
 test.describe("Phase 2 — On-device PDF tools (compress, merge, split, rotate, organize)", () => {
-  test("compress, merge, split, rotate, organize work end-to-end with zero PDF upload and zero ad hosts", async ({
+  test("all 14 on-device PDF tools work end-to-end with zero PDF upload, zero CDN, and zero ad hosts", async ({
     page,
   }) => {
+    test.setTimeout(90_000);
     const leaks = attachPrivacyGuard(page);
 
     // 1. Compress
@@ -247,6 +251,63 @@ test.describe("Phase 2 — On-device PDF tools (compress, merge, split, rotate, 
     const unlockOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").click());
     expect(unlockOut.filename).toBe("secret-protected-unlocked.pdf");
     expect(unlockOut.doc.getPageCount()).toBe(2);
+
+    // Build a 1-page text PDF for Word/Excel/OCR tests
+    const textDoc = await PDFDocument.create();
+    const helv = await textDoc.embedFont(StandardFonts.HelveticaBold);
+    const tp = textDoc.addPage([595, 300]);
+    tp.drawText("PLAYDF REPORT", { x: 40, y: 220, size: 28, font: helv, color: rgb(0, 0, 0) });
+    tp.drawText("Item", { x: 40, y: 150, size: 14, font: helv, color: rgb(0, 0, 0) });
+    tp.drawText("42", { x: 240, y: 150, size: 14, font: helv, color: rgb(0, 0, 0) });
+    const textPdfBytes = Buffer.from(await textDoc.save());
+
+    // 12. PDF to Word (.docx zero-dep OOXML)
+    await page.goto("/editor/pdf-to-word?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "memo.pdf",
+      mimeType: "application/pdf",
+      buffer: textPdfBytes,
+    });
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const docxDlPromise = page.waitForEvent("download");
+    await page.getByTestId("tool-download").click();
+    const docxDl = await docxDlPromise;
+    expect(docxDl.suggestedFilename()).toBe("memo.docx");
+    const docxBytes = fs.readFileSync((await docxDl.path())!);
+    expect(docxBytes.subarray(0, 4).toString("hex")).toBe("504b0304");
+    expect(docxBytes.toString("utf8")).toContain("PLAYDF REPORT");
+
+    // 13. PDF to Excel (.xlsx zero-dep OOXML)
+    await page.goto("/editor/pdf-to-excel?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "table.pdf",
+      mimeType: "application/pdf",
+      buffer: textPdfBytes,
+    });
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const xlsxDlPromise = page.waitForEvent("download");
+    await page.getByTestId("tool-download").click();
+    const xlsxDl = await xlsxDlPromise;
+    expect(xlsxDl.suggestedFilename()).toBe("table.xlsx");
+    const xlsxBytes = fs.readFileSync((await xlsxDl.path())!);
+    expect(xlsxBytes.subarray(0, 4).toString("hex")).toBe("504b0304");
+    expect(xlsxBytes.toString("utf8")).toContain("<v>42</v>");
+
+    // 14. OCR PDF (self-hosted tesseract.js, zero external CDN requests)
+    await page.goto("/editor/ocr?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "scan.pdf",
+      mimeType: "application/pdf",
+      buffer: textPdfBytes,
+    });
+    await page.getByTestId("ocr-lang-eng").click();
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 45_000 });
+    const ocrOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").first().click());
+    expect(ocrOut.filename).toBe("scan-ocr.pdf");
+    expect(ocrOut.doc.getPageCount()).toBe(1);
 
     expect(leaks).toEqual([]);
   });

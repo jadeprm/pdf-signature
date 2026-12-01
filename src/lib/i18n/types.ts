@@ -379,5 +379,14 @@ export interface Dictionary {
     allowCopyLabel: string;
     protectAction: string;
     unlockAction: string;
+    ocrName: string;
+    ocrDesc: string;
+    pdfToWordName: string;
+    pdfToWordDesc: string;
+    pdfToExcelName: string;
+    pdfToExcelDesc: string;
+    ocrLangLabel: string;
+    ocrAction: string;
+    extractFidelityNote: string;
   };
 }

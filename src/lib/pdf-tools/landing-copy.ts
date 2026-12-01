@@ -188,6 +188,48 @@ const EN: Record<ToolId, ToolLandingCopy> = {
       { q: "Can I unlock a PDF if I forgot the password?", a: "No. You must enter the document's password to decrypt it." },
     ],
   },
+  ocr: {
+    steps: [
+      "Choose a scanned PDF in your browser.",
+      "Pick English, Thai, or English + Thai recognition.",
+      "Download a searchable PDF with an invisible text layer, plus the extracted plain text.",
+    ],
+    sections: [
+      { heading: "Self-hosted OCR, zero uploads", body: "Tesseract WebAssembly and the English and Thai language models are hosted on this site and run inside your browser tab. Scanned pages are never uploaded." },
+      { heading: "Speed note", body: "OCR runs on your device's CPU, so long multi-page scans may take a few seconds per page." },
+    ],
+    faqs: [
+      { q: "Which OCR languages are supported right now?", a: "English (eng), Thai (tha), and combined English + Thai (eng+tha)." },
+    ],
+  },
+  "pdf-to-word": {
+    steps: [
+      "Choose a text-based PDF in your browser.",
+      "Convert on-device into an editable .docx Word file.",
+      "Download the .docx file without uploading your document.",
+    ],
+    sections: [
+      { heading: "Honest layout note", body: "On-device extraction preserves paragraphs, reading order and page breaks for text-based PDFs. Complex multi-column layouts, embedded drawings, and scanned-only pages have limited layout fidelity. For scanned PDFs, run OCR PDF first." },
+      { heading: "Private by design", body: "Text extraction and .docx packaging happen inside your browser tab. Nothing is uploaded." },
+    ],
+    faqs: [
+      { q: "Can I convert Word back to PDF here?", a: "No. Accurate Word-to-PDF rendering requires a full office layout engine; use your word processor's Print to PDF or Export PDF feature." },
+    ],
+  },
+  "pdf-to-excel": {
+    steps: [
+      "Choose a PDF containing tables or lists.",
+      "Convert on-device into an .xlsx Excel workbook (one worksheet per PDF page).",
+      "Download the spreadsheet without uploading your document.",
+    ],
+    sections: [
+      { heading: "Honest layout note", body: "Columns are inferred from horizontal text spacing and numbers are stored as numeric cells. Complex merged cells, rotated tables, or scanned-only PDFs may need manual cleanup after export." },
+      { heading: "Private by design", body: "Extraction and .xlsx packaging run locally in your browser. Nothing is uploaded." },
+    ],
+    faqs: [
+      { q: "Does it work with Google Sheets and LibreOffice?", a: "Yes. The output is a standard OpenXML .xlsx workbook." },
+    ],
+  },
 };
 
 const TH: Record<ToolId, ToolLandingCopy> = {
@@ -328,6 +370,48 @@ const TH: Record<ToolId, ToolLandingCopy> = {
     ],
     faqs: [
       { q: "ปลดล็อกไฟล์ที่ลืมรหัสผ่านได้ไหม", a: "ไม่ได้ คุณต้องกรอกรหัสผ่านที่ถูกต้องของเอกสาร" },
+    ],
+  },
+  ocr: {
+    steps: [
+      "เลือกไฟล์ PDF ที่สแกนมาบนเบราว์เซอร์ของคุณ",
+      "เลือกภาษาที่ต้องการอ่าน: อังกฤษ, ไทย หรือ อังกฤษ + ไทย",
+      "ดาวน์โหลด PDF ที่ค้นหาและคัดลอกข้อความได้ พร้อมไฟล์ข้อความ .txt",
+    ],
+    sections: [
+      { heading: "OCR ทำงานบนเครื่องของคุณทั้งหมด", body: "เอนจิน Tesseract WebAssembly และโมเดลภาษาอังกฤษ/ไทยโฮสต์อยู่บนเว็บนี้และทำงานในแท็บเบราว์เซอร์ของคุณ เอกสารที่สแกนไม่ถูกอัปโหลด" },
+      { heading: "ความเร็วในการประมวลผล", body: "การรู้จำตัวอักษรใช้ CPU ของอุปกรณ์ ไฟล์หลายหน้าอาจใช้เวลาสองสามวินาทีต่อหน้า" },
+    ],
+    faqs: [
+      { q: "รองรับภาษาอะไรบ้าง", a: "รองรับภาษาอังกฤษ (eng), ภาษาไทย (tha) และผสมไทย+อังกฤษ (eng+tha)" },
+    ],
+  },
+  "pdf-to-word": {
+    steps: [
+      "เลือกไฟล์ PDF ที่มีข้อความบนเบราว์เซอร์ของคุณ",
+      "กดแปลงเป็นไฟล์ Word (.docx) บนอุปกรณ์",
+      "ดาวน์โหลดไฟล์ .docx โดยไม่ต้องอัปโหลดเอกสาร",
+    ],
+    sections: [
+      { heading: "ข้อจำกัดด้านการจัดหน้า", body: "เครื่องมือดึงข้อความ ย่อหน้า และการขึ้นหน้าใหม่จาก PDF ที่มีข้อความได้ดี แต่หน้าหลายคอลัมน์ซับซ้อน รูปภาพ หรือเอกสารสแกนจะไม่คงเลย์เอาต์เดิมทั้งหมด (สำหรับเอกสารสแกนแนะนำให้ใช้เครื่องมือ OCR PDF ก่อน)" },
+      { heading: "ความเป็นส่วนตัว", body: "การดึงข้อความและสร้างไฟล์ .docx ทำบนเบราว์เซอร์ของคุณทั้งหมด ไม่มีการอัปโหลด" },
+    ],
+    faqs: [
+      { q: "แปลง Word เป็น PDF ที่นี่ได้ไหม", a: "ไม่ได้ การเรนเดอร์ไฟล์ Word ให้ตรงต้นฉบับต้องใช้เอนจินออฟฟิศเต็มรูปแบบ แนะนำให้ใช้คำสั่งส่งออก PDF จากโปรแกรม Word/Docs โดยตรง" },
+    ],
+  },
+  "pdf-to-excel": {
+    steps: [
+      "เลือกไฟล์ PDF ที่มีตารางหรือรายการข้อมูล",
+      "กดแปลงเป็นไฟล์ Excel (.xlsx) โดยแยก 1 ชีตต่อ 1 หน้า PDF",
+      "ดาวน์โหลดสเปรดชีตโดยไม่ต้องอัปโหลดไฟล์",
+    ],
+    sections: [
+      { heading: "ข้อจำกัดด้านการจัดหน้า", body: "ระบบแยกคอลัมน์จากระยะห่างแนวนอนและแปลงตัวเลขเป็นเซลล์ตัวเลข ตารางที่ผสานเซลล์ซับซ้อนหรือภาพสแกนอาจต้องจัดระเบียบเพิ่มเติมหลังส่งออก" },
+      { heading: "ความเป็นส่วนตัว", body: "การดึงตารางและสร้างไฟล์ .xlsx ทำงานบนเบราว์เซอร์ของคุณทั้งหมด ไม่มีการอัปโหลด" },
+    ],
+    faqs: [
+      { q: "เปิดใน Google Sheets หรือ Excel ได้ไหม", a: "ได้ ไฟล์ที่ได้เป็นมาตรฐาน OpenXML .xlsx" },
     ],
   },
 };
