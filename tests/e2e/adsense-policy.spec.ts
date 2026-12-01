@@ -17,6 +17,8 @@ test.describe("Phase 4 — Policy-safe AdSense, Draft Gates & SEO", () => {
       "/editor/images-to-pdf",
       "/editor/watermark",
       "/editor/page-numbers",
+      "/editor/protect",
+      "/editor/unlock",
       "/s/nonexistent-token-check",
       "/dashboard",
       "/th/login",

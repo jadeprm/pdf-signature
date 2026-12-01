@@ -214,6 +214,40 @@ test.describe("Phase 2 — On-device PDF tools (compress, merge, split, rotate, 
     expect(pnOut.doc.getPageCount()).toBe(2);
     expect(pnOut.bytes.byteLength).toBeGreaterThan(pdf2.byteLength);
 
+    // 10. Protect (AES-256) + 11. Unlock (wrong password rejected, right password decrypts)
+    await page.goto("/editor/protect?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "secret.pdf",
+      mimeType: "application/pdf",
+      buffer: pdf2,
+    });
+    await page.getByTestId("protect-password").fill("airmail-256");
+    await page.getByTestId("protect-confirm").fill("airmail-256");
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 25_000 });
+    const protDlPromise = page.waitForEvent("download");
+    await page.getByTestId("tool-download").click();
+    const protDl = await protDlPromise;
+    expect(protDl.suggestedFilename()).toBe("secret-protected.pdf");
+    const protBytes = fs.readFileSync((await protDl.path())!);
+    await expect(PDFDocument.load(protBytes)).rejects.toThrow(/encrypt/i);
+
+    await page.goto("/editor/unlock?lang=en", { waitUntil: "domcontentloaded" });
+    await page.getByTestId("tool-file-input").setInputFiles({
+      name: "secret-protected.pdf",
+      mimeType: "application/pdf",
+      buffer: protBytes,
+    });
+    await page.getByTestId("unlock-password").fill("wrong-pw");
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-error")).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("unlock-password").fill("airmail-256");
+    await page.getByTestId("tool-run").click();
+    await expect(page.getByTestId("tool-result")).toBeVisible({ timeout: 20_000 });
+    const unlockOut = await readDownloadPdf(page, () => page.getByTestId("tool-download").click());
+    expect(unlockOut.filename).toBe("secret-protected-unlocked.pdf");
+    expect(unlockOut.doc.getPageCount()).toBe(2);
+
     expect(leaks).toEqual([]);
   });
 

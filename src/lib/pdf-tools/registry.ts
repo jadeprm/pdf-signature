@@ -13,7 +13,9 @@ export type ToolId =
   | "pdf-to-images"
   | "images-to-pdf"
   | "watermark"
-  | "page-numbers";
+  | "page-numbers"
+  | "protect"
+  | "unlock";
 
 export interface ToolDef {
   id: ToolId;
@@ -112,6 +114,24 @@ export const TOOLS: readonly ToolDef[] = [
     nameKey: "pageNumbersName",
     descKey: "pageNumbersDesc",
     sitemapPriority: 0.8,
+  },
+  {
+    id: "protect",
+    landingSubpath: "/protect-pdf",
+    workspacePath: "/editor/protect",
+    multi: false,
+    nameKey: "protectName",
+    descKey: "protectDesc",
+    sitemapPriority: 0.85,
+  },
+  {
+    id: "unlock",
+    landingSubpath: "/unlock-pdf",
+    workspacePath: "/editor/unlock",
+    multi: false,
+    nameKey: "unlockName",
+    descKey: "unlockDesc",
+    sitemapPriority: 0.85,
   },
 ] as const;
 

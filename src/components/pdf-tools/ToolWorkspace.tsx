@@ -70,6 +70,8 @@ function errorText(t: T, code: string): string {
   if (code === "PDF_ENCRYPTED") return t.errorEncrypted;
   if (code === "RANGE_INVALID") return t.errorRange;
   if (code === "NO_INPUT") return t.mergeNeedTwo;
+  if (code === "PASSWORD_REQUIRED") return t.passwordRequired;
+  if (code === "WRONG_PASSWORD") return t.wrongPassword;
   return t.errorGeneric;
 }
 
@@ -228,6 +230,12 @@ export function ToolWorkspace({ tool, initialLang }: { tool: ToolDef; initialLan
             )}
             {tool.id === "page-numbers" && (
               <PageNumbersPanel t={t} locale={locale} file={files[0]} run={run} />
+            )}
+            {tool.id === "protect" && (
+              <ProtectPanel t={t} locale={locale} file={files[0]} run={run} />
+            )}
+            {tool.id === "unlock" && (
+              <UnlockPanel t={t} locale={locale} file={files[0]} run={run} />
             )}
             <button
               type="button"
@@ -1315,6 +1323,172 @@ function PageNumbersPanel({
 
       <Button size="lg" data-testid="tool-run" onClick={() => void apply()}>
         {t.applyAction}
+      </Button>
+    </div>
+  );
+}
+
+function ProtectPanel({
+  t,
+  locale,
+  file,
+  run,
+}: {
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  run: RunFn;
+}) {
+  const [password, setPassword] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
+  const [allowPrint, setAllowPrint] = React.useState(true);
+  const [allowCopy, setAllowCopy] = React.useState(true);
+  const [localErr, setLocalErr] = React.useState<string | null>(null);
+
+  const go = () => {
+    setLocalErr(null);
+    if (!password) {
+      setLocalErr(t.passwordRequired);
+      return;
+    }
+    if (password !== confirm) {
+      setLocalErr(t.passwordMismatch);
+      return;
+    }
+    void run(
+      {
+        op: "protect",
+        input: file.bytes,
+        options: {
+          userPassword: password,
+          ownerPassword: password,
+          allowPrint,
+          allowCopy,
+          allowModify: false,
+        },
+      },
+      [`${baseName(file.name)}-protected.pdf`]
+    );
+  };
+
+  return (
+    <div className="max-w-md space-y-4">
+      <p className="text-sm font-semibold text-ink">
+        {file.name}{" "}
+        <span className="font-normal text-ink-soft">
+          · {formatBytes(file.bytes.byteLength, locale)}
+        </span>
+      </p>
+
+      <label className="block text-sm font-semibold text-ink">
+        {t.passwordLabel}
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          data-testid="protect-password"
+          className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+        />
+      </label>
+
+      <label className="block text-sm font-semibold text-ink">
+        {t.confirmPasswordLabel}
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          data-testid="protect-confirm"
+          className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+        />
+      </label>
+
+      <div className="space-y-2 text-sm text-ink">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={allowPrint}
+            onChange={(e) => setAllowPrint(e.target.checked)}
+            className="h-4 w-4 accent-avion"
+          />
+          <span>{t.allowPrintLabel}</span>
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={allowCopy}
+            onChange={(e) => setAllowCopy(e.target.checked)}
+            className="h-4 w-4 accent-avion"
+          />
+          <span>{t.allowCopyLabel}</span>
+        </label>
+      </div>
+
+      {localErr && <p role="alert" className="text-sm font-semibold text-stamp-deep">{localErr}</p>}
+
+      <Button size="lg" data-testid="tool-run" onClick={go}>
+        {t.protectAction}
+      </Button>
+    </div>
+  );
+}
+
+function UnlockPanel({
+  t,
+  locale,
+  file,
+  run,
+}: {
+  t: T;
+  locale: Locale;
+  file: ToolFile;
+  run: RunFn;
+}) {
+  const [password, setPassword] = React.useState("");
+  const [localErr, setLocalErr] = React.useState<string | null>(null);
+
+  const go = () => {
+    setLocalErr(null);
+    if (!password) {
+      setLocalErr(t.passwordRequired);
+      return;
+    }
+    void run(
+      {
+        op: "unlock",
+        input: file.bytes,
+        password,
+      },
+      [`${baseName(file.name)}-unlocked.pdf`]
+    );
+  };
+
+  return (
+    <div className="max-w-md space-y-4">
+      <p className="text-sm font-semibold text-ink">
+        {file.name}{" "}
+        <span className="font-normal text-ink-soft">
+          · {formatBytes(file.bytes.byteLength, locale)}
+        </span>
+      </p>
+
+      <label className="block text-sm font-semibold text-ink">
+        {t.passwordLabel}
+        <input
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          data-testid="unlock-password"
+          className="mt-1 block h-11 w-full rounded-[6px] border border-air-deep px-3 font-normal"
+        />
+      </label>
+
+      {localErr && <p role="alert" className="text-sm font-semibold text-stamp-deep">{localErr}</p>}
+
+      <Button size="lg" data-testid="tool-run" onClick={go}>
+        {t.unlockAction}
       </Button>
     </div>
   );

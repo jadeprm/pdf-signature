@@ -15,6 +15,7 @@ import {
   type PageNumberOptions,
   type PageNumberStamp,
 } from "./page-numbers";
+import { protectPdf, unlockPdf, type ProtectPdfOptions } from "./security";
 
 /**
  * Runs heavy PDF work off the main thread. Receives file bytes by transfer
@@ -33,7 +34,9 @@ export type ToolJob =
       input: Uint8Array;
       stamps: PageNumberStamp[];
       options: Pick<PageNumberOptions, "position" | "marginPt">;
-    };
+    }
+  | { op: "protect"; input: Uint8Array; options: ProtectPdfOptions }
+  | { op: "unlock"; input: Uint8Array; password: string };
 
 export type WorkerOut =
   | { type: "progress"; id: number; done: number; total: number }
@@ -44,8 +47,16 @@ const ctx = self as unknown as DedicatedWorkerGlobalScope;
 
 function errorCode(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
+  if (
+    msg === "RANGE_INVALID" ||
+    msg === "NO_PAGES" ||
+    msg === "NO_INPUT" ||
+    msg === "PASSWORD_REQUIRED" ||
+    msg === "WRONG_PASSWORD"
+  ) {
+    return msg;
+  }
   if (/encrypt/i.test(msg)) return "PDF_ENCRYPTED";
-  if (msg === "RANGE_INVALID" || msg === "NO_PAGES" || msg === "NO_INPUT") return msg;
   return "PROCESS_FAILED";
 }
 
@@ -88,6 +99,22 @@ ctx.onmessage = async (ev: MessageEvent<{ id: number; job: ToolJob }>) => {
         break;
       case "pageNumbers":
         outputs = [await applyPageNumberStamps(job.input, job.stamps, job.options)];
+        break;
+      case "protect":
+        outputs = [
+          await protectPdf(job.input, {
+            ...job.options,
+            wasmUrl: "/qpdf/qpdf.wasm",
+          }),
+        ];
+        break;
+      case "unlock":
+        outputs = [
+          await unlockPdf(job.input, {
+            password: job.password,
+            wasmUrl: "/qpdf/qpdf.wasm",
+          }),
+        ];
         break;
     }
     // Copy so we can transfer even when an output aliases the input buffer.

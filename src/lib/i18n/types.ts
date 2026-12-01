@@ -366,5 +366,18 @@ export interface Dictionary {
     numberFormatLabel: string;
     startNumberLabel: string;
     numeralSystemLabel: string;
+    protectName: string;
+    protectDesc: string;
+    unlockName: string;
+    unlockDesc: string;
+    passwordLabel: string;
+    confirmPasswordLabel: string;
+    passwordMismatch: string;
+    passwordRequired: string;
+    wrongPassword: string;
+    allowPrintLabel: string;
+    allowCopyLabel: string;
+    protectAction: string;
+    unlockAction: string;
   };
 }

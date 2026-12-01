@@ -160,6 +160,34 @@ const EN: Record<ToolId, ToolLandingCopy> = {
       { q: "Can I start numbering from a page other than 1?", a: "Yes. Set the starting number or specify a page range to skip a cover page." },
     ],
   },
+  protect: {
+    steps: [
+      "Choose a PDF in your browser.",
+      "Enter a password to lock the PDF with AES-256 encryption, and choose printing/copying permissions.",
+      "Download the password-protected PDF.",
+    ],
+    sections: [
+      { heading: "Strong AES-256 encryption on your device", body: "Encryption runs locally via qpdf WebAssembly inside your browser tab. Neither your PDF nor your password is ever sent to a server." },
+      { heading: "Keep your password safe", body: "Because nothing is uploaded, we cannot recover a forgotten password." },
+    ],
+    faqs: [
+      { q: "Does playdf see my password?", a: "No. Both the PDF and the password stay in your browser's memory and are cleared when you close the tab." },
+    ],
+  },
+  unlock: {
+    steps: [
+      "Choose a password-protected PDF that you are authorized to open.",
+      "Type the document's current password.",
+      "Download a decrypted copy without password prompts.",
+    ],
+    sections: [
+      { heading: "Password always required", body: "This tool removes password protection only when you provide the valid password. It never attempts to crack or bypass unknown PDF passwords." },
+      { heading: "Private by design", body: "Decryption runs locally in your browser via qpdf WebAssembly. Nothing is uploaded." },
+    ],
+    faqs: [
+      { q: "Can I unlock a PDF if I forgot the password?", a: "No. You must enter the document's password to decrypt it." },
+    ],
+  },
 };
 
 const TH: Record<ToolId, ToolLandingCopy> = {
@@ -272,6 +300,34 @@ const TH: Record<ToolId, ToolLandingCopy> = {
     ],
     faqs: [
       { q: "เริ่มนับเลขหน้าจากเลขอื่นได้ไหม", a: "ได้ กำหนดเลขเริ่มต้นหรือระบุช่วงหน้าเพื่อเว้นหน้าปกได้" },
+    ],
+  },
+  protect: {
+    steps: [
+      "เลือกไฟล์ PDF บนเบราว์เซอร์ของคุณ",
+      "ตั้งรหัสผ่านเพื่อเข้ารหัสแบบ AES-256 และเลือกสิทธิ์การพิมพ์หรือคัดลอกข้อความ",
+      "ดาวน์โหลดไฟล์ PDF ที่ล็อกรหัสผ่านแล้ว",
+    ],
+    sections: [
+      { heading: "เข้ารหัส AES-256 บนอุปกรณ์ของคุณ", body: "การเข้ารหัสทำงานด้วย qpdf WebAssembly ในเบราว์เซอร์ของคุณ ไฟล์และรหัสผ่านไม่ถูกส่งไปยังเซิร์ฟเวอร์" },
+      { heading: "เก็บรหัสผ่านไว้ให้ปลอดภัย", body: "เนื่องจากไม่มีการอัปโหลด เราไม่สามารถกู้คืนรหัสผ่านที่ลืมได้" },
+    ],
+    faqs: [
+      { q: "เว็บเห็นรหัสผ่านของฉันไหม", a: "ไม่เห็น ทั้งไฟล์ PDF และรหัสผ่านอยู่ในหน่วยความจำเบราว์เซอร์ของคุณเท่านั้น" },
+    ],
+  },
+  unlock: {
+    steps: [
+      "เลือกไฟล์ PDF ที่ล็อกรหัสผ่านและคุณมีสิทธิ์เปิดดู",
+      "กรอกรหัสผ่านปัจจุบันของเอกสาร",
+      "ดาวน์โหลดสำเนา PDF ที่ปลดล็อกแล้ว",
+    ],
+    sections: [
+      { heading: "ต้องใช้รหัสผ่านที่ถูกต้องเสมอ", body: "เครื่องมือนี้ใช้ลบรหัสผ่านของไฟล์ที่คุณทราบรหัสผ่านอยู่แล้วเท่านั้น ไม่มีการแฮ็กหรือเลี่ยงการเข้ารหัส" },
+      { heading: "ความเป็นส่วนตัว", body: "การปลดล็อกทำงานบนเบราว์เซอร์ของคุณด้วย qpdf WebAssembly ไม่มีการอัปโหลดไฟล์" },
+    ],
+    faqs: [
+      { q: "ปลดล็อกไฟล์ที่ลืมรหัสผ่านได้ไหม", a: "ไม่ได้ คุณต้องกรอกรหัสผ่านที่ถูกต้องของเอกสาร" },
     ],
   },
 };

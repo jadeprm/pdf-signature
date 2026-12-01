@@ -51,6 +51,7 @@ describe("P1-4..P1-6: Nonce-based CSP, HSTS, and route isolation", () => {
     expect(csp).toContain("connect-src 'self' blob:;");
     expect(csp).toContain("'nonce-editor-nonce-456'");
     expect(csp).toContain("'strict-dynamic'");
+    expect(csp).toContain("'wasm-unsafe-eval'");
   });
 
   it("allows R2 & Turnstile on /s/* and /dashboard without any ad domains", () => {

@@ -74,7 +74,7 @@ export function buildSecurityHeaders(
         `'nonce-${nonce}'`,
         "'strict-dynamic'",
         ...(editorOnly
-          ? []
+          ? ["'wasm-unsafe-eval'"]
           : noAd
             ? ["https://challenges.cloudflare.com"]
             : [
