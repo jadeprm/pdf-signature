@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0] — On-Device PDF Tools Suite (14 Browser-Only Tools)
+- **Tools Platform & Privacy Architecture:** Added unified registry (`src/lib/pdf-tools/registry.ts`), IndexedDB handoff (`playdf-tools-v1`) with full-page navigation into ad-free `/editor/[tool]`, dedicated Web Worker runner (`tools.worker.ts`), localized tools hub (`/[lang]/pdf-tools`), and 14 draft landing pages across all 9 locales (360 verified i18n keys).
+- **Core Page & Compression Tools (Zero Deps):** Added Compress PDF (DPI/JPEG image XObject recompression preserving text/vectors/`/Rotate`/`CropBox`), Merge PDF, Split PDF (ranges incl. CJK/Arabic separators + every N), Rotate PDF, and Organize Pages (reorder, delete, duplicate, rotate, blank page).
+- **Image, Watermark & Localized Numbering Tools (Zero Deps):** Added PDF to Images (72/150/300 DPI JPG/PNG + pure TS STORE ZIP builder), Images to PDF (EXIF orientation + A4/Letter/Fit + margins), Watermark PDF (browser-canvas PNG embed for complex scripts or image stamp, opacity, angle, tile/corners, page ranges), and Page Numbers (5 numeral systems: `latin`, `thai`, `deva`, `beng`, `arabext`).
+- **Security, OCR & Office Extraction Tools:** Added Protect PDF (AES-256) and Unlock PDF (valid password required) via self-hosted `@neslinesli93/qpdf-wasm`, OCR to searchable PDF (`eng`, `tha`, `eng+tha`) via self-hosted `tesseract.js` + `public/ocr/lang/*.traineddata.gz`, and zero-dep OOXML PDF to Word (`.docx`) and PDF to Excel (`.xlsx`).
+- **Security Hardening:** Fixed `isNoAdRoute()` to cover all localized `/<locale>/login` and `/attest` routes; scoped `'wasm-unsafe-eval'` strictly to `/editor/*` and static `/qpdf/*` + `/ocr/*` assets while keeping `connect-src 'self' blob:` and zero ad hosts.
+
 ## [2.0.0] — `playdf` Brand Rollout, 7 Asian Locales, Country Features & Local SEO
 - **Part A — Brand Rollout (`playdf`):**
   - Rolled out `DESIGN.md` tokens (`ink`, `avion`, `air`, `air-deep`, `envelope`, `stamp`, `white`) across all app, dashboard, signing, login, admin, error, 404, and marketing tool surfaces in Operate-mode quiet (with a 6px `.par-avion` trust bar at the top of `/s/[token]`).
